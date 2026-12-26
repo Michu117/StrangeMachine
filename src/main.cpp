@@ -3,6 +3,7 @@
 #include <rex/app/title_app.h>
 
 #include "generated/default/condemned_init.h"
+#include "frame_log.h"
 #include "menu_input.h"
 #include "menu_overlay.h"
 #include "mouse_look.h"
@@ -17,6 +18,9 @@ class CondemnedApp : public rex::app::TitleApp {
       return result;
     }
     if (auto result = settings.Register(controls_); !result) {
+      return result;
+    }
+    if (auto result = settings.Register(stats_); !result) {
       return result;
     }
     // By default the SDK shows no frame while a new pipeline compiles, which froze the
@@ -37,6 +41,7 @@ class CondemnedApp : public rex::app::TitleApp {
       GetInput().SetPointerMode(rex::PointerMode::kLocked);
     }
     condemned::AttachMouseLook(&GetInput(), &controls_);
+    condemned::OpenFrameLog(stats_.frame_log.Get());
     if (GetUI().HasWindow()) {
       overlay_guard_ = GetUI().AddDialog(overlay_);
       condemned::AttachMenuInput(&GetUI(), &overlay_);
@@ -48,11 +53,13 @@ class CondemnedApp : public rex::app::TitleApp {
     condemned::AttachMenuInput(nullptr, nullptr);
     overlay_guard_ = {};
     condemned::AttachMouseLook(nullptr, nullptr);
+    condemned::CloseFrameLog();
     TitleApp::OnShutdown();
   }
 
  private:
   condemned::ControlSettings controls_;
+  condemned::StatsSettings stats_;
   condemned::MenuOverlay overlay_;
   rex::ScopeGuard overlay_guard_;
 };

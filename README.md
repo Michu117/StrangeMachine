@@ -23,6 +23,7 @@ work through SDL, but are untested.
 ## Documentation
 
 - [Roadmap](docs/roadmap.md): phases and tasks
+- [Performance](docs/performance.md): frame rates and how to measure them
 - [Progress](docs/progress.md): current state, log and crashes
 - [Building](docs/building.md)
 - [Controls](docs/controls.md)

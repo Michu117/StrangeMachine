@@ -5,9 +5,10 @@
 #
 # LEVEL is one of: M01P01 M02P01 M03P01 M03P02 M04P01 M045 M05P01 M06P01 M07P01 M08P01
 # Sets the console variable "runworld" in a copy of autoexec.cfg laid over the disc.
+# LAB_CVARS adds lines to that copy, such as LAB_CVARS='"MaxFPS" "0"'.
 # The other arguments and LAB_PROFILE are those of game.sh.
 set -euo pipefail
-[ $# -ge 4 ] || { sed -n '2,8p' "$0"; exit 2; }
+[ $# -ge 4 ] || { sed -n '2,9p' "$0"; exit 2; }
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 name=$1 level=$2 secs=$3 shots=$4; shift 4
 case $level in
@@ -24,8 +25,9 @@ esac
 actions=()
 if [ $# -gt 0 ] && [ "$1" != -- ]; then actions=("$1"); shift; fi
 [ "${1:-}" != -- ] || shift
-overlay=$PWD/out/lab/overlay/$level
+overlay=$PWD/out/lab/overlay/$name
 mkdir -p "$overlay"
-{ cat game/autoexec.cfg; printf '\r\n"runworld" "%s"\r\n' "$dir\\$level"; } >"$overlay/autoexec.cfg"
+{ cat game/autoexec.cfg; printf '\r\n"runworld" "%s"\r\n' "$dir\\$level"
+  printf '%s\r\n' "${LAB_CVARS:-}"; } >"$overlay/autoexec.cfg"
 exec tools/lab/game.sh "$name" "$secs" "$shots" "${actions[@]}" -- \
   "--title.game_vfs_overlay=$overlay" "$@"

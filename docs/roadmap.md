@@ -35,7 +35,7 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
 ## Phase 3. Full campaign and performance (in progress)
 - [ ] One entry per level in `docs/compatibility.md`: state and issues (all 10 load; 1 played)
 - [x] Find a way to load levels directly, for faster testing (`tools/lab/level.sh`)
-- [ ] Measure FPS, load times and memory on the Intel Iris Xe and the RTX 3050
+- [ ] Measure FPS, load times and memory on the Intel Iris Xe and the RTX 3050 (started, see [performance.md](performance.md))
 - [ ] Reduce shader compilation stutter (first step done: frames are no longer skipped)
 - [ ] Test the 5 languages on the disc
 - [ ] Long sessions to find memory leaks

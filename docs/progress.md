@@ -155,6 +155,21 @@ an SDK overlay, so the disc files stay as they are. A level appears in about 10 
 
 All 10 levels load with picture and sound. See [compatibility.md](compatibility.md).
 
+### Frame rate measurement started, then paused (2026-12-26)
+
+The port can log every frame (`src/frame_log.cpp`), and 4 of 20 runs are done. The fifth
+was stopped on purpose and dropped. Results and method: [performance.md](performance.md).
+
+**Next steps, in order:**
+
+1. Finish the 16 runs left in [performance.md](performance.md).
+2. Test the 5 languages on the disc and run long sessions.
+3. The project owner plays chapter 2 and says whether shooting still freezes and whether
+   the pointer feels right.
+
+The order of the phases stays as in the roadmap: ports before the bulk of the original
+code, which advances in parallel.
+
 ## Crashes
 
 ### 1. Null read at `0x1A4` during boot (fixed)
