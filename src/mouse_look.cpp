@@ -30,26 +30,25 @@ constexpr auto kMaxGap = std::chrono::milliseconds(250);
 
 std::atomic<rex::hid::IInputSystem*> g_input{nullptr};
 std::atomic<const ControlSettings*> g_settings{nullptr};
+std::atomic<Clock::rep> g_last_update{0};
 
 // Used by the thread that updates the camera only.
 thread_local bool t_in_camera = false;
 thread_local f32 t_pitch = 0.0f;
 thread_local f32 t_yaw = 0.0f;
-thread_local Clock::time_point t_last_update{};
 
 void BeginCameraUpdate() {
   t_in_camera = true;
   t_pitch = 0.0f;
   t_yaw = 0.0f;
+  const bool stale = !IsPlaying();
+  g_last_update.store(Clock::now().time_since_epoch().count(), std::memory_order_relaxed);
   auto* input = g_input.load(std::memory_order_acquire);
   const auto* settings = g_settings.load(std::memory_order_acquire);
   if (!input || !settings) {
     return;
   }
   const auto motion = input->TakeMotion();
-  const auto now = Clock::now();
-  const bool stale = now - t_last_update > kMaxGap;
-  t_last_update = now;
   if (stale || !settings->mouse_look.Get()) {
     return;
   }
@@ -102,6 +101,15 @@ rex::Result<void> SetPcControlDefaults(rex::SettingsRegistry& settings) {
 void AttachMouseLook(rex::hid::IInputSystem* input, const ControlSettings* settings) {
   g_settings.store(settings, std::memory_order_release);
   g_input.store(input, std::memory_order_release);
+}
+
+rex::hid::IInputSystem* AttachedInput() {
+  return g_input.load(std::memory_order_acquire);
+}
+
+bool IsPlaying() {
+  const Clock::duration last{g_last_update.load(std::memory_order_relaxed)};
+  return Clock::now().time_since_epoch() - last < kMaxGap;
 }
 
 }  // namespace condemned

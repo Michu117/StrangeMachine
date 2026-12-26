@@ -43,7 +43,9 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
 
 ## Phase 4. PC experience
 - [ ] ISO picker with hash check and automatic extraction
-- [ ] Keyboard and mouse with direct mouse look, not an emulated stick; rebindable keys
+- [x] Keyboard and mouse with direct mouse look, not an emulated stick (done early, in phase 2)
+- [ ] Rebindable keys from a menu
+- [ ] Mouse pointer that selects menu items (clicks and wheel already work)
 - [ ] Resolution, fullscreen, ultrawide, FOV and shadow quality
 - [ ] More than 45 FPS, checking physics, animations and scripts
 - [ ] Settings menu and configuration file

@@ -108,6 +108,19 @@ Lab runs `pcmenu-001` and `pclevel-001` (196 s), Intel GPU, no crash:
 - Flashlight, kick, attack, tools and run gave no visible result at the start of the
   level, before the police tape. They still have to be checked further on.
 
+### Escape and mouse in the menus (2026-12-26)
+
+Reported in a desktop session: Escape accepted instead of going back, because the
+menus take Start as accept. Fixed in `src/menu_input.cpp`; see [controls.md](controls.md).
+
+Lab runs `esc1-001`, `esc2-001` (190 s) and `click-001`, no crash: Escape goes back in
+the front end, pauses during play and resumes from the pause menu, also when held for
+0.8 s. Wheel, left click and right click work in the front end. In these runs the first
+wheel step after a pause was sometimes lost; not checked with a real mouse.
+
+`click-001` also showed a right click changing the difficulty while going back, because
+the button was still the left trigger. Fixed; `click-002` keeps every value.
+
 ## Crashes
 
 ### 1. Null read at `0x1A4` during boot (fixed)

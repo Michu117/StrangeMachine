@@ -16,6 +16,7 @@ Each run writes `program.log`, `audio.wav`, `shot-*.png`, `lab.log` and
 `exit-code` to `out/lab/<timestamp>`. An actions file holds one input per line,
 the second at which to send it and then `xdotool` arguments: `12 key Return`.
 The extra action
+`press BUTTON SECONDS` holds a mouse button and
 `hold KEY SECONDS` presses a key for that long, which the game needs: it can miss
 instant presses.
 

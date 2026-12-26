@@ -24,4 +24,10 @@ rex::Result<void> SetPcControlDefaults(rex::SettingsRegistry& settings);
 // Call with null before the input system goes away.
 void AttachMouseLook(rex::hid::IInputSystem* input, const ControlSettings* settings);
 
+// The attached input system, or null.
+rex::hid::IInputSystem* AttachedInput();
+
+// True while the camera is being updated, which stops in menus.
+bool IsPlaying();
+
 }  // namespace condemned

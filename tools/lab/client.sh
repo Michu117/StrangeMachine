@@ -7,10 +7,12 @@ shot() {
   for _ in $(seq 100); do [ -s "$LAB_OUT/shot-$1.png" ] && return; sleep 0.1; done
   echo "lab: screenshot at $1 failed"
 }
-# "hold KEY SECONDS" presses a key for that long; anything else goes to xdotool.
+# "hold KEY SECONDS" presses a key for that long, "press BUTTON SECONDS" a mouse button; anything else goes to xdotool.
 act() {
   if [ "$1" = hold ]; then
     xdotool keydown "$2"; sleep "${3:-0.15}"; xdotool keyup "$2"
+  elif [ "$1" = press ]; then
+    xdotool mousedown "$2"; sleep "${3:-0.1}"; xdotool mouseup "$2"
   else
     xdotool "$@"
   fi

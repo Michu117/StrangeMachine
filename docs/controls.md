@@ -19,8 +19,17 @@ set in `src/mouse_look.cpp`; the config file and the command line override them.
 | Ammo check | R | Y | `hid.keybind_y` |
 | Finishing moves | 1 2 3 4 | D-pad up, right, down, left | `hid.keybind_dpad_*` |
 
-Added for the menus: arrows (D-pad), Enter (A), Backspace (B), Escape (Start).
 Z is Back.
+
+In the menus:
+
+| Input | Effect |
+| --- | --- |
+| Arrows, W A S D, mouse wheel | Move the selection |
+| Enter, E, left click | Accept |
+| Escape, Backspace, F, right click | Go back |
+
+Escape pauses the game during play, and goes back or resumes in a menu.
 
 ## Settings
 
@@ -51,3 +60,24 @@ for aiming, melee, death and forensic tools still applies.
 functions that read the stick commands 22 and 23 (`sub_829613D8`, `sub_82961118`,
 `sub_82995128`) do not see the mouse either. What they do is not known yet, so a
 part of the game that looks around through them would ignore the mouse.
+
+## How the menu input works
+
+The menus are XUI scenes. They read pad keystrokes through `sub_828EBCF0`, take both
+A and Start as accept, and have no pointer. `src/menu_input.cpp` detours the two
+XInput wrappers, `sub_826BB5E0` (state) and `sub_826BB640` (keystroke):
+
+- Escape is bound to Start. When it goes down in a menu it is turned into B. The
+  choice holds until the next press, so holding Escape does not close the pause menu
+  it has just opened.
+- Clicks and wheel steps made in a menu are added as keystrokes.
+- The trigger and shoulder presses of those mouse buttons are dropped in a menu. The
+  left trigger would change the selected value: a right click on Options went back and
+  also changed the difficulty.
+
+A menu is assumed when the camera has not been updated for 250 ms. Lab traces show it
+stops in the front end and in the pause menu, and runs during the intro of the level.
+
+There is no pointer over the menu items yet. `sub_82972D30` is the mouse handler of the
+PC version, but it serves the old PC screens and not the XUI scenes, so a pointer
+needs the position of each XUI item.
