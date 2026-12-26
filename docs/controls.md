@@ -25,11 +25,16 @@ In the menus:
 
 | Input | Effect |
 | --- | --- |
+| Mouse | Point at an item to select it |
+| Left click | Accept the item, change a choice with its side arrows, or tick a box |
+| Hold left click on a slider | Drag its value |
 | Arrows, W A S D, mouse wheel | Move the selection |
-| Enter, E, left click | Accept |
+| Enter, E | Accept |
 | Escape, Backspace, F, right click | Go back |
 
-Escape pauses the game during play, and goes back or resumes in a menu.
+Escape pauses the game during play, and goes back or resumes in a menu. On the main
+menu, where there is nothing to go back to, it asks whether to quit to the desktop.
+From a game: Escape, Quit game, then Escape on the main menu.
 
 ## Settings
 
@@ -78,6 +83,26 @@ XInput wrappers, `sub_826BB5E0` (state) and `sub_826BB640` (keystroke):
 A menu is assumed when the camera has not been updated for 250 ms. Lab traces show it
 stops in the front end and in the pause menu, and runs during the intro of the level.
 
-There is no pointer over the menu items yet. `sub_82972D30` is the mouse handler of the
-PC version, but it serves the old PC screens and not the XUI scenes, so a pointer
-needs the position of each XUI item.
+## How the pointer works
+
+`src/xui.cpp` reads the live element tree of the menu, on the thread that runs it:
+
+- The focused element (`sub_82C8D140`) leads up to its scene. Buttons, check boxes,
+  list items and sliders below that scene can be selected. Hidden, disabled and
+  transparent elements are skipped.
+- Each element has a size and a matrix onto a canvas of 1280x720. The pointer is taken
+  back through the matrix, since the menus are slightly rotated. Buttons overlap, so the
+  nearest one wins.
+- `sub_82C92918` moves the focus, only when the pointer moves, so the keyboard and the
+  pointer do not fight. Accepting is still an A keystroke.
+- A list with arrows at its sides, such as Difficulty, takes left or right.
+- `sub_82C8EF28` sets a slider and tells the menu. The skin places the thumb, so the
+  value is scaled by where the thumb is and corrected while the button is held.
+- A click on the Back legend goes back. A click on an empty place does nothing.
+
+The mouse stays locked to the window, and `src/menu_overlay.cpp` draws the pointer and the
+quit question with ImGui. The question opens when no menu handles the B keystroke that
+Escape sends, seen in a detour on the XUI message function `sub_82C86208`.
+
+`sub_82972D30` is the mouse handler of the PC version. It serves the old PC screens and
+not the XUI scenes, so it is of no use here.

@@ -23,20 +23,20 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
 - [x] Validate lab input and navigate the menu
 - **Done when:** the menu is visible, with sound and input, in 3 boots in a row.
 
-## Phase 2. First level playable (in progress)
+## Phase 2. First level playable (done)
 - [x] New game, level loading and character control
-- [ ] Save, quit, reopen and load
-- [ ] Graphics: shadows, flashlight, textures, screen effects and flicker
-- [ ] Audio: voices, music, effects and video sync
-- [ ] Combat, forensic tools and AI with no obvious errors
-- [ ] Compare with the original game (Xenia or console) when in doubt
+- [x] Save, quit, reopen and load
+- [x] Graphics: no problem reported in chapter 1 except the freezes, now reduced
+- [x] Audio: no problem reported in chapter 1
+- [x] Combat, forensic tools and AI: chapter 1 finished with no problem reported
+- [ ] Compare with the original game (Xenia or console) when in doubt (not needed so far)
 - **Done when:** the first level can be finished with no crashes and working saves.
 
 ## Phase 3. Full campaign and performance
 - [ ] One entry per level in `docs/compatibility.md`: state, issues and screenshots
 - [ ] Find a way to load levels directly, for faster testing
 - [ ] Measure FPS, load times and memory on the Intel Iris Xe and the RTX 3050
-- [ ] Reduce shader compilation stutter
+- [ ] Reduce shader compilation stutter (first step done: frames are no longer skipped)
 - [ ] Test the 5 languages on the disc
 - [ ] Long sessions to find memory leaks
 - **Done when:** the campaign can be finished with no blocking issues. Needs the project owner to play it.
@@ -45,7 +45,7 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
 - [ ] ISO picker with hash check and automatic extraction
 - [x] Keyboard and mouse with direct mouse look, not an emulated stick (done early, in phase 2)
 - [ ] Rebindable keys from a menu
-- [ ] Mouse pointer that selects menu items (clicks and wheel already work)
+- [x] Mouse pointer that selects menu items (done early, in phase 2)
 - [ ] Resolution, fullscreen, ultrawide, FOV and shadow quality
 - [ ] More than 45 FPS, checking physics, animations and scripts
 - [ ] Settings menu and configuration file

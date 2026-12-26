@@ -3,6 +3,8 @@
 #include <rex/app/title_app.h>
 
 #include "generated/default/condemned_init.h"
+#include "menu_input.h"
+#include "menu_overlay.h"
 #include "mouse_look.h"
 
 class CondemnedApp : public rex::app::TitleApp {
@@ -17,6 +19,13 @@ class CondemnedApp : public rex::app::TitleApp {
     if (auto result = settings.Register(controls_); !result) {
       return result;
     }
+    // By default the SDK shows no frame while a new pipeline compiles, which froze the
+    // picture for up to a second when an effect appeared for the first time.
+    if (auto result = settings.SetText(rex::SettingLayer::kTitle,
+                                       "gpu.vulkan.async_skip_incomplete_frames", "false");
+        !result) {
+      return result;
+    }
     return condemned::SetPcControlDefaults(settings);
   }
 
@@ -28,16 +37,24 @@ class CondemnedApp : public rex::app::TitleApp {
       GetInput().SetPointerMode(rex::PointerMode::kLocked);
     }
     condemned::AttachMouseLook(&GetInput(), &controls_);
+    if (GetUI().HasWindow()) {
+      overlay_guard_ = GetUI().AddDialog(overlay_);
+      condemned::AttachMenuInput(&GetUI(), &overlay_);
+    }
     return {};
   }
 
   void OnShutdown() override {
+    condemned::AttachMenuInput(nullptr, nullptr);
+    overlay_guard_ = {};
     condemned::AttachMouseLook(nullptr, nullptr);
     TitleApp::OnShutdown();
   }
 
  private:
   condemned::ControlSettings controls_;
+  condemned::MenuOverlay overlay_;
+  rex::ScopeGuard overlay_guard_;
 };
 
 REX_TITLE_APP(CondemnedApp)

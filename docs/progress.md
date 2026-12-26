@@ -13,7 +13,7 @@ Plan and phases: [roadmap.md](roadmap.md).
 | Setup script on a clean clone | Done |
 | Compile the game | Done |
 | Boot to menu | Done |
-| First level playable | In progress: loads, plays, saves and loads |
+| First level playable | Done: chapter 1 finished by the project owner |
 
 ## Target executable
 
@@ -120,6 +120,26 @@ wheel step after a pause was sometimes lost; not checked with a real mouse.
 
 `click-001` also showed a right click changing the difficulty while going back, because
 the button was still the left trigger. Fixed; `click-002` keeps every value.
+
+### Chapter 1 finished, freezes, quitting and the pointer (2026-12-26)
+
+The project owner finished chapter 1 on the desktop with no crash. Saves load after a
+restart. The game returns to fixed checkpoints and not to the exact place, as designed.
+They reported two problems and asked for a menu pointer:
+
+- **Short freezes when shooting.** By default the SDK shows no frame while a pipeline it
+  needs is still compiling (`gpu.vulkan.async_skip_incomplete_frames`). With an empty
+  cache on the Intel GPU, the lab measured up to 4616 ms without a frame while loading,
+  and 2716 and 867 ms later. With the option off, the two later gaps fell to 650 and
+  150 ms. The game now turns it off. An effect may be missing for a moment the first time
+  it appears. Not measured in a real shooting scene.
+- **No way to quit.** Escape on the main menu now asks to quit to the desktop.
+- **Pointer.** See [controls.md](controls.md).
+
+Lab runs `ptr1` to `ptr11` and `ptrA` to `ptrF`, no crash. Checked: main menu, Options,
+Audio, Video, Load Chapter and pause; the quit question with keyboard and mouse. Fixed
+on the way: a click on Cancel also reached the menu below. Not checked: windows that are
+not 16:9, a real mouse, and the forensic tools.
 
 ## Crashes
 

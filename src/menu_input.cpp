@@ -2,10 +2,16 @@
 //
 // The menus are XUI scenes that read pad keystrokes, and take both A and Start
 // as accept. Escape is bound to Start to pause the game, so in a menu it is
-// turned into B, which goes back. Mouse clicks and the wheel become keystrokes.
+// turned into B, which goes back. Mouse clicks and the wheel become keystrokes, and
+// the pointer selects the item below it.
+//
+// The Xbox main menu has no way to leave the game. When no menu handles Escape,
+// as in the main menu, a prompt offers to quit.
 
-#include <array>
 #include <algorithm>
+#include <array>
+#include <atomic>
+#include <chrono>
 #include <cstdlib>
 #include <deque>
 #include <mutex>
@@ -17,7 +23,10 @@
 #include <rex/xam/input.h>
 
 #include "generated/default/condemned_funcs.h"
+#include "menu_input.h"
+#include "menu_overlay.h"
 #include "mouse_look.h"
+#include "xui.h"
 
 namespace condemned {
 namespace {
@@ -35,12 +44,29 @@ struct Stroke {
   u16 flags;
 };
 
+std::atomic<rex::ui::IUISystem*> g_ui{nullptr};
+std::atomic<MenuOverlay*> g_overlay{nullptr};
+
 std::mutex g_mutex;
 std::deque<Stroke> g_strokes;
 bool g_escape_down = false;
 bool g_escape_is_back = false;  // Chosen when Escape goes down, kept until the next press.
 bool g_back_held = false;       // The menu saw B go down for Escape and waits for it to go up.
 std::array<bool, 2> g_buttons{};
+
+// The pointer, on the canvas of the menus. It shows after the mouse moves in a menu
+// and hides when a key or a pad is used.
+bool g_pointer_active = false;
+u32 g_dragged_slider = 0;
+std::chrono::steady_clock::time_point g_last_drag;
+f32 g_pointer_x = kCanvasWidth / 2;
+f32 g_pointer_y = kCanvasHeight / 2;
+
+// XUIMessage: size, message, handled, data, data size.
+constexpr u32 kMessageKeyDown = 36;
+
+// True while a menu gets the press of Escape, on the thread that sends it.
+thread_local bool t_sending_escape = false;
 
 // Requires g_mutex.
 void UpdateEscape(const rex::hid::IInputSystem& input) {
@@ -51,29 +77,117 @@ void UpdateEscape(const rex::hid::IInputSystem& input) {
   g_escape_down = down;
 }
 
+void Press(VirtualKey key) {
+  g_strokes.push_back({key, kKeyDown});
+  g_strokes.push_back({key, kKeyUp});
+}
+
 // Requires g_mutex.
-void QueueMouse(rex::hid::IInputSystem& input) {
-  static constexpr std::array<std::pair<MouseButton, VirtualKey>, 2> kMap = {{
-      {MouseButton::kLeft, VirtualKey::kXInputPadA},
-      {MouseButton::kRight, VirtualKey::kXInputPadB},
-  }};
-  const bool playing = IsPlaying();
-  for (size_t i = 0; i < kMap.size(); ++i) {
-    const bool down = input.IsButtonDown(kMap[i].first);
-    // A press made during play belongs to the game, but a release always ends a menu press.
-    if (down != g_buttons[i] && (!playing || !down)) {
-      g_strokes.push_back({kMap[i].second, down ? kKeyDown : kKeyUp});
-    }
-    g_buttons[i] = down;
+void HidePointer() {
+  g_pointer_active = false;
+  if (auto* overlay = g_overlay.load(std::memory_order_acquire)) {
+    overlay->HidePointer();
   }
-  const i32 wheel = input.TakeWheel();
-  if (playing) {
+}
+
+// Requires g_mutex. True when the pointer moved.
+bool MovePointer(rex::hid::IInputSystem& input) {
+  auto* overlay = g_overlay.load(std::memory_order_acquire);
+  const auto motion = input.TakeMotion();
+  const f32 width = overlay ? overlay->GetPictureWidth() : 0.0f;
+  if ((motion.dx == 0.0f && motion.dy == 0.0f) || width <= 0.0f) {
+    return false;
+  }
+  const f32 scale = kCanvasWidth / width;
+  g_pointer_x = std::clamp(g_pointer_x + motion.dx * scale, 0.0f, kCanvasWidth - 1);
+  g_pointer_y = std::clamp(g_pointer_y + motion.dy * scale, 0.0f, kCanvasHeight - 1);
+  g_pointer_active = true;
+  overlay->ShowPointer(g_pointer_x, g_pointer_y);
+  return true;
+}
+
+// Requires g_mutex.
+void Click(u8* memory) {
+  xui::Menu menu(memory);
+  if (!g_pointer_active || !menu.HasItems()) {
+    // Nothing to point at, such as the title screen.
+    Press(VirtualKey::kXInputPadA);
     return;
   }
+  if (menu.IsBackAt(g_pointer_x, g_pointer_y)) {
+    Press(VirtualKey::kXInputPadB);
+    return;
+  }
+  const xui::Item item = menu.GetItemAt(g_pointer_x, g_pointer_y);
+  if (!item.handle) {
+    return;
+  }
+  menu.Select(item);
+  if (item.kind == xui::ItemKind::kSlider) {
+    if (menu.IsOnSliderLine(item.handle, g_pointer_x, g_pointer_y)) {
+      g_dragged_slider = item.handle;
+    }
+  } else if (item.kind == xui::ItemKind::kChoice) {
+    Press(g_pointer_x < item.center_x ? VirtualKey::kXInputPadDPadLeft
+                                      : VirtualKey::kXInputPadDPadRight);
+  } else {
+    Press(VirtualKey::kXInputPadA);
+  }
+}
+
+// Requires g_mutex. Runs on the thread of the menus.
+void UpdateMouse(rex::hid::IInputSystem& input, u8* memory) {
+  const bool left = input.IsButtonDown(MouseButton::kLeft);
+  const bool right = input.IsButtonDown(MouseButton::kRight);
+  const bool left_pressed = left && !std::exchange(g_buttons[0], left);
+  const bool right_pressed = right && !std::exchange(g_buttons[1], right);
+  g_buttons = {left, right};
+
+  if (!left) {
+    g_dragged_slider = 0;
+  }
+
+  if (IsPlaying()) {
+    g_dragged_slider = 0;
+    // The camera takes the motion.
+    HidePointer();
+    input.TakeWheel();
+    return;
+  }
+  auto* ui = g_ui.load(std::memory_order_acquire);
+  if (ui && ui->IsExclusiveInputActive()) {
+    // The mouse is for the overlay above the menu.
+    // A button still held when it closes is not a new press.
+    g_buttons = {true, true};
+    input.TakeMotion();
+    input.TakeWheel();
+    return;
+  }
+  const bool moved = MovePointer(input);
+  if (g_dragged_slider) {
+    // Leave time for the thumb to get to its new place.
+    const auto now = std::chrono::steady_clock::now();
+    if (now - g_last_drag >= std::chrono::milliseconds(80)) {
+      g_last_drag = now;
+      xui::Menu menu(memory);
+      if (menu) {
+        menu.DragSlider(g_dragged_slider, g_pointer_x);
+      }
+    }
+  } else if (moved) {
+    xui::Menu menu(memory);
+    menu.Select(menu.GetItemAt(g_pointer_x, g_pointer_y));
+  }
+  if (left_pressed) {
+    Click(memory);
+  }
+  if (right_pressed) {
+    Press(VirtualKey::kXInputPadB);
+  }
+  const i32 wheel = input.TakeWheel();
   const VirtualKey key = wheel > 0 ? VirtualKey::kXInputPadDPadUp : VirtualKey::kXInputPadDPadDown;
   for (i32 i = 0; i < std::min(std::abs(wheel), 8); ++i) {
-    g_strokes.push_back({key, kKeyDown});
-    g_strokes.push_back({key, kKeyUp});
+    Press(key);
   }
 }
 
@@ -94,6 +208,12 @@ bool IsMousePadPress(const rex::hid::IInputSystem& input, VirtualKey key) {
 }
 
 }  // namespace
+
+void AttachMenuInput(rex::ui::IUISystem* ui, MenuOverlay* overlay) {
+  g_overlay.store(overlay, std::memory_order_release);
+  g_ui.store(ui, std::memory_order_release);
+}
+
 }  // namespace condemned
 
 // XInputGetState
@@ -122,13 +242,15 @@ REX_DETOUR(sub_826BB640, u32,
            (u32 user, u32 flags, rex::memory::MappedPtr<rex::xam::X_INPUT_KEYSTROKE> stroke)) {
   using rex::VirtualKey;
   const u32 result = original(user, flags, stroke);
+  condemned::t_sending_escape = false;
   auto* input = condemned::AttachedInput();
   if (!input || !stroke) {
     return result;
   }
   std::lock_guard lock(condemned::g_mutex);
   condemned::UpdateEscape(*input);
-  condemned::QueueMouse(*input);
+  // Guest memory is mapped in one piece, so any translated pointer gives its start.
+  condemned::UpdateMouse(*input, reinterpret_cast<u8*>(&*stroke) - static_cast<u32>(stroke));
   const bool dropped =
       result == condemned::kSuccess && !(stroke->flags & condemned::kKeyUp) &&
       condemned::IsMousePadPress(
@@ -140,6 +262,10 @@ REX_DETOUR(sub_826BB640, u32,
     if (stroke->virtual_key == static_cast<u16>(VirtualKey::kXInputPadStart) && back) {
       stroke->virtual_key = static_cast<u16>(VirtualKey::kXInputPadB);
       condemned::g_back_held = !up;
+    }
+    condemned::t_sending_escape = back && !up;
+    if (!up) {
+      condemned::HidePointer();
     }
     return result;
   }
@@ -155,4 +281,18 @@ REX_DETOUR(sub_826BB640, u32,
   stroke->virtual_key = static_cast<u16>(next.key);
   stroke->flags = next.flags;
   return condemned::kSuccess;
+}
+
+// XUI: sends a message to an element, then to its parents until one handles it.
+REX_DETOUR(sub_82C86208, u32, (u32 object, rex::memory::MappedPtr<rex::be_u32> message)) {
+  const u32 result = original(object, message);
+  if (condemned::t_sending_escape && message && message[1] == condemned::kMessageKeyDown) {
+    condemned::t_sending_escape = false;
+    if (message[2] == 0u) {
+      if (auto* overlay = condemned::g_overlay.load(std::memory_order_acquire)) {
+        overlay->AskToQuit();
+      }
+    }
+  }
+  return result;
 }

@@ -1,0 +1,44 @@
+// The pointer drawn over the menus and the quit question.
+
+#pragma once
+
+#include <atomic>
+
+#include <rex/types.h>
+#include <rex/ui/ui_system.h>
+
+namespace condemned {
+
+// The menus are laid out on a canvas of this size.
+constexpr f32 kCanvasWidth = 1280.0f;
+constexpr f32 kCanvasHeight = 720.0f;
+
+class MenuOverlay final : public rex::ui::DialogBase {
+ public:
+  // Any thread. Position on the menu canvas.
+  void ShowPointer(f32 x, f32 y);
+  void HidePointer() { pointer_visible_ = false; }
+  void AskToQuit() { quit_open_ = true; }
+
+  // Width of the picture in the window, in pixels, and 0 before the first frame.
+  f32 GetPictureWidth() const { return picture_width_; }
+
+  bool Draw(ImGuiIO& io) override;
+  bool WantsExclusiveInput() const override { return quit_open_; }
+
+ private:
+  void DrawPointer(f32 x, f32 y, f32 scale);
+  void DrawQuit(ImGuiIO& io, f32 left, f32 top, f32 scale);
+
+  std::atomic<bool> pointer_visible_{false};
+  std::atomic<f32> x_{0.0f};
+  std::atomic<f32> y_{0.0f};
+  std::atomic<f32> picture_width_{0.0f};
+  std::atomic<bool> quit_open_{false};
+
+  // UI thread only.
+  bool quit_ready_ = false;  // The keys that opened the question were released.
+  bool quit_selected_ = true;
+};
+
+}  // namespace condemned
