@@ -15,13 +15,18 @@ tools/lab/lab.sh -t 40 -s 10,20,35 -k actions.txt -- ./program --args
 Each run writes `program.log`, `audio.wav`, `shot-*.png`, `lab.log` and
 `exit-code` to `out/lab/<timestamp>`. An actions file holds one input per line,
 the second at which to send it and then `xdotool` arguments: `12 key Return`.
-Hold keys with
-`keydown` and `keyup` lines about a second apart, since the game can miss short
-presses. The game needs `--hid.mnk_mode=true` to read the keyboard as a gamepad:
+The extra action
+`hold KEY SECONDS` presses a key for that long, which the game needs: it can miss
+instant presses.
+
+## Running the game
 
 ```
-34 keydown Return
-35 keyup Return
+tools/lab/game.sh NAME SECONDS SHOT_TIMES [ACTIONS_FILE] [-- GAME_SETTINGS...]
 ```
+
+It keeps saves and shader caches in `out/lab/profile` (`LAB_PROFILE` changes the
+folder; use one per run when runs overlap), logs memory every 5 seconds, and
+joins the screenshots in `sheet.png`. The keyboard acts as a gamepad.
 
 Needs: bubblewrap, gamescope, PipeWire, WirePlumber, xdotool.

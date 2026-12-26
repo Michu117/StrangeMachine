@@ -59,6 +59,19 @@ Runtime settings used: `kernel.headless=true`, `hid.mnk_mode=true`,
 No SDK stub blocked the boot. Screenshots and recordings stay in `out/lab`,
 outside Git, because they show game content.
 
+### Menu soak test on both GPUs (2026-12-25)
+
+Two 390 s runs at the same time, with a key press every minute. No crash, no
+error in the log, and sound until the end.
+
+| GPU | Memory after 1 min | Memory at the end |
+| --- | --- | --- |
+| Intel Iris Xe | 596 MB | 599 MB |
+| NVIDIA RTX 3050 Laptop | 804 MB | 807 MB |
+
+Select the GPU with `--gpu.vulkan.device=0` (Intel) or `1` (NVIDIA). This covers
+the main menu only.
+
 ## Crashes
 
 ### 1. Null read at `0x1A4` during boot (fixed)
@@ -79,10 +92,15 @@ outside Git, because they show game content.
 
 ## Open issues
 
-- Creating `D:\Save` fails with `0xC0000022` because the game folder is
-  read-only. No visible effect yet; check it when testing saves.
-- Very short key presses can be missed. In the lab, hold keys for about one
-  second with `keydown` and `keyup`.
+None blocking.
+
+## Checked and closed
+
+- **`D:\Save` fails with `0xC0000022`:** expected. `D:` stands for the disc, which
+  is read-only on the console too. Strings and imports show that the game saves
+  through the content API (`save:\`). To be confirmed with a real save.
+- **Missed key presses:** only instant synthetic presses were lost. Presses of
+  60, 100 and 150 ms all registered.
 
 ## Documentation policy
 

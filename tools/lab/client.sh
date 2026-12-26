@@ -7,15 +7,25 @@ shot() {
   for _ in $(seq 100); do [ -s "$LAB_OUT/shot-$1.png" ] && return; sleep 0.1; done
   echo "lab: screenshot at $1 failed"
 }
+# "hold KEY SECONDS" presses a key for that long; anything else goes to xdotool.
+act() {
+  if [ "$1" = hold ]; then
+    xdotool keydown "$2"; sleep "${3:-0.15}"; xdotool keyup "$2"
+  else
+    xdotool "$@"
+  fi
+}
 "$@" >"$LAB_OUT/program.log" 2>&1 &
 pid=$!
+(while kill -0 $pid 2>/dev/null; do
+  echo "$(date +%s) $(awk '/VmRSS/ {print $2}' /proc/$pid/status 2>/dev/null)"; sleep 5
+done >"$LAB_OUT/memory.log") &
 IFS=, read -ra times <<<"$LAB_SHOTS"
 for t in "${times[@]}"; do (sleep "$t"; kill -0 $pid 2>/dev/null && shot "$t") & done
 if [ -n "$LAB_ACTIONS" ]; then
   while read -r t args; do
     case $t in ''|\#*) continue ;; esac
-    # shellcheck disable=SC2086
-    (sleep "$t"; kill -0 $pid 2>/dev/null && xdotool $args) &
+    (sleep "$t"; kill -0 $pid 2>/dev/null && act $args) &
   done <"$LAB_ACTIONS"
 fi
 (sleep "$LAB_SECS"; echo "lab: time limit reached" >>"$LAB_OUT/program.log"; kill -TERM $pid; sleep 4; kill -KILL $pid) 2>/dev/null &

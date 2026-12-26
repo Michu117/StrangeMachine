@@ -41,4 +41,4 @@ exec bwrap --die-with-parent --unshare-pid --unshare-ipc \
   --setenv DISABLE_LSFG 1 --setenv DISABLE_LSFGVK 1 --setenv DISABLE_MANGOHUD 1 \
   --setenv LAB_OUT "$out" --setenv LAB_SECS "$secs" --setenv LAB_SHOTS "$shots" \
   --setenv LAB_ACTIONS "$actions" --setenv LAB_HERE "$here" \
-  dbus-run-session -- "$here/session.sh" "$@"
+  dbus-run-session --config-file="$here/dbus.conf" -- "$here/session.sh" "$@"
