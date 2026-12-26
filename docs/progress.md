@@ -10,7 +10,8 @@ Plan and phases: [roadmap.md](roadmap.md).
 | Build ReXGlue on Linux | Done, v0.16.0 from source, with PipeWire, PulseAudio and ALSA |
 | Analyze `default.xex` and generate C++ | Done, no analysis errors |
 | Compare with Condemned 2 Recomp | First pass done, see [comparison](condemned2-comparison.md) |
-| Compile the game | In progress |
+| Setup script on a clean clone | Done |
+| Compile the game | Done, not run yet |
 | Boot to menu | Not started |
 
 ## Target executable
@@ -31,6 +32,18 @@ installing the X11, Wayland, GTK and audio development packages.
 
 `tools/lab` runs the game on a virtual display with recorded, silent audio. See
 [lab.md](lab.md). Self-test passed with a Vulkan window and a 440 Hz tone.
+
+### Phase 0 closed (2026-12-25)
+
+A fresh clone of commit `9c44366` was built with `tools/setup.sh <iso>` and no
+other step:
+
+- Exit code 0 in 8 min 44 s with 14 jobs: SDK clone and build, disc extraction,
+  hash check, codegen, and compiling and linking the game (64 MB executable).
+- A second run finds nothing to do and takes under a second.
+- All shared libraries resolve. The game itself has not been started.
+
+Tested on the development machine only, which already had the system packages.
 
 ## Crashes
 

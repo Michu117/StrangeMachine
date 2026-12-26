@@ -3,18 +3,18 @@
 Goal: an open, native port of Condemned: Criminal Origins (Xbox 360). Each user supplies their own ISO.
 This file tracks the state of every task. The log is in [progress.md](progress.md).
 
-## Phase 0. Foundation (in progress)
+## Phase 0. Foundation (done)
 - [x] Private repo, BSD-3 license, `.gitignore` that excludes game data and generated code
 - [x] References cloned and ISO extracted
 - [x] C++ generated from `default.xex` with no analysis errors
 - [x] First comparison with Condemned 2 Recomp
 - [x] Lab with a virtual display and recorded sound
 - [x] SDK v0.16.0 built and installed with audio
-- [ ] One setup script for a clean clone: SDK, game data, codegen and build
+- [x] One setup script for a clean clone: SDK, game data, codegen and build
 - **Done when:** a clean clone builds by following only the README.
 
 ## Phase 1. Boot to menu on Linux (in progress)
-- [ ] Compile the 204 generated `.cpp` files and link the executable
+- [x] Compile the 204 generated `.cpp` files and link the executable
 - [ ] First boot in the lab; keep the log, screenshot and audio
 - [ ] Check in order: XEX loading, memory, threads, `.Arch00` files, GPU, audio
 - [ ] Add missing functions to the manifest (indirect calls that codegen did not find)
