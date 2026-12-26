@@ -14,6 +14,21 @@ the Xbox 360 game; the recompiled C++ is generated from it on your machine.
 2. Gradually replace recompiled functions with original, portable C++, keeping
    the game runnable at every step.
 
+## Playing
+
+After `tools/setup.sh`, run `tools/play.sh`. Gamepads should work through SDL, but
+are untested. Default keys:
+
+| Key | Gamepad | Key | Gamepad |
+| --- | --- | --- | --- |
+| W A S D | Left stick | Mouse | Right stick |
+| Left click | Right trigger | Right click | Left trigger |
+| Space | A | C | B |
+| E | X | R | Y |
+| Q | Left shoulder | F | Right shoulder |
+| Shift | Left stick press | Middle click | Right stick press |
+| Arrows | D-pad | Enter / Tab | Start / Back |
+
 ## Documentation
 
 - [Roadmap](docs/roadmap.md): phases and tasks

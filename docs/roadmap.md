@@ -23,8 +23,8 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
 - [x] Validate lab input and navigate the menu
 - **Done when:** the menu is visible, with sound and input, in 3 boots in a row.
 
-## Phase 2. First level playable
-- [ ] New game, level loading and character control
+## Phase 2. First level playable (in progress)
+- [x] New game, level loading and character control
 - [ ] Save, quit, reopen and load
 - [ ] Graphics: shadows, flashlight, textures, screen effects and flicker
 - [ ] Audio: voices, music, effects and video sync

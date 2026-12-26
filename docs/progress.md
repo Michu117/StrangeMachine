@@ -13,7 +13,7 @@ Plan and phases: [roadmap.md](roadmap.md).
 | Setup script on a clean clone | Done |
 | Compile the game | Done |
 | Boot to menu | Done |
-| First level playable | Not started |
+| First level playable | In progress: loads, plays, saves and loads |
 
 ## Target executable
 
@@ -72,6 +72,25 @@ error in the log, and sound until the end.
 Select the GPU with `--gpu.vulkan.device=0` (Intel) or `1` (NVIDIA). This covers
 the main menu only.
 
+### First level, first look (2026-12-25)
+
+Lab runs `newgame-001`, `level1-001` (250 s) and `load-001`, Intel GPU. No crash.
+
+Seen working: loading screen, intro credits, the car cutscene with subtitles and
+recorded sound, dynamic police lights, shadows, HUD, walking, camera, a line
+triggered by waiting, and the pause menu with the objective. Memory stayed near 930 MB.
+
+Saves: the game writes `checkpoint.sav` when the level starts. After a restart the
+menu offers "Continue Game", and "Load Game" lists and loads it. This checkpoint
+is at the start of the level, so a save made mid-level is still untested.
+
+Not tested yet: getting past the police tape, combat, forensic tools, AI, the
+flashlight, frame rate, and the level on the NVIDIA GPU. Image correctness has
+not been compared with the original.
+
+Log messages to look into if something misbehaves: `Unimplemented XGI message
+app=000000FB, msg=000B0013` and the missing `s_autoexec.cfg`.
+
 ## Crashes
 
 ### 1. Null read at `0x1A4` during boot (fixed)
@@ -98,7 +117,7 @@ None blocking.
 
 - **`D:\Save` fails with `0xC0000022`:** expected. `D:` stands for the disc, which
   is read-only on the console too. Strings and imports show that the game saves
-  through the content API (`save:\`). To be confirmed with a real save.
+  through the content API (`save:\`). Confirmed: a checkpoint was written and loaded.
 - **Missed key presses:** only instant synthetic presses were lost. Presses of
   60, 100 and 150 ms all registered.
 
