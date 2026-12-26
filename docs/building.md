@@ -1,7 +1,16 @@
 # Building on Linux
 
-These are the steps used on the development machine (Nobara 44, Clang 22,
-GCC 16). They have not been tested from a clean clone yet.
+Install the packages below, then run:
+
+```
+tools/setup.sh /path/to/your/disc.iso
+```
+
+The script builds the pinned SDK, extracts the disc to `game/`, checks the hash
+of `default.xex` and builds the game. It skips finished steps when run again.
+The sections after the packages describe the same steps by hand.
+
+Developed on Nobara 44 with Clang 22 and GCC 16.
 
 ## 1. Packages
 
@@ -28,8 +37,11 @@ cd ../..
 
 ## 3. Game data
 
-Extract your own disc image to `game/`, so that `game/default.xex` exists. The
-expected hash is in [progress.md](progress.md). Git ignores this folder.
+```
+refs/rexglue-sdk/out/install/linux-amd64/bin/rexglue vfs dump /path/to/disc.iso game
+```
+
+This gives `game/default.xex`. The expected hash is in [progress.md](progress.md). Git ignores this folder.
 
 ## 4. Game
 
