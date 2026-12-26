@@ -10,3 +10,7 @@ hook_sources = ["src"]
 file_path = "game/default.xex"
 out_directory_path = "generated/default"
 includes = []
+# Found by their register save and restore sequences. Without them, libjpeg and
+# other error paths return into their caller with the wrong registers.
+setjmp_address = 0x82B0D9E0
+longjmp_address = 0x82B0D790

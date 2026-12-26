@@ -11,8 +11,9 @@ Plan and phases: [roadmap.md](roadmap.md).
 | Analyze `default.xex` and generate C++ | Done, no analysis errors |
 | Compare with Condemned 2 Recomp | First pass done, see [comparison](condemned2-comparison.md) |
 | Setup script on a clean clone | Done |
-| Compile the game | Done, not run yet |
-| Boot to menu | Not started |
+| Compile the game | Done |
+| Boot to menu | Done |
+| First level playable | Not started |
 
 ## Target executable
 
@@ -45,9 +46,43 @@ other step:
 
 Tested on the development machine only, which already had the system packages.
 
+### Phase 1 closed (2026-12-25)
+
+Three boots in a row in the lab (`menu-001` to `menu-003`) reached the main menu
+with working keyboard input and sound in the recording, and no crash. Intro
+videos and the title screen also show. The lab stopped each run after 43 to
+56 seconds, so longer sessions are untested.
+
+Runtime settings used: `kernel.headless=true`, `hid.mnk_mode=true`,
+`hid.keybind_dpad_down=Down`. The SDK chose the Intel Iris Xe GPU.
+
+No SDK stub blocked the boot. Screenshots and recordings stay in `out/lab`,
+outside Git, because they show game content.
+
 ## Crashes
 
-None recorded yet; the game has not been run.
+### 1. Null read at `0x1A4` during boot (fixed)
+
+- **Symptom:** SIGSEGV on the main thread about a second after start, black
+  screen. Repeated on two boots.
+- **Log:** `unhandled title read of 0x000001A4`, in `sub_82718EA0`, called
+  through `sub_826FC238` and `sub_826FEE80`.
+- **Cause:** `sub_826FEE80` tries one image decoder after another. When libjpeg
+  rejects data in another format, its error handler leaves with `longjmp`. The
+  manifest did not name `setjmp` and `longjmp`, so the call returned into the
+  marker loop with the wrong registers.
+- **Fix:** `setjmp_address = 0x82B0D9E0` and `longjmp_address = 0x82B0D790`,
+  found by their register save and restore sequences.
+- **Ruled out:** the denied creation of `D:\Save`. The crash was the same with
+  that folder present.
+- **Commit:** the one that adds this entry.
+
+## Open issues
+
+- Creating `D:\Save` fails with `0xC0000022` because the game folder is
+  read-only. No visible effect yet; check it when testing saves.
+- Very short key presses can be missed. In the lab, hold keys for about one
+  second with `keydown` and `keyup`.
 
 ## Documentation policy
 

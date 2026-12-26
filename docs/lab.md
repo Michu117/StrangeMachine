@@ -15,6 +15,13 @@ tools/lab/lab.sh -t 40 -s 10,20,35 -k actions.txt -- ./program --args
 Each run writes `program.log`, `audio.wav`, `shot-*.png`, `lab.log` and
 `exit-code` to `out/lab/<timestamp>`. An actions file holds one input per line,
 the second at which to send it and then `xdotool` arguments: `12 key Return`.
-Input has not been tested with the game yet.
+Hold keys with
+`keydown` and `keyup` lines about a second apart, since the game can miss short
+presses. The game needs `--hid.mnk_mode=true` to read the keyboard as a gamepad:
+
+```
+34 keydown Return
+35 keyup Return
+```
 
 Needs: bubblewrap, gamescope, PipeWire, WirePlumber, xdotool.

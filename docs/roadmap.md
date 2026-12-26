@@ -13,14 +13,14 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
 - [x] One setup script for a clean clone: SDK, game data, codegen and build
 - **Done when:** a clean clone builds by following only the README.
 
-## Phase 1. Boot to menu on Linux (in progress)
+## Phase 1. Boot to menu on Linux (done)
 - [x] Compile the 204 generated `.cpp` files and link the executable
-- [ ] First boot in the lab; keep the log, screenshot and audio
-- [ ] Check in order: XEX loading, memory, threads, `.Arch00` files, GPU, audio
-- [ ] Add missing functions to the manifest (indirect calls that codegen did not find)
-- [ ] Check the WMV intro videos; if they fail, skip them for now with `DisableMovies` or `NoMovies`
-- [ ] Check the SDK stubs the game uses (network, profile, achievements) and fill in any that block
-- [ ] Validate lab input and navigate the menu
+- [x] First boot in the lab; keep the log, screenshot and audio
+- [x] Check in order: XEX loading, memory, threads, `.Arch00` files, GPU, audio
+- [x] Add missing functions to the manifest (indirect calls that codegen did not find)
+- [x] Check the WMV intro videos; if they fail, skip them for now with `DisableMovies` or `NoMovies`
+- [x] Check the SDK stubs the game uses (network, profile, achievements) and fill in any that block
+- [x] Validate lab input and navigate the menu
 - **Done when:** the menu is visible, with sound and input, in 3 boots in a row.
 
 ## Phase 2. First level playable
