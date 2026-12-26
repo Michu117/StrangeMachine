@@ -163,12 +163,15 @@ withdrawn, and every level has to be measured again. See [performance.md](perfor
 The port can log every frame (`src/frame_log.cpp`), and 4 of 20 runs are done. The fifth
 was stopped on purpose and dropped. Results and method: [performance.md](performance.md).
 
-**Next steps, in order:**
+**Next steps, in order** (phase 3 stays open):
 
-1. Measure the 10 levels on both GPUs, see [performance.md](performance.md).
-2. Test the 5 languages on the disc and run long sessions.
-3. The project owner plays chapter 2 and says whether shooting still freezes and whether
-   the pointer feels right.
+1. On mains power, measure the 10 levels on both GPUs, see [performance.md](performance.md).
+2. Count hitches with an empty and a full shader cache.
+3. Repeat level changes and reloads, watching memory.
+4. The project owner plays on from chapter 2 and reports freezes, the pointer and anything
+   odd. Closing the phase needs the campaign finished, or the owner's decision.
+
+Ask the owner before starting phase 4.
 
 The order of the phases stays as in the roadmap: ports before the bulk of the original
 code, which advances in parallel.

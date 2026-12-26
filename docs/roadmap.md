@@ -38,7 +38,7 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
 - [ ] Measure FPS, load times and memory on the Intel Iris Xe and the RTX 3050 (started, see [performance.md](performance.md))
 - [ ] Reduce shader compilation stutter (first step done: frames are no longer skipped)
 - [x] Test the 5 languages on the disc: menus and subtitles (dubbing not compared)
-- [ ] Long sessions to find memory leaks
+- [ ] Long sessions to find memory leaks (8 min in 3 levels: no leak; level changes and reloads pending)
 - **Done when:** the campaign can be finished with no blocking issues. Needs the project owner to play it.
 
 ## Phase 4. PC experience
