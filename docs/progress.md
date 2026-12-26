@@ -141,6 +141,20 @@ Audio, Video, Load Chapter and pause; the quit question with keyboard and mouse.
 on the way: a click on Cancel also reached the menu below. Not checked: windows that are
 not 16:9, a real mouse, and the forensic tools.
 
+### Phase 2 closed, phase 3 started (2026-12-26)
+
+Phase 2 is tagged `phase-2`. The last check, `ptrF-001` (175 s in the level), showed the
+camera and walking working with no pointer on screen.
+
+**Starting a level directly.** The game never reads a command line, so `+runworld` in
+`kernel.command_line` does nothing. `runworld` is also a console variable, read in
+`sub_828E2F20`, and `autoexec.cfg` can set it. The value is the full path in the archive
+with no extension, such as `m02_03\working_layouts_m2\M02P01`; the bare name or a path with
+`.World00p` gives a black screen. `tools/lab/level.sh` puts a changed copy of the file in
+an SDK overlay, so the disc files stay as they are. A level appears in about 10 s.
+
+All 10 levels load with picture and sound. See [compatibility.md](compatibility.md).
+
 ## Crashes
 
 ### 1. Null read at `0x1A4` during boot (fixed)

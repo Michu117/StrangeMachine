@@ -31,3 +31,8 @@ folder; use one per run when runs overlap), logs memory every 5 seconds, and
 joins the screenshots in `sheet.png`. The keyboard acts as a gamepad.
 
 Needs: bubblewrap, gamescope, PipeWire, WirePlumber, xdotool.
+
+## Starting in a level
+
+`tools/lab/level.sh NAME LEVEL SECONDS SHOT_TIMES` skips the menus and opens a level, for
+example `tools/lab/level.sh test-1 M05P01 48 12,24,36`. The script lists the levels.

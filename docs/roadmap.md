@@ -32,9 +32,9 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
 - [ ] Compare with the original game (Xenia or console) when in doubt (not needed so far)
 - **Done when:** the first level can be finished with no crashes and working saves.
 
-## Phase 3. Full campaign and performance
-- [ ] One entry per level in `docs/compatibility.md`: state, issues and screenshots
-- [ ] Find a way to load levels directly, for faster testing
+## Phase 3. Full campaign and performance (in progress)
+- [ ] One entry per level in `docs/compatibility.md`: state and issues (all 10 load; 1 played)
+- [x] Find a way to load levels directly, for faster testing (`tools/lab/level.sh`)
 - [ ] Measure FPS, load times and memory on the Intel Iris Xe and the RTX 3050
 - [ ] Reduce shader compilation stutter (first step done: frames are no longer skipped)
 - [ ] Test the 5 languages on the disc

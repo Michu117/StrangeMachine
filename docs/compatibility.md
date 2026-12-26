@@ -1,0 +1,24 @@
+# Compatibility by level
+
+States: **loads** (starts with picture and sound, checked for under a minute in the lab),
+**played** (finished by a person), **issues** (see the notes). A level that loads has not
+been checked for combat, forensic tools, scripts or its ending.
+
+Intel Iris Xe, Linux, 2026-12-26. Screenshots are kept out of the repository because they
+show the game; the runs are `lv-LEVEL` and `rwa-001` (M02P01) in `out/lab`.
+
+| Level | State | Seen in the lab |
+| --- | --- | --- |
+| M01P01 | Played | Intro, alley. Finished by the project owner with no crash |
+| M02P01 | Loads | Opening scene in the apartment, subtitles |
+| M03P01 | Loads | Playable view, health bar |
+| M03P02 | Loads | Playable view, health bar |
+| M04P01 | Loads | Scene in the train, subtitles |
+| M045 | Loads | Opening scene, subtitles |
+| M05P01 | Loads | Opening scene, then playable view |
+| M06P01 | Loads | Opening scene, then playable view |
+| M07P01 | Loads | Scene in the car, subtitles |
+| M08P01 | Loads | Scene in the barn, subtitles |
+
+No crash and no silent run. Starting a level directly skips what the game carries over
+from the level before, such as weapons, so problems with that would not show here.
