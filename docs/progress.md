@@ -91,6 +91,23 @@ not been compared with the original.
 Log messages to look into if something misbehaves: `Unimplemented XGI message
 app=000000FB, msg=000B0013` and the missing `s_autoexec.cfg`.
 
+### PC controls and mouse look (2026-12-26)
+
+First desktop session by hand: the controls were uncomfortable and the camera turned
+too slowly with the mouse. The log of that session shows no crash.
+
+The keyboard now uses the PC default layout and the mouse feeds the camera directly.
+See [controls.md](controls.md).
+
+Lab runs `pcmenu-001` and `pclevel-001` (196 s), Intel GPU, no crash:
+
+- Menus: Enter, arrows and Backspace work, also on the title screen.
+- Mouse motion of 100, 400 and -500 counts in one frame gave a rotation of 0.085,
+  0.343 and -0.427 radians in that frame, so there is no turn rate limit. Pitch works.
+- Walking and the pause menu on Escape work.
+- Flashlight, kick, attack, tools and run gave no visible result at the start of the
+  level, before the police tape. They still have to be checked further on.
+
 ## Crashes
 
 ### 1. Null read at `0x1A4` during boot (fixed)

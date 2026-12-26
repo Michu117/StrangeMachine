@@ -16,24 +16,16 @@ the Xbox 360 game; the recompiled C++ is generated from it on your machine.
 
 ## Playing
 
-After `tools/setup.sh`, run `tools/play.sh`. Gamepads should work through SDL, but
-are untested. Default keys:
-
-| Key | Gamepad | Key | Gamepad |
-| --- | --- | --- | --- |
-| W A S D | Left stick | Mouse | Right stick |
-| Left click | Right trigger | Right click | Left trigger |
-| Space | A | C | B |
-| E | X | R | Y |
-| Q | Left shoulder | F | Right shoulder |
-| Shift | Left stick press | Middle click | Right stick press |
-| Arrows | D-pad | Enter / Tab | Start / Back |
+After `tools/setup.sh`, run `tools/play.sh`. Keyboard and mouse use the default keys
+of the PC version, listed in [docs/controls.md](docs/controls.md). Gamepads should
+work through SDL, but are untested.
 
 ## Documentation
 
 - [Roadmap](docs/roadmap.md): phases and tasks
 - [Progress](docs/progress.md): current state, log and crashes
 - [Building](docs/building.md)
+- [Controls](docs/controls.md)
 - [Development lab](docs/lab.md)
 - [Condemned 2 Recomp comparison](docs/condemned2-comparison.md)
 - [Licensing notes](docs/licensing.md)
