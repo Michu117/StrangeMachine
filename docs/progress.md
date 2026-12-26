@@ -157,12 +157,15 @@ All 10 levels load with picture and sound. See [compatibility.md](compatibility.
 
 ### Frame rate measurement started, then paused (2026-12-26)
 
+**Correction:** those runs measured a storage warning and not the levels. The figures were
+withdrawn, and every level has to be measured again. See [performance.md](performance.md).
+
 The port can log every frame (`src/frame_log.cpp`), and 4 of 20 runs are done. The fifth
 was stopped on purpose and dropped. Results and method: [performance.md](performance.md).
 
 **Next steps, in order:**
 
-1. Finish the 16 runs left in [performance.md](performance.md).
+1. Measure the 10 levels on both GPUs, see [performance.md](performance.md).
 2. Test the 5 languages on the disc and run long sessions.
 3. The project owner plays chapter 2 and says whether shooting still freezes and whether
    the pointer feels right.
