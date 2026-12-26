@@ -1,0 +1,56 @@
+# Building on Linux
+
+These are the steps used on the development machine (Nobara 44, Clang 22,
+GCC 16). They have not been tested from a clean clone yet.
+
+## 1. Packages
+
+Clang 20 or newer, lld, CMake 3.25 or newer, Ninja, and on Fedora-based systems:
+
+```
+sudo dnf install gtk3-devel libXScrnSaver-devel libXcursor-devel libXi-devel \
+  libXrandr-devel libXfixes-devel libXtst-devel wayland-protocols-devel \
+  libdecor-devel alsa-lib-devel pulseaudio-libs-devel pipewire-devel mesa-libEGL-devel
+```
+
+## 2. SDK
+
+The SDK is built from source because its release packages require libstdc++ 13.
+Use a path without spaces or `&`.
+
+```
+git clone --recursive --branch v0.16.0 https://github.com/rexglue/rexglue-sdk refs/rexglue-sdk
+cd refs/rexglue-sdk
+cmake --preset linux-amd64
+cmake --build out/build/linux-amd64 --config Release --target install
+cd ../..
+```
+
+## 3. Game data
+
+Extract your own disc image to `game/`, so that `game/default.xex` exists. The
+expected hash is in [progress.md](progress.md). Git ignores this folder.
+
+## 4. Game
+
+```
+cmake --preset linux-amd64 -DCMAKE_PREFIX_PATH=$PWD/refs/rexglue-sdk/out/install/linux-amd64
+cmake --build --preset linux-amd64-release
+```
+
+The build runs codegen first and writes about 219 MB of C++ to `generated/`.
+Do not commit or publish that folder: it is derived from the game.
+
+## Useful runtime settings
+
+Pass them as `--name=value`.
+
+| Setting | Use |
+| --- | --- |
+| `title.game_root` | Folder with the game data |
+| `title.game_vfs_overlay` | Folder whose files replace the game's, without changing the originals |
+| `kernel.headless` | System dialogs return at once |
+| `log.level` | `trace`, `debug`, `info`, `warn`, `error` |
+| `gpu.vulkan.device` | Physical GPU index, `-1` for automatic |
+
+For test runs, use the [lab](lab.md).

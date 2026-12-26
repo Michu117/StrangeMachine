@@ -14,7 +14,14 @@ the Xbox 360 game; the recompiled C++ is generated from it on your machine.
 2. Gradually replace recompiled functions with original, portable C++, keeping
    the game runnable at every step.
 
-See [docs/progress.md](docs/progress.md) for the current state.
+## Documentation
+
+- [Roadmap](docs/roadmap.md): phases and tasks
+- [Progress](docs/progress.md): current state, log and crashes
+- [Building](docs/building.md)
+- [Development lab](docs/lab.md)
+- [Condemned 2 Recomp comparison](docs/condemned2-comparison.md)
+- [Licensing notes](docs/licensing.md)
 
 ## License
 
