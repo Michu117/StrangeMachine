@@ -1,14 +1,16 @@
 # Progress
 
+Plan and phases: [roadmap.md](roadmap.md).
+
 ## Status
 
 | Step | State |
 | --- | --- |
 | Clone references | Done |
-| Build ReXGlue on Linux | In progress |
+| Build ReXGlue on Linux | Done, v0.16.0 from source, with PipeWire, PulseAudio and ALSA |
 | Analyze `default.xex` and generate C++ | Done, no analysis errors |
 | Compare with Condemned 2 Recomp | First pass done, see [comparison](condemned2-comparison.md) |
-| Compile the game | Not started |
+| Compile the game | In progress |
 | Boot to menu | Not started |
 
 ## Target executable

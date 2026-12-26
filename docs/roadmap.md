@@ -1,0 +1,114 @@
+# CondemnedRecomp Roadmap
+
+Goal: an open, native port of Condemned: Criminal Origins (Xbox 360). Each user supplies their own ISO.
+This file tracks the state of every task. The log is in [progress.md](progress.md).
+
+## Phase 0. Foundation (in progress)
+- [x] Private repo, BSD-3 license, `.gitignore` that excludes game data and generated code
+- [x] References cloned and ISO extracted
+- [x] C++ generated from `default.xex` with no analysis errors
+- [x] First comparison with Condemned 2 Recomp
+- [x] Lab with a virtual display and recorded sound
+- [x] SDK v0.16.0 built and installed with audio
+- [ ] One setup script for a clean clone: SDK, game data, codegen and build
+- **Done when:** a clean clone builds by following only the README.
+
+## Phase 1. Boot to menu on Linux (in progress)
+- [ ] Compile the 204 generated `.cpp` files and link the executable
+- [ ] First boot in the lab; keep the log, screenshot and audio
+- [ ] Check in order: XEX loading, memory, threads, `.Arch00` files, GPU, audio
+- [ ] Add missing functions to the manifest (indirect calls that codegen did not find)
+- [ ] Check the WMV intro videos; if they fail, skip them for now with `DisableMovies` or `NoMovies`
+- [ ] Check the SDK stubs the game uses (network, profile, achievements) and fill in any that block
+- [ ] Validate lab input and navigate the menu
+- **Done when:** the menu is visible, with sound and input, in 3 boots in a row.
+
+## Phase 2. First level playable
+- [ ] New game, level loading and character control
+- [ ] Save, quit, reopen and load
+- [ ] Graphics: shadows, flashlight, textures, screen effects and flicker
+- [ ] Audio: voices, music, effects and video sync
+- [ ] Combat, forensic tools and AI with no obvious errors
+- [ ] Compare with the original game (Xenia or console) when in doubt
+- **Done when:** the first level can be finished with no crashes and working saves.
+
+## Phase 3. Full campaign and performance
+- [ ] One entry per level in `docs/compatibility.md`: state, issues and screenshots
+- [ ] Find a way to load levels directly, for faster testing
+- [ ] Measure FPS, load times and memory on the Intel Iris Xe and the RTX 3050
+- [ ] Reduce shader compilation stutter
+- [ ] Test the 5 languages on the disc
+- [ ] Long sessions to find memory leaks
+- **Done when:** the campaign can be finished with no blocking issues. Needs the project owner to play it.
+
+## Phase 4. PC experience
+- [ ] ISO picker with hash check and automatic extraction
+- [ ] Keyboard and mouse with direct mouse look, not an emulated stick; rebindable keys
+- [ ] Resolution, fullscreen, ultrawide, FOV and shadow quality
+- [ ] More than 45 FPS, checking physics, animations and scripts
+- [ ] Settings menu and configuration file
+- [ ] Linux package (tar.gz or AppImage)
+- **Done when:** it can be installed, configured and played without a terminal.
+
+## Phase 5. Windows x64
+- [ ] Windows VM to build with Clang 22 and Visual Studio 2026
+- [ ] Quick test of the `.exe` on Linux with Proton, inside the lab
+- [ ] Graphics: a plain VM has no real GPU; look into passing through the RTX 3050
+- [ ] Test Direct3D 12 and Vulkan
+- [ ] Check paths, saves and gamepads
+- [ ] Automated GitHub builds of our own code only, without game data
+- **Done when:** results match Linux on Windows with a real GPU (VM with the RTX 3050, or an outside tester).
+
+## Phase 6. Android ARM64
+- Test device: Samsung Galaxy A56, connected through `adb`
+- [ ] Use the SDK, NDK and `adb` from Android Studio (NDK with Clang 20 or newer)
+- [ ] Check early on the A56: Android version, memory and the Vulkan features the SDK needs
+- [ ] Build the SDK and the game for ARM64 and produce the APK
+- [ ] Test on the phone: the SDK only supports ARM64, so an x86 emulator does not work
+- [ ] Import the game data on the phone
+- [ ] Gamepad first, touch controls later
+- [ ] Performance, memory, heat and the A56 Xclipse driver; other GPUs through testers
+- [ ] Pause and resume when switching apps
+- **Done when:** the first level is playable on the Galaxy A56.
+
+## Phase 7. Original code (gradual, from phase 3)
+- [ ] Function map: names found through strings and comparison with the PC version
+- [ ] Planned order: `.Arch00` files, configuration, input, menus, audio, rendering, game logic
+- [ ] Per module: document, rewrite in C++, compare with the original, enable
+- [ ] Switch to fall back to the original function if something breaks
+- [ ] Track the share of functions that are original code
+- **Each module is done when:** it behaves like the original in the tests.
+
+## Going public (after phase 1, or when the owner decides)
+- [ ] Review the whole history: no game data, keys or local paths
+- [ ] README with screenshots, requirements, real status and build guide
+- [ ] Third-party notices: SDK, FFmpeg and libmspack (LGPL)
+- [ ] Decide whether to publish source only or executables too
+- [ ] Contribution guide and issue templates
+- **Done when:** the repo is public and someone else can build it with their own ISO.
+
+## Working rules
+- Everything in the project is in English: code, comments, docs, commits, issues and releases.
+- `docs/roadmap.md` holds phases and tasks; `docs/progress.md` holds the log and crashes.
+- Every crash entry has: symptom, log, cause, fix and commit.
+- Phase states: pending, in progress, blocked, done.
+- A phase closes only with saved evidence, and gets a git tag.
+- Docs change in the same commit as the work.
+- Large architecture changes need the owner's approval first.
+
+## Risks
+- **Young SDK:** pinned to v0.16.0; upgrade only between phases, then repeat the tests.
+- **XEX built with a 2005 XDK:** it may use features the SDK has rarely been tested with.
+- **Graphics:** the least predictable part; an SDK bug may need a patch.
+- **Legal:** no game data or generated C++ in the repo. Executables and APKs would contain code derived from the game, so that is decided before publishing any.
+- **Licenses:** ideas from OpenCE are fine; its code is not, because it is AGPL-3.0.
+
+## Decided
+- PC improvements (phase 4) come before Windows (phase 5).
+- Android is tested on a Samsung Galaxy A56.
+- Windows is tested in a VM, since only Linux is available.
+- The project will be public.
+
+## Open questions
+- Publish source only, or executables and the APK too? Proposal: start with source only.
+- Is a gamepad available to test input?
