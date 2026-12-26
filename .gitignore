@@ -1,0 +1,20 @@
+# Game data and anything derived from it: never commit
+/game/
+/assets/
+/generated/
+*.iso
+*.xex
+*.7z
+*.[Aa]rch00
+*.wmv
+
+# Third-party checkouts and SDK packages
+/refs/
+/sdk/
+
+# Build output and runtime data
+/out/
+/logs/
+/user/
+compile_commands.json
+.cache/

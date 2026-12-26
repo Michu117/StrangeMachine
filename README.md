@@ -1,0 +1,22 @@
+# CondemnedRecomp
+
+Native port of the Xbox 360 version of *Condemned: Criminal Origins*, built by
+static recompilation with the [ReXGlue SDK](https://github.com/rexglue/rexglue-sdk).
+
+Work in progress. Targets: Linux x64 first, then Windows, then Android ARM64.
+
+**No game data or recompiled game code is included.** You need your own copy of
+the Xbox 360 game; the recompiled C++ is generated from it on your machine.
+
+## Approach
+
+1. Recompile `default.xex` and run it on the ReXGlue runtime.
+2. Gradually replace recompiled functions with original, portable C++, keeping
+   the game runnable at every step.
+
+See [docs/progress.md](docs/progress.md) for the current state.
+
+## License
+
+Original code in this repository is BSD-3-Clause, see [LICENSE](LICENSE).
+This project is not affiliated with the game's developers or publishers.

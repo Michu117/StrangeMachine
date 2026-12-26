@@ -1,0 +1,32 @@
+# condemned - ReXGlue Recompiled Project
+#
+# The SDK package provides rexglue_project and the rexglue_setup_* functions.
+
+cmake_minimum_required(VERSION 3.25)
+project(condemned LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+if (REXSDK_DIR)
+  add_subdirectory("${REXSDK_DIR}" rexglue-sdk)
+else ()
+  find_package(rexglue 0.16.0 REQUIRED CONFIG)
+endif ()
+rexglue_project(condemned OUTPUT_DIR generated/default)
+
+# Host sources. src/main.cpp stays on the executable.
+set(CONDEMNED_HOST_SOURCES src/condemned_hooks.cpp)
+
+# OBJECT and never STATIC, an archive drops the REX_EXPORT symbols.
+add_library(condemned_common OBJECT ${CONDEMNED_HOST_SOURCES})
+rexglue_setup_host_library(condemned_common)
+
+if (WIN32)
+  add_executable(condemned WIN32 src/main.cpp)
+else ()
+  add_executable(condemned src/main.cpp)
+endif ()
+
+rexglue_setup_target(condemned)
+target_link_libraries(condemned PRIVATE condemned_common)
