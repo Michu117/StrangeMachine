@@ -1,10 +1,72 @@
 # Performance
 
-**State: frame rates pending, memory checked.** The figures published on 2026-12-26 were withdrawn. Their
-screenshots show that every run was stopped at a storage warning on a black screen
-(`IDS_MORE_STORAGE_SPACE_REQUIRED_CHECKPOINT`), so they measured that dialog and not the
-levels. The cause was a new, empty `LAB_PROFILE`: a level started directly skips the main
-menu, which sets up the save storage.
+**State: measured on 2026-12-26**, on mains power, with the screenshots of every run
+checked. Earlier figures were withdrawn: they had measured a storage warning, not the
+levels, because a new, empty `LAB_PROFILE` skips the setup done by the main menu. A second
+batch was thrown away because another game was running at the same time.
+
+Machine: Intel Iris Xe and NVIDIA RTX 3050 (laptop), 1280x720, balanced power profile.
+
+## Frame rate without a limit
+
+Average and slowest 1% over 18 seconds of each level, with filled shader caches.
+
+| Level | Measured | Intel fps | Intel 1% low | NVIDIA fps | NVIDIA 1% low |
+| --- | --- | --- | --- | --- | --- |
+| M01P01 | scene, then alley | 68 | 48 | 171 | 109 |
+| M02P01 | scene | 58 | 38 | 148 | 88 |
+| M03P01 | play | 122 | 82 | 290 | 153 |
+| M03P02 | play | 111 | 70 | 261 | 145 |
+| M04P01 | play | 83 | 61 | 178 | 105 |
+| M045 | scene | 81 | 62 | 173 | 124 |
+| M05P01 | play | 84 | 36 | 251 | 112 |
+| M06P01 | play | 71 | 35 | 176 | 118 |
+| M07P01 | scene | 57 | 46 | 149 | 111 |
+| M08P01 | scene in play view | 93 | 59 | 195 | 110 |
+
+With the original limit of 45 fps, both cards averaged between 43.5 and 44.0 in every level.
+
+Not covered: combat, crowded scenes, later parts of a level, other resolutions. M02P01,
+M045 and M07P01 open with a scene that cannot be skipped, so the scene was measured. A
+browser and the file indexer used some processor time in a few runs (M06P01 Intel and
+M08P01 NVIDIA the most), so those two may be a little low.
+
+## Start time, hitches and memory
+
+First visit: 45 fps limit with empty shader caches of the game and of the driver. Later
+visit: no limit, filled caches. Start is the time from launch to the first frame in play,
+opening the level directly. Hitches are frames over 50 ms from one second after the start
+of play to the end of the run (30 to 110 s), first visit; the longest frame is in brackets.
+
+| Level | Start, first visit | Start, later visit | Hitches Intel | Hitches NVIDIA | Peak memory Intel | Peak memory NVIDIA |
+| --- | --- | --- | --- | --- | --- | --- |
+| M01P01 | 3.7 / 3.7 s | 1.9 / 2.0 s | 2 (232 ms) | 2 (337 ms) | 1325 MB | 1479 MB |
+| M02P01 | 4.8 / 4.7 s | 3.0 / 2.9 s | 0 (50 ms) | 1 (124 ms) | 1438 MB | 1553 MB |
+| M03P01 | 3.4 / 3.4 s | 2.0 / 2.0 s | 0 (26 ms) | 0 (26 ms) | 1108 MB | 1223 MB |
+| M03P02 | 4.2 / 4.2 s | 2.5 / 2.7 s | 0 (34 ms) | 1 (141 ms) | 1167 MB | 1283 MB |
+| M04P01 | 4.2 / 4.0 s | 2.2 / 2.2 s | 1 (55 ms) | 0 (34 ms) | 1327 MB | 1469 MB |
+| M045 | 3.3 / 3.4 s | 1.9 / 1.9 s | 0 (25 ms) | 0 (26 ms) | 1203 MB | 1283 MB |
+| M05P01 | 4.3 / 4.4 s | 2.8 / 2.6 s | 0 (28 ms) | 0 (29 ms) | 1266 MB | 1344 MB |
+| M06P01 | 4.7 / 4.7 s | 2.8 / 2.6 s | 1 (64 ms) | 1 (63 ms) | 1309 MB | 1462 MB |
+| M07P01 | 4.6 / 4.5 s | 3.0 / 3.0 s | 0 (26 ms) | 0 (25 ms) | 1270 MB | 1349 MB |
+| M08P01 | 4.1 / 4.2 s | 2.7 / 2.6 s | 0 (25 ms) | 0 (31 ms) | 1202 MB | 1386 MB |
+
+Second visit with the 45 fps limit, in M02P01, M03P02 and M05P01: no hitch except one of 52
+to 65 ms in M05P01, on both cards. It happens with full caches, so shaders do not cause it.
+
+## Reloading and changing levels
+
+NVIDIA card, 2 to 4 minutes each, no crash. The frame log confirms the number of reloads.
+
+| Test | Times | Memory, start to end |
+| --- | --- | --- |
+| Restart chapter, M03P01 | 20 | 945 to 971 MB |
+| Restore checkpoint, M03P01 | 20 | 948 to 987 MB |
+| Quit to the main menu and continue, M03P01 | 11 | 942 to 986 MB |
+| Load a save of the other level, M03P01 and M08P01 | 6 (2 min) | 955 MB, 1231 after the first change, 1252 at the end |
+
+Memory grows slowly, 1 to 4 MB per reload, and was still growing in the first three tests.
+That is harmless for a normal session, but a leak that small is not ruled out.
 
 A run counts only if:
 
@@ -24,40 +86,25 @@ the laptop. Screenshots at 30 and 300 s show the levels.
 | M05P01 | 866 MB | 887 MB | 893 MB | 894 MB | 894 MB |
 | M08P01 | 900 MB | 926 MB | 933 MB | 934 MB | 935 MB |
 
-Memory levels off, so there is no sign of a leak while staying in one level. Changing
-levels, dying and reloading many times, and sessions of hours are not checked.
+Memory levels off, so there is no sign of a leak while staying in one level. Sessions of
+hours are not checked.
 
 These runs also logged 16 to 24 fps, but three games shared the GPU on battery in the
 power saver profile, so that is not a performance result.
 
-## First valid frame rate run
-
-`val-1`: M03P01, Intel GPU, original 45 fps limit, on battery in the power saver profile:
-average 43.4, slowest 1% 16.7, two frames over 50 ms in the whole run, worst 335 ms, and
-6.4 s from launch to play. Repeat it on mains power.
-
 ## How to measure
 
 `--stats.frame_log=FILE` writes the time of every frame the game presents, and
-`tools/lab/frames.py` sums it up. Run one level at a time and nothing else, since runs in
-parallel share the processor and the power budget. From the root of the repository, with
-0 for Intel and 1 for NVIDIA:
+`tools/lab/frames.py` sums it up. `tools/lab/measure.sh OUTDIR PROFILE` runs all levels on
+both cards, one at a time since runs in parallel share the power budget, in about 40 minutes.
+Its input is `out/lab/walk.txt`, moved to the measured part of each level:
 
-```bash
-cat /sys/class/power_supply/A*/online   # must be 1
-mkdir -p out/lab/perf
-for l in M01P01 M02P01 M03P01 M03P02 M04P01 M045 M05P01 M06P01 M07P01 M08P01; do for d in 0 1; do
-  LAB_CVARS='"MaxFPS" "1000"' LAB_PROFILE=$PWD/out/lab/fps$d \
-    tools/lab/level.sh perf-$l-$d $l 34 14,20,27,32 out/lab/walk.txt -- \
-    --stats.frame_log=$PWD/out/lab/perf/$l-gpu$d.frames \
-    --gpu.vulkan.device=$d --gpu.vsync=false
-done; done
-python3 tools/lab/frames.py --from 14 --to 32 out/lab/perf/*.frames
 ```
-
-`out/lab/fps0` and `fps1` are copies of a profile with a saved game and an empty shader
-cache. Look at `sheet.png` of every run before using its numbers.
-
-It takes about 12 minutes. `out/lab/walk.txt` holds the input: `mousemove_relative` turns
-at 14, 19, 24 and 29 s and `hold w 2` at 16, 21 and 26 s. The
-"start" column of `frames.py` is the time from launch to the first frame in play.
+14 mousemove_relative -- 500 0
+16 hold w 2
+19 mousemove_relative -- -900 0
+21 hold w 2
+24 mousemove_relative -- 600 0
+26 hold w 2
+29 mousemove_relative -- 900 0
+```

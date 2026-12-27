@@ -35,10 +35,11 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
 ## Phase 3. Full campaign and performance (in progress)
 - [ ] One entry per level in `docs/compatibility.md`: state and issues (all 10 load; 1 played)
 - [x] Find a way to load levels directly, for faster testing (`tools/lab/level.sh`)
-- [ ] Measure FPS, load times and memory on the Intel Iris Xe and the RTX 3050 (started, see [performance.md](performance.md))
-- [ ] Reduce shader compilation stutter (first step done: frames are no longer skipped)
+- [x] Measure FPS, load times and memory on the Intel Iris Xe and the RTX 3050, see [performance.md](performance.md)
+- [x] Reduce shader compilation stutter: 0 to 2 hitches on a first visit, longest 0.34 s (combat not measured)
 - [x] Test the 5 languages on the disc: menus and subtitles (dubbing not compared)
-- [ ] Long sessions to find memory leaks (8 min in 3 levels: no leak; level changes and reloads pending)
+- [x] Long sessions, reloads and level changes: no crash and no large leak
+- [x] Saves that the game called corrupt: found and fixed a bug of the original game
 - **Done when:** the campaign can be finished with no blocking issues. Needs the project owner to play it.
 
 ## Phase 4. PC experience

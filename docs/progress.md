@@ -163,18 +163,20 @@ withdrawn, and every level has to be measured again. See [performance.md](perfor
 The port can log every frame (`src/frame_log.cpp`), and 4 of 20 runs are done. The fifth
 was stopped on purpose and dropped. Results and method: [performance.md](performance.md).
 
-**Next steps, in order** (phase 3 stays open):
+### Phase 3: performance, reloads and a broken save (2026-12-26)
 
-1. On mains power, measure the 10 levels on both GPUs, see [performance.md](performance.md).
-2. Count hitches with an empty and a full shader cache.
-3. Repeat level changes and reloads, watching memory.
-4. The project owner plays on from chapter 2 and reports freezes, the pointer and anything
-   odd. Closing the phase needs the campaign finished, or the owner's decision.
+- Measured all 10 levels on both graphics cards: see [performance.md](performance.md).
+- Restarting, restoring, quitting and continuing, and switching levels were repeated to look
+  for leaks and crashes.
+- Switching levels showed that the save of M07P01 never loaded. Cause and fix are below, in
+  "Saves called corrupt". Nine levels loaded before the fix; M07P01
+  loads with it, and M05P01 and M08P01 were checked again.
+- Added `tools/check_save.py`, which checks the structure of a save. The saves of the
+  project owner are good.
 
-Ask the owner before starting phase 4.
-
-The order of the phases stays as in the roadmap: ports before the bulk of the original
-code, which advances in parallel.
+**Left to close phase 3:** the campaign from chapter 2 on, played by the project owner, or
+the owner's decision to close without it. Not covered by lab tests: combat, forensic tools,
+later parts and endings of the levels. Ask the owner before starting phase 4.
 
 ## Crashes
 
@@ -193,6 +195,25 @@ code, which advances in parallel.
 - **Ruled out:** the denied creation of `D:\Save`. The crash was the same with
   that folder present.
 - **Commit:** the one that adds this entry.
+
+### 2. Saves called corrupt (fixed, bug of the original game)
+
+- **Symptom:** "Your save game data is corrupt" when loading the checkpoint at the start of
+  M07P01, always, even after saving it again. The other nine levels loaded.
+- **Cause:** a save is built in a stream of 65524 byte chunks. After each object the game
+  seeks back to write its header, then forward to its end. The seek (`sub_821D9AD8`) fails
+  if the end is also the end of the last chunk, because that chunk only accepts positions
+  below its size (`sub_82244630`). The game ignores the error, so the next object overwrites
+  the current one. When loading, object 465 has no valid class name and the engine returns
+  `LT_CANTRESTOREOBJECT`.
+- **Not the recompilation:** the generated code of both functions follows the original
+  instructions. It should then happen on the console too, but that was not checked.
+- **Reach:** any save can hit it by chance. From the sizes seen (13 to 30 chunk ends per
+  save, objects of about 450 bytes) a rough estimate is 3 to 7% of saves.
+- **Fix:** `src/save_fix.cpp` makes that seek succeed. In the new save of M07P01 an object
+  still ends at `0x3FFD0`, a chunk end, and the save loads.
+- **Limit:** saves written broken before the fix cannot be repaired, since one object is lost.
+  `tools/check_save.py FILE` finds them.
 
 ## Open issues
 

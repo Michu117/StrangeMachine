@@ -23,6 +23,11 @@ show the game; the runs are `lv-LEVEL` and `rwa-001` (M02P01) in `out/lab`.
 No crash and no silent run. Starting a level directly skips what the game carries over
 from the level before, such as weapons, so problems with that would not show here.
 
+## Saves
+
+The checkpoint at the start of every level loads with Continue Game. M07P01 needed the fix in
+`src/save_fix.cpp`, see "Saves called corrupt" in [progress.md](progress.md).
+
 ## Languages
 
 `--kernel.user_language` picks one: 1 English, 3 German, 4 French, 5 Spanish, 6 Italian.
