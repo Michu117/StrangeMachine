@@ -7,7 +7,9 @@
 #include <rex/ppc/context.h>
 #include <rex/ppc/image.h>
 
-extern "C" const char condemned_setup_program = 1;
+extern "C" bool condemned_is_setup_program() {
+  return true;
+}
 
 namespace {
 constexpr PPCFuncMapping kNoFunctions[] = {{0, nullptr}};

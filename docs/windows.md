@@ -38,12 +38,42 @@ paths, such as `Z:\\home\\...`.
 
 Not tested: a real Windows, installing from a disc image, saving, gamepads, frame rate, other levels.
 
+## The package for players
+
+`tools/windows/package.sh` makes `out/win/StrangeMachine-windows-x64.zip`. Like the AppImage, it has nothing of
+the game: the player's computer makes it from the disc. It also has no file of Microsoft, whose compiler
+libraries may not be passed on. So the game is in two parts, each built with its own toolchain:
+
+| Part | Built with | Where |
+| --- | --- | --- |
+| `files\strange-machine.exe`: launcher, settings, our replacements of game functions | Clang and the libraries of Microsoft | by us, in the package |
+| `game.dll`: the recompiled code | [LLVM-MinGW](https://github.com/mstorsjo/llvm-mingw), free, in `files\kit` | on the player's computer |
+| `StrangeMachine.exe`: what the player opens. Finds out if the Visual C++ libraries are missing and leads to Microsoft's download | LLVM-MinGW | by us, in the package |
+
+- **The seam** is `src/game_module.h`. Two compilers with different C++ libraries meet there, so only plain data
+  and functions pass: the library exports one table with the image and the functions that we replace or call.
+  `src/game_module_dll.cpp` is the side of the library and `src/game_module_host.cpp` that of the program.
+- **C++ names of the SDK:** the generated code calls eight functions of the SDK by a C++ name, and the names differ
+  between the compilers. `tools/windows/kit/*.def` maps them. A new SDK version may need changes there: the link
+  of `game.dll` fails with the missing name.
+- **Making the game** is `src/game_build_windows.cpp`: `rexglue.exe`, then one compiler for each file, as many as
+  fit in the memory, then the linker. All run in a job object, so that nothing stays behind when the player cancels.
+- **One program** is both setup and game: without a `game.dll` of its version it shows the setup, and starts itself again
+  when the game is ready.
+- **Player's folder:** `%LOCALAPPDATA%\strange-machine`, with the same content as on Linux. The variable
+  `STRANGE_MACHINE_DATA` chooses another.
+
+## Test machine
+
+`tools/windows/vm/vm.py` installs a Windows 11 without questions in `out/vm` and runs commands in it: `vm.py` without
+arguments shows the help. It has no window, no sound and no network. It needs a Windows image of yours, and
+`create accept-license` only if you accept the [licence of Windows](https://microsoft.com/useterms). It is
+never activated. `autounattend.xml` is for the Spanish image: another language needs its own locale and the name of the group
+of administrators in that language. With the wrong name the user has no rights and the agent never starts.
+
+It has no graphics card. Without one the program uses WARP, the software renderer of Direct3D 12.
+
 ## To do
 
-- The graphics card of the launcher sets `gpu.vulkan.device`, so it does nothing with Direct3D 12, which has
-  `gpu.d3d12.adapter`. The precise shader math for NVIDIA was only checked with Vulkan on Linux.
-- Run on a real Windows in a virtual machine, then on a real graphics card.
-- `src/game_build.cpp` starts the work with `posix_spawn` and `bash`. Windows needs its own version.
-- **Making the game on the player's computer.** The files of Microsoft may not be redistributed inside our
-  package. Candidates: download them on the player's computer after they accept the licence, or a toolchain
-  with free libraries, for which the SDK would have to be built again. To be decided with the owner.
+- Try a real graphics card on a real Windows.
+- The precise shader math for NVIDIA was only checked with Vulkan on Linux.

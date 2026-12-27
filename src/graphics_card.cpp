@@ -5,25 +5,62 @@
 #include <algorithm>
 #include <charconv>
 
+#include <rex/logging/log_category.h>
+#include <rex/platform.h>
+
+#if REX_PLATFORM_WIN32
+#include <dxgi1_6.h>
+#include <windows.h>
+#include <wrl/client.h>
+
+#include <rex/string/text.h>
+#else
 #define VK_NO_PROTOTYPES
 #include <vulkan/vulkan.h>
 
-#include <rex/logging/log_category.h>
-#include <rex/platform.h>
 #include <rex/platform/dynlib.h>
+#endif
 
 namespace condemned {
 namespace {
 
+#if REX_PLATFORM_WIN32
+
+std::vector<GraphicsCard> ListCards() {
+  using Microsoft::WRL::ComPtr;
+  std::vector<GraphicsCard> cards;
+  ComPtr<IDXGIFactory1> factory;
+  if (FAILED(CreateDXGIFactory1(IID_PPV_ARGS(&factory)))) {
+    return cards;
+  }
+  // Windows knows which card is the fast one. An integrated one can have memory of its own too.
+  DXGI_ADAPTER_DESC1 fast{};
+  ComPtr<IDXGIFactory6> chooser;
+  ComPtr<IDXGIAdapter1> adapter;
+  const bool known = SUCCEEDED(factory.As(&chooser)) &&
+                     SUCCEEDED(chooser->EnumAdapterByGpuPreference(
+                         0, DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE, IID_PPV_ARGS(&adapter))) &&
+                     SUCCEEDED(adapter->GetDesc1(&fast));
+  for (UINT i = 0; factory->EnumAdapters1(i, adapter.ReleaseAndGetAddressOf()) == S_OK; ++i) {
+    DXGI_ADAPTER_DESC1 card{};
+    if (FAILED(adapter->GetDesc1(&card)) || (card.Flags & DXGI_ADAPTER_FLAG_SOFTWARE)) {
+      continue;
+    }
+    cards.push_back({static_cast<i32>(i),
+                     rex::string::ToUTF8(reinterpret_cast<const char16_t*>(card.Description)),
+                     known && card.AdapterLuid.LowPart == fast.AdapterLuid.LowPart &&
+                         card.AdapterLuid.HighPart == fast.AdapterLuid.HighPart,
+                     card.VendorId == 0x10DE});
+  }
+  return cards;
+}
+
+#else
+
 std::vector<GraphicsCard> ListCards() {
   std::vector<GraphicsCard> cards;
   rex::platform::DynamicLibrary library;
-#if REX_PLATFORM_WIN32
-  const char* const name = "vulkan-1.dll";
-#else
-  const char* const name = "libvulkan.so.1";
-#endif
-  if (!library.Load(name)) {
+  if (!library.Load("libvulkan.so.1")) {
     return cards;
   }
   const auto get = reinterpret_cast<PFN_vkGetInstanceProcAddr>(
@@ -67,6 +104,8 @@ std::vector<GraphicsCard> ListCards() {
   return cards;
 }
 
+#endif
+
 }  // namespace
 
 const std::vector<GraphicsCard>& GetGraphicsCards() {
@@ -89,7 +128,7 @@ const GraphicsCard* FindGraphicsCard(std::string_view name) {
 void ApplyGraphicsCard(rex::SettingsRegistry& settings, const rex::CLIArgList& args,
                        std::string_view name) {
   const GraphicsCard* card = FindGraphicsCard(name);
-  if (const auto given = args.Get("gpu.vulkan.device")) {
+  if (const auto given = args.Get(kCardSetting)) {
     i32 index = -1;
     std::from_chars(given->data(), given->data() + given->size(), index);
     const auto& cards = GetGraphicsCards();
@@ -103,7 +142,13 @@ void ApplyGraphicsCard(rex::SettingsRegistry& settings, const rex::CLIArgList& a
       REXLOG_DEBUG("{}", result.error().GetDescription());
     }
   };
-  set("gpu.vulkan.device", std::to_string(card ? card->index : -1));
+#if REX_PLATFORM_WIN32
+  // Without a card, -2 is the software renderer of Windows: slow, but the launcher can say so.
+  constexpr i32 kNoCard = -2;
+#else
+  constexpr i32 kNoCard = -1;
+#endif
+  set(kCardSetting, std::to_string(card ? card->index : kNoCard));
   // With the fast shader math, the shadows of volumetric lights break into blocks on NVIDIA. The
   // exact math costs about 14 % there. See docs/progress.md.
   const bool exact = card && card->nvidia;

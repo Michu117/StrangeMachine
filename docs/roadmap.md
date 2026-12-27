@@ -79,6 +79,8 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
 - [ ] Graphics: a plain VM has no real GPU; look into passing through the RTX 3050
 - [ ] Test Direct3D 12 and Vulkan
 - [ ] Check paths, saves and gamepads
+- [x] Package without game code and without files of Microsoft, see [windows.md](windows.md)
+- [ ] Release for Windows and Linux together (decision of the owner, 2026-12-27: no Linux release before)
 - [ ] Automated GitHub builds of our own code only, without game data
 - **Done when:** results match Linux on Windows with a real GPU (VM with the RTX 3050, or an outside tester).
 
