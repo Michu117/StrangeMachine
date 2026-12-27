@@ -71,12 +71,16 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
 - [x] After v0.4.0: the player writes their own name in the launcher, for all platforms
 - **Done when:** it can be installed, configured and played without a terminal.
 
-## Phase 5. Windows x64
-- [ ] Windows VM to build with Clang 22 and Visual Studio 2026
-- [ ] Quick test of the `.exe` on Linux with Proton, inside the lab
+## Phase 5. Windows x64 (in progress, see [windows.md](windows.md))
+- [x] Our sources compile for Windows, checked on Linux
+- [x] Build the program on Linux, without a VM
+- [x] Test on a real Windows in a VM, without a graphics card
+- [x] Quick test of the `.exe` on Linux with Proton, inside the lab: Direct3D 12 and Vulkan reach a level
 - [ ] Graphics: a plain VM has no real GPU; look into passing through the RTX 3050
 - [ ] Test Direct3D 12 and Vulkan
 - [ ] Check paths, saves and gamepads
+- [x] Package without game code and without files of Microsoft, one `.exe`, see [windows.md](windows.md)
+- [x] Release for Windows and Linux together, v0.5.0
 - [ ] Automated GitHub builds of our own code only, without game data
 - **Done when:** results match Linux on Windows with a real GPU (VM with the RTX 3050, or an outside tester).
 

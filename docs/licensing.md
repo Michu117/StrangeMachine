@@ -14,8 +14,11 @@ Project notes, not legal advice.
 - Barlow Condensed font in `src/fonts`: SIL Open Font License 1.1, built into the program. A binary
   release must include `src/fonts/OFL.txt`.
 - Game data and generated C++: never in this repository.
-- Releases contain no recompiled game code either (decision of the owner, 2026-12-27). The AppImage
-  brings the recompiler and a compiler, and makes the game from the player's disc on their computer.
-- `tools/package/package.sh` searches the finished package for generated code and fails when it finds any.
+- Releases contain no recompiled game code either (decision of the owner, 2026-12-27). The packages
+  bring the recompiler and a compiler, and make the game from the player's disc on their computer.
+- `tools/package/package.sh` and `tools/windows/package.sh` search the finished package for generated code and fail when they find any.
 - The AppImage brings the GPL `rexglue` tool as a separate program, and the licences of the SDK, the
-  compiler and its libraries. The release notes link to the source of the exact SDK version.
+  compiler and its libraries. The Windows program has the same in its folder `licenses`. The release notes link to the source of the exact SDK version.
+- Microsoft: our Windows program is built with the headers and libraries of the Visual Studio Build Tools, under
+  their licence. The package has no file of Microsoft. The player gets the Visual C++ libraries from Microsoft,
+  and the game is made with LLVM-MinGW, which is free, see [windows.md](windows.md).

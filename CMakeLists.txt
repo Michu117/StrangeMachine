@@ -13,10 +13,19 @@ if (REXSDK_DIR)
 else ()
   find_package(rexglue 0.16.0 REQUIRED CONFIG)
 endif ()
+# A build for Windows on Linux generates the code with the tool of the Linux package.
+if (CMAKE_CROSSCOMPILING AND REXGLUE_HOST_TOOL)
+  set_target_properties(rex::rexglue PROPERTIES IMPORTED_LOCATION "${REXGLUE_HOST_TOOL}"
+                                                IMPORTED_LOCATION_RELEASE "${REXGLUE_HOST_TOOL}")
+endif ()
 rexglue_project(condemned OUTPUT_DIR generated/default)
 
 # Host sources. src/main.cpp stays on the executable.
-set(CONDEMNED_HOST_SOURCES src/condemned_hooks.cpp src/frame_log.cpp src/game_build.cpp src/game_install.cpp src/graphics_card.cpp src/game_config.cpp src/wide_screen.cpp src/key_bindings.cpp src/launcher.cpp src/launcher_art.cpp src/menu_input.cpp src/menu_overlay.cpp src/mouse_look.cpp src/pad_navigation.cpp src/player_name.cpp src/save_fix.cpp src/text.cpp src/xui.cpp)
+set(CONDEMNED_HOST_SOURCES src/condemned_hooks.cpp src/frame_log.cpp src/game_build.cpp src/game_install.cpp src/graphics_card.cpp src/game_config.cpp src/wide_screen.cpp src/key_bindings.cpp src/launcher.cpp src/launcher_art.cpp src/menu_input.cpp src/menu_overlay.cpp src/mouse_look.cpp src/pad_navigation.cpp src/player_name.cpp src/save_fix.cpp src/system_name.cpp src/text.cpp src/xui.cpp)
+
+if (WIN32)
+  list(APPEND CONDEMNED_HOST_SOURCES src/game_build_windows.cpp src/package_windows.cpp src/windows_process.cpp)
+endif ()
 
 option(CONDEMNED_LAB_COMMANDS "Send commands from CONDEMNED_COMMANDS to the level, for tests" OFF)
 if (CONDEMNED_LAB_COMMANDS)
@@ -25,6 +34,9 @@ endif ()
 
 # OBJECT and never STATIC, an archive drops the REX_EXPORT symbols.
 add_library(condemned_common OBJECT ${CONDEMNED_HOST_SOURCES})
+if (WIN32)
+  target_link_libraries(condemned_common PUBLIC dxgi)  # Lists the graphics cards.
+endif ()
 rexglue_setup_host_library(condemned_common)
 
 # The launcher lists the graphics cards. The SDK checkout has the headers, not its package.
@@ -51,4 +63,17 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
   rexglue_link_host_allocator(condemned-setup)
   set_target_properties(condemned-setup PROPERTIES BUILD_WITH_INSTALL_RPATH ON INSTALL_RPATH "$ORIGIN")
   add_dependencies(condemned-setup condemned)  # For the SDK libraries beside it.
+endif ()
+
+# The program for Windows players. It has no code of the game, which it makes on their computer as a library.
+if (WIN32)
+  enable_language(RC)
+  add_executable(strange-machine WIN32 EXCLUDE_FROM_ALL src/main.cpp src/game_module_host.cpp
+                                       src/windows/strange_machine.rc)
+  target_include_directories(strange-machine PRIVATE "${CMAKE_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/src"
+                                                     "${CMAKE_SOURCE_DIR}/generated/default")
+  target_link_libraries(strange-machine PRIVATE condemned_common rex::sdk)
+  rexglue_apply_target_settings(strange-machine)
+  rexglue_link_host_allocator(strange-machine)
+  set_target_properties(strange-machine PROPERTIES OUTPUT_NAME strange-machine)
 endif ()

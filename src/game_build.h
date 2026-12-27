@@ -2,7 +2,8 @@
 //
 // Such a package has two programs. The setup program is this same code linked with setup_stub.cpp in
 // place of the game: it shows the launcher to copy the disc and to run tools/package/build-game.sh.
-// The other is the game, which that script leaves in the player's folder.
+// The other is the game, which that script leaves in the player's folder. On Windows it is one program,
+// which loads the game as a library, see game_module.h.
 
 #pragma once
 
@@ -13,6 +14,8 @@
 #include <thread>
 
 #include <rex/types.h>
+
+#include "package.h"
 
 namespace condemned {
 
@@ -40,11 +43,19 @@ class GameBuild {
 
  private:
   bool Run(const std::filesystem::path& game);
+  // Whether the disk has room for the work. Fails with a message.
+  bool HasSpace(const std::filesystem::path& program);
   void Fail(std::string message);
 
   std::atomic<State> state_{State::kIdle};
   std::atomic<f32> progress_{0};
+#if defined(_WIN32)
+  bool Make(const Package& package, const std::filesystem::path& game, const std::filesystem::path& work,
+            void* output, void* job);
+  void* job_ = nullptr;  // Holds the programs that work. Under mutex_.
+#else
   std::atomic<int> process_{0};  // The leader of the process group of the script.
+#endif
   std::atomic<bool> stopped_{false};
   mutable std::mutex mutex_;
   std::string error_;

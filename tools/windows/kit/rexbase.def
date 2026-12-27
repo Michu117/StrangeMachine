@@ -1,0 +1,4 @@
+; See rexppc.def.
+LIBRARY rexbase.dll
+EXPORTS
+  _ZN3rex5Clock19QueryGuestTickCountEv == "?QueryGuestTickCount@Clock@rex@@SA_KXZ"

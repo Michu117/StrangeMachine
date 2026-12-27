@@ -21,8 +21,8 @@
 extern char** environ;
 #endif
 
-// Only setup_stub.cpp defines it.
-extern "C" __attribute__((weak)) const char condemned_setup_program;
+// Only the programs of a package define it.
+extern "C" __attribute__((weak)) bool condemned_is_setup_program();
 
 namespace condemned {
 namespace {
@@ -34,7 +34,7 @@ constexpr u64 kNeededSpace = 1'500'000'000;  // The generated code, its objects 
 }  // namespace
 
 bool IsSetupProgram() {
-  return &condemned_setup_program != nullptr;
+  return condemned_is_setup_program && condemned_is_setup_program();
 }
 
 void GameBuild::Start(fs::path game) {
@@ -61,7 +61,35 @@ std::string GameBuild::GetError() const {
   return error_;
 }
 
+bool GameBuild::HasSpace(const fs::path& program) {
+  std::error_code ec;
+  fs::create_directories(program, ec);
+  const auto space = fs::space(program, ec);
+  if (!ec && space.available < kNeededSpace) {
+    const std::string needed = std::format("{:.1f}", static_cast<f64>(kNeededSpace) / 1e9);
+    const std::string free = std::format("{:.1f}", static_cast<f64>(space.available) / 1e9);
+    Fail(std::vformat(GetText(Text::kNoSpace), std::make_format_args(needed, free)));
+    return false;
+  }
+  return true;
+}
+
 #if defined(__linux__)
+
+std::optional<Package> GetPackage() {
+  // The start script of the package sets these.
+  const char* kit = std::getenv("CONDEMNED_KIT");
+  const char* libraries = std::getenv("CONDEMNED_LIBRARIES");
+  const char* program = std::getenv("CONDEMNED_PROGRAM");
+  if (!kit || !libraries || !program) {
+    return std::nullopt;
+  }
+  return Package{kit, libraries, program, fs::path(program).parent_path() / "logs"};
+}
+
+rex::CLIArgList PrepareRun(const rex::CLIArgList& arguments) {
+  return arguments;
+}
 
 void GameBuild::Stop() {
   stopped_ = true;
@@ -72,36 +100,30 @@ void GameBuild::Stop() {
   if (thread_.joinable()) {
     thread_.join();
   }
-  if (const char* program = std::getenv("CONDEMNED_PROGRAM")) {
+  if (const auto package = GetPackage()) {
     std::error_code ec;
-    fs::remove_all(fs::path(program) / "build", ec);
+    fs::remove_all(package->program / "build", ec);
   }
 }
 
 bool GameBuild::Run(const fs::path& game) {
-  // The start script of the package sets these.
-  const char* kit = std::getenv("CONDEMNED_KIT");
-  const char* libraries = std::getenv("CONDEMNED_LIBRARIES");
-  const char* program = std::getenv("CONDEMNED_PROGRAM");
-  if (!kit || !libraries || !program) {
+  const auto package = GetPackage();
+  if (!package) {
     Fail(GetText(Text::kInternal));
     return false;
   }
-  std::error_code ec;
-  fs::create_directories(program, ec);
-  const auto space = fs::space(program, ec);
-  if (!ec && space.available < kNeededSpace) {
-    const std::string needed = std::format("{:.1f}", static_cast<f64>(kNeededSpace) / 1e9);
-    const std::string free = std::format("{:.1f}", static_cast<f64>(space.available) / 1e9);
-    Fail(std::vformat(GetText(Text::kNoSpace), std::make_format_args(needed, free)));
+  const std::string kit = package->kit.string();
+  const std::string libraries = package->libraries.string();
+  const std::string program = package->program.string();
+  if (!HasSpace(program)) {
     return false;
   }
 
-  const std::string script = std::string(kit) + "/build-game.sh";
+  const std::string script = kit + "/build-game.sh";
   const std::string game_text = rex::string::PathToUTF8(game);
-  const std::string log = (std::filesystem::path(program).parent_path() / "logs/build.log").string();
-  std::array<const char*, 7> arguments = {"bash",    script.c_str(),    kit,    libraries,
-                                          game_text.c_str(), program, nullptr};
+  const std::string log = (package->logs / "build.log").string();
+  std::array<const char*, 7> arguments = {"bash",    script.c_str(),  kit.c_str(), libraries.c_str(),
+                                          game_text.c_str(), program.c_str(), nullptr};
   std::array<int, 2> pipe_ends{};
   if (pipe2(pipe_ends.data(), O_CLOEXEC) != 0) {
     Fail(GetText(Text::kInternal));
@@ -151,20 +173,6 @@ bool GameBuild::Run(const fs::path& game) {
   if (!stopped_) {
     Fail(std::vformat(GetText(Text::kBuildFailed), std::make_format_args(log)));
   }
-  return false;
-}
-
-#else
-
-void GameBuild::Stop() {
-  stopped_ = true;
-  if (thread_.joinable()) {
-    thread_.join();
-  }
-}
-
-bool GameBuild::Run(const fs::path&) {
-  Fail(GetText(Text::kInternal));
   return false;
 }
 

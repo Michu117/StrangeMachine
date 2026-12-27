@@ -1,0 +1,11 @@
+; The functions of the SDK that the generated code calls by a C++ name. The SDK is built for the names of
+; Microsoft's compiler, the game library for those of the free one. All of them take and return plain values.
+LIBRARY rexppc.dll
+EXPORTS
+  _ZN3rex3ppc10MMIOLoad32Ej == "?MMIOLoad32@ppc@rex@@YAII@Z"
+  _ZN3rex3ppc11MMIOStore32Ejj == "?MMIOStore32@ppc@rex@@YAXII@Z"
+  _ZN3rex3ppc13GetJumpBufferEj == "?GetJumpBuffer@ppc@rex@@YAAEAY0BA@U_SETJMP_FLOAT128@@I@Z"
+  _ZN3rex3ppc15ResolveFunctionEj == "?ResolveFunction@ppc@rex@@YAP6AXAEAUPPCContext@@PEAE@ZI@Z"
+  _ZN3rex3ppc4TrapER10PPCContextPht == "?Trap@ppc@rex@@YAXAEAUPPCContext@@PEAEG@Z"
+  _ZN3rex3ppc8LongJumpEji == "?LongJump@ppc@rex@@YAXIH@Z"
+  _ZN3rex3ppc6detail10mmio_slotsE == "?mmio_slots@detail@ppc@rex@@3PAUMMIORecipient@23@A" DATA

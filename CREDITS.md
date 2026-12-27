@@ -44,6 +44,7 @@ their files, and needs your own copy of the disc.
 | [LLVM, Clang and lld](https://llvm.org) | compile the game on the player's computer | Apache 2.0 with LLVM exceptions |
 | libstdc++ and libgcc of [GCC](https://gcc.gnu.org), [glibc](https://www.gnu.org/software/libc/) | headers and start files for that compiler | GPL with runtime exception, LGPL |
 | [AppImage](https://appimage.org) | the Linux package | MIT |
+| [LLVM-MinGW](https://github.com/mstorsjo/llvm-mingw) by Martin Storsjö, with LLVM and mingw-w64 | makes the game on the player's Windows computer | Apache-2.0 with LLVM exceptions; mingw-w64: ZPL and others, in the package |
 
 The SDK has more parts, listed in its
 [third-party page](https://github.com/rexglue/rexglue-sdk/blob/v0.16.0/docs/site/pages/appendix/third-party.md).

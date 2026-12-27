@@ -7,19 +7,27 @@
 #include <vector>
 
 #include <rex/cli.h>
+#include <rex/platform.h>
 #include <rex/settings_registry.h>
 #include <rex/types.h>
 
 namespace condemned {
 
+// The SDK draws with Direct3D 12 on Windows and with Vulkan elsewhere, and each counts the cards its own way.
+#if REX_PLATFORM_WIN32
+inline constexpr const char* kCardSetting = "gpu.d3d12.adapter";
+#else
+inline constexpr const char* kCardSetting = "gpu.vulkan.device";
+#endif
+
 struct GraphicsCard {
-  i32 index = -1;  // The number that gpu.vulkan.device takes.
+  i32 index = -1;  // The number that kCardSetting takes.
   std::string name;
   bool dedicated = false;
   bool nvidia = false;
 };
 
-// The cards with a Vulkan driver, without software renderers. Asks the system once.
+// The cards with a driver, without software renderers. Asks the system once.
 const std::vector<GraphicsCard>& GetGraphicsCards();
 
 // The card for a launcher.graphics_card value: the one with that name, or else the first

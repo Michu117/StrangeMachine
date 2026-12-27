@@ -1,7 +1,5 @@
 // condemned - ReXGlue Recompiled Project
 
-#include <sys/utsname.h>
-
 #include <cstdlib>
 #include <filesystem>
 #include <string>
@@ -28,7 +26,9 @@
 #include "menu_input.h"
 #include "menu_overlay.h"
 #include "mouse_look.h"
+#include "package.h"
 #include "player_name.h"
+#include "system_name.h"
 #include "version.h"
 #include "wide_screen.h"
 
@@ -112,7 +112,7 @@ class CondemnedApp : public rex::app::TitleApp {
         !result) {
       return result;
     }
-    // Players of the AppImage get a short log: warnings, errors, crashes and what LogSession writes.
+    // Players of a package get a short log: warnings, errors, crashes and what LogSession writes.
     // The files that the game looks for in vain are routine warnings of the kernel.
     if (IsPackaged()) {
       for (const auto& [name, value] : {std::pair{"log.level", "warn"},
@@ -154,7 +154,7 @@ class CondemnedApp : public rex::app::TitleApp {
       return setting ? (*setting)->GetText() : std::string("unknown");
     };
     REXLOG_INFO("Graphics device {}, resolution scale {}x{}, texture fetch {}, depth rounding {} and {}",
-                text("gpu.vulkan.device"), text("gpu.resolution_scale_x"),
+                text(condemned::kCardSetting), text("gpu.resolution_scale_x"),
                 text("gpu.resolution_scale_y"),
                 text("gpu.xenos.texture_fetch"),
                 text("gpu.xenos.depth_float24_round"),
@@ -169,17 +169,15 @@ class CondemnedApp : public rex::app::TitleApp {
   }
 
  private:
-  static bool IsPackaged() { return std::getenv("CONDEMNED_KIT") != nullptr; }
+  static bool IsPackaged() { return condemned::GetPackage().has_value(); }
 
   // What a report of a problem needs first. A warning, so that the short log has it too.
   void LogSession() {
-    utsname system{};
-    static_cast<void>(uname(&system));
     const condemned::ResolutionScale scale =
         condemned::kResolutions[static_cast<size_t>(resolution_ - 1)];
-    REXLOG_WARN("Strange Machine {}{}, {} {}, {}, {}x{}, {} FPS, field of view {}",
-                condemned::kVersion, condemned::IsSetupProgram() ? " setup" : "", system.sysname,
-                system.release, card_ ? card_->name : std::string("no Vulkan graphics card"),
+    REXLOG_WARN("Strange Machine {}{}, {}, {}, {}x{}, {} FPS, field of view {}",
+                condemned::kVersion, condemned::IsSetupProgram() ? " setup" : "", condemned::GetSystemName(),
+                card_ ? card_->name : std::string("no graphics card"),
                 1280 * scale.x, 720 * scale.y, launcher_settings_.frame_rate.Get(),
                 launcher_settings_.field_of_view.Get());
   }
@@ -217,7 +215,7 @@ class CondemnedApp : public rex::app::TitleApp {
         launcher_settings_.resolution.Get() != resolution_) {
       return true;
     }
-    return !GetCommandLine().Has("gpu.vulkan.device") &&
+    return !GetCommandLine().Has(condemned::kCardSetting) &&
            condemned::FindGraphicsCard(launcher_settings_.graphics_card.Get()) != card_;
   }
 
@@ -297,7 +295,7 @@ class CondemnedApp : public rex::app::TitleApp {
 };
 
 static int CondemnedMain(CondemnedApp& app, const rex::CLIArgList& args) {
-  if (app.Init(args)) {
+  if (app.Init(condemned::PrepareRun(args))) {
     app.RunAll();
   }
   return app.Shutdown();
