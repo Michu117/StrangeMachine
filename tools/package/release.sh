@@ -19,7 +19,9 @@ for file in "${files[@]}"; do
   # Releases have no game code. Each package.sh leaves this mark only for a package without it.
   [ -f "$(dirname "$file")/no-game-code" ] ||
     { echo "release.sh: $file may contain the compiled game, see docs/packaging.md" >&2; exit 1; }
-  [ -z "$(find src CMakeLists.txt condemned_manifest.toml -newer "$file")" ] ||
+  # What only Windows uses does not change the AppImage.
+  others=(); [[ $file != *.AppImage ]] || others=(-not -path 'src/windows/*' -not -name '*_windows.*' -not -name 'windows_*')
+  [ -z "$(find src CMakeLists.txt condemned_manifest.toml -type f "${others[@]}" -newer "$file")" ] ||
     { echo "release.sh: the sources are newer than $file, make the package again" >&2; exit 1; }
 done
 sha256sum "${files[@]}" | sed 's# out/.*/# #' >out/SHA256SUMS
