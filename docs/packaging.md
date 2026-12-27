@@ -8,7 +8,9 @@ release will contain no game code:
 3. A bundled Clang and lld compile it and link it with our code, which comes compiled.
 4. The result stays in the player's folder and starts directly from then on.
 
-Compiler, linker and headers are about 300 MB before compression (LLVM 210, headers and libraries 90).
+`tools/package/toolkit.sh` collects the recompiler, compiler, headers and our compiled code (317 MB before
+compression, no game code), and `tools/package/build-game.sh` makes the game with them. Neither is in the
+AppImage yet, and the launcher does not call them yet.
 
 One file that starts with a double click on most desktop Linux systems. The player chooses the disc
 image once in the launcher.
@@ -16,7 +18,7 @@ image once in the launcher.
 | Step | Command | Time |
 | --- | --- | --- |
 | Build | `tools/package/package.sh` | about 10 minutes the first time |
-| Test on clean systems | `tools/package/test.sh out/lab/appimage` | about 3 minutes |
+| Test on clean systems | `tools/package/test.sh out/lab/appimage` | 3 minutes, then 1 minute |
 
 ## How it is built
 
@@ -37,3 +39,12 @@ the disc), `user/` (saves), `logs/` and `condemned.toml`. A new AppImage finds t
 - glibc 2.39: Ubuntu 24.04, Fedora 40, Debian 13 or newer, and the like.
 - A Vulkan driver and a CPU as in the SDK's requirements.
 - FUSE for the double click. Without it: `./CondemnedRecomp-x86_64.AppImage --appimage-extract-and-run`.
+
+## Tested
+
+2026-12-27, the local package with the game inside, in clean containers on the Intel GPU: Debian 13,
+Fedora 42 and Ubuntu 24.04 show the launcher and reach the title screen of the game. Without sound, gamepad,
+FUSE or an NVIDIA card, which these containers do not have.
+
+The game keeps the memory of the console in `/dev/shm`. Where that is tiny, as the 64 MB of a container,
+it stops with a bus error (exit 135).
