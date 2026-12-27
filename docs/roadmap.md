@@ -56,7 +56,7 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
 - [x] Launcher and quit question in the five languages of the disc, with their own look
 - [x] Resolution in the launcher: 720p, double width, 1440p and 4K
 - [x] Gamepad in the launcher and the quit question, tested with a simulated pad
-- [ ] Play with a real Xbox Series pad (needs the user)
+- [x] Played by the user with a real Xbox Series pad, works well
 - [x] Choose the exact shader math by graphics card in the program, not in `tools/play.sh`
 - [ ] Find why memory grows 1 to 4 MB per minute in long sessions
 - [ ] AppImage, built on an old enough system to run on other distributions, tested on a clean one.
