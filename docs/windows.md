@@ -33,6 +33,7 @@ paths, such as `Z:\\home\\...`.
 | Logos, title, demo video (Direct3D 12) | works |
 | M03P01 with Direct3D 12, the default, and with Vulkan (`--gpu.driver=vulkan`) | starts, walks, has sound; with a still camera both look like Linux |
 | Launcher, Graphics page | opens, keyboard works |
+| Player name | typed in the launcher, saved, and shown in the main menu of the game, also with accents |
 | Crashes | none, in runs of up to 60 seconds |
 
 Not tested: a real Windows, installing from a disc image, saving, gamepads, frame rate, other levels.

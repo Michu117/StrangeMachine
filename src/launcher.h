@@ -27,6 +27,7 @@ class LauncherSettings : public rex::SettingOwner {
   LauncherSettings() : SettingOwner("launcher") {}
 
   REX_SETTING(bool, show, true, "Show the launcher before the game");
+  REX_SETTING(std::string, player_name, "", "Name of the player, up to 15 letters, empty for \"User\"");
   REX_SETTING(std::string, graphics_card, "",
               "Name of the graphics card, empty for the dedicated one");
   REX_SETTING(i32, resolution, 1,
