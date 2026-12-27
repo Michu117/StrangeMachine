@@ -10,7 +10,7 @@ show the game; the runs are `lv-LEVEL` and `rwa-001` (M02P01) in `out/lab`.
 | Level | State | Seen in the lab |
 | --- | --- | --- |
 | M01P01 | Played | Intro, alley. Finished by the project owner with no crash |
-| M02P01 | Loads | Opening scene in the apartment, subtitles |
+| M02P01 | Played | Finished by the project owner on the Intel GPU in a 26 minute session, no crash and no issues reported |
 | M03P01 | Loads | Playable view, health bar |
 | M03P02 | Loads | Playable view, health bar |
 | M04P01 | Loads | Scene in the train, subtitles |

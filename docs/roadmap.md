@@ -33,7 +33,7 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
 - **Done when:** the first level can be finished with no crashes and working saves.
 
 ## Phase 3. Full campaign and performance (in progress)
-- [ ] One entry per level in `docs/compatibility.md`: state and issues (all 10 load; 1 played)
+- [ ] One entry per level in `docs/compatibility.md`: state and issues (all 10 load; 2 played)
 - [x] Find a way to load levels directly, for faster testing (`tools/lab/level.sh`)
 - [x] Measure FPS, load times and memory on the Intel Iris Xe and the RTX 3050, see [performance.md](performance.md)
 - [x] Reduce shader compilation stutter: 0 to 2 hitches on a first visit, longest 0.34 s (combat not measured)
