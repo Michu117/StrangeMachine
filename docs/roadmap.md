@@ -70,10 +70,15 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
   - [x] Test on clean distributions and publish as a release, v0.4.0
 - **Done when:** it can be installed, configured and played without a terminal.
 
+- [ ] After v0.4.0, for all platforms: let the player write their own name in the launcher. The SDK fixes it to
+  "User" (`src/xam/user_profile.cpp`), and the game reads it with `XamUserGetName`. Saves belong to the fixed
+  user ID, not to the name, so they should not change. In its own branch, `feature/player-name`
+
 ## Phase 5. Windows x64 (in progress, see [windows.md](windows.md))
 - [x] Our sources compile for Windows, checked on Linux
-- [ ] Build the program on Linux, or else in a VM with Visual Studio 2026
-- [ ] Quick test of the `.exe` on Linux with Proton, inside the lab
+- [x] Build the program on Linux, without a VM
+- [ ] Test on a real Windows in a VM
+- [x] Quick test of the `.exe` on Linux with Proton, inside the lab: Direct3D 12 and Vulkan reach a level
 - [ ] Graphics: a plain VM has no real GPU; look into passing through the RTX 3050
 - [ ] Test Direct3D 12 and Vulkan
 - [ ] Check paths, saves and gamepads

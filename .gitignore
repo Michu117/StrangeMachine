@@ -19,3 +19,6 @@
 compile_commands.json
 .cache/
 /game.partial/
+
+# Proton writes it in the current folder. It holds shaders of the game.
+vkd3d-proton.cache*

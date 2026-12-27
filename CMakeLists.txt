@@ -13,6 +13,11 @@ if (REXSDK_DIR)
 else ()
   find_package(rexglue 0.16.0 REQUIRED CONFIG)
 endif ()
+# A build for Windows on Linux generates the code with the tool of the Linux package.
+if (CMAKE_CROSSCOMPILING AND REXGLUE_HOST_TOOL)
+  set_target_properties(rex::rexglue PROPERTIES IMPORTED_LOCATION "${REXGLUE_HOST_TOOL}"
+                                                IMPORTED_LOCATION_RELEASE "${REXGLUE_HOST_TOOL}")
+endif ()
 rexglue_project(condemned OUTPUT_DIR generated/default)
 
 # Host sources. src/main.cpp stays on the executable.
