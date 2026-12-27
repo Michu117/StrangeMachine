@@ -65,9 +65,9 @@ NVIDIA card, 2 to 4 minutes each, no crash. The frame log confirms the number of
 | Quit to the main menu and continue, M03P01 | 11 | 942 to 986 MB |
 | Load a save of the other level, M03P01 and M08P01 | 6 (2 min) | 955 MB, 1231 after the first change, 1252 at the end |
 
-In real play, one session of 75 minutes on the NVIDIA GPU, from M03P01 to the start of
-M05P01, stood at 1.9 GB with no crash. Its memory was read only once, so the growth over
-time is not known.
+In real play, one session on the NVIDIA GPU, from M03P01 to the start of M06P01, had no
+crash in 111 minutes. It used 1920 MB after 75 minutes and 1957 MB after 111, so memory
+had almost stopped growing.
 
 Memory grows slowly, 1 to 4 MB per reload, and was still growing in the first three tests.
 That is harmless for a normal session, but a leak that small is not ruled out.
