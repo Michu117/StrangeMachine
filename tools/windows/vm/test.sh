@@ -13,18 +13,18 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../../.."
 vm=tools/windows/vm/vm.py; mkdir -p out/vm/test
 shot() { $vm shot "out/vm/test/$1.png"; }
-start() { $vm run "Start-Process C:\\test\\StrangeMachine-windows-x64.exe $1"; }
+start() { $vm run "Start-Process C:\\test\\StrangeMachine-windows-x64.exe ${1:-}"; }
 case ${1:-} in
   copy)
     $vm put out/win/StrangeMachine-windows-x64.exe 'C:\test\StrangeMachine-windows-x64.exe'
     $vm put "$3" 'C:\test\vc_redist.x64.exe'
-    $vm put "$2" 'C:\test\disc.iso'
+    $vm put "$2" 'C:\test\my disc.iso'
     $vm run 'Get-ChildItem C:\test | Format-Table Name,Length' ;;
   first) start; sleep 6; shot first ;;
   install)
     $vm run 'Get-Process StrangeMachine* -ErrorAction SilentlyContinue | Stop-Process
       $p = Start-Process -Wait -PassThru C:\test\vc_redist.x64.exe "/install /quiet /norestart"; "libraries: $($p.ExitCode)"'
-    start '-ArgumentList C:\test\disc.iso'; sleep 8; shot install ;;
+    start "-ArgumentList '\"C:\\test\\my disc.iso\"'"; sleep 8; shot install ;;
   state)
     $vm run '$d = "$env:LOCALAPPDATA\strange-machine"
       Get-Process | ? Name -match "strange|clang|rexglue|lld" | Group-Object Name | Format-Table Name,Count

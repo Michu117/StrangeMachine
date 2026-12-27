@@ -8,11 +8,15 @@
   vm.py run 'POWERSHELL' | run -            run a script in the desktop session and print its output
   vm.py put FILE 'C:\\path' | get 'C:\\path' FILE
   vm.py shot FILE.png                       picture of the screen
-  vm.py key ret|esc|down|ctrl-alt-delete    press a key or several together
+  vm.py key ret|esc|down|ctrl-alt-delete [MS]  press a key or several together. The game, slow without a
+                                            graphics card, needs about 600 ms
   vm.py type 'TEXT'                         type on the keyboard, for when the agent does not answer
   vm.py stop                                shut down (kill: at once)
+  vm.py save NAME | restore NAME            keep the disk of the stopped machine, or go back to it. Save it once
+                                            after the installation, so that no test needs another one
 
-The machine is in out/vm, or in LAB_VM. Needs qemu, edk2-ovmf, xorriso and ffmpeg, and access to /dev/kvm.
+The machine is in out/vm, or in LAB_VM. It has 16 processors and 14 GB, or LAB_CPUS and LAB_MEMORY.
+Needs qemu, edk2-ovmf, xorriso and ffmpeg, and access to /dev/kvm.
 """
 import json, os, pathlib, shutil, socket, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
 
@@ -45,8 +49,8 @@ def running():
         return False
 
 
-def key(keys):
-    qmp('send-key', keys=[{'type': 'qcode', 'data': k} for k in keys.split('-')])
+def key(keys, milliseconds=100):
+    qmp('send-key', keys=[{'type': 'qcode', 'data': k} for k in keys.split('-')], **{'hold-time': milliseconds})
 
 
 KEYS = {' ': 'spc', '\n': 'ret', '-': 'minus', '=': 'equal', '[': 'bracket_left', ']': 'bracket_right', ';': 'semicolon',
@@ -72,8 +76,8 @@ def start(discs):
                    '-device', f'ide-cd,drive=cd{i},bus=ide.{i},bootindex={i + 2}']
     subprocess.run(
         ['qemu-system-x86_64', '-name', 'strange-machine-windows', '-daemonize', '-machine', 'q35,accel=kvm',
-         '-cpu', 'host,hv_relaxed,hv_vapic,hv_spinlocks=0x1fff,hv_time', '-smp', os.environ.get('LAB_CPUS', '8') + ',sockets=1',
-         '-m', os.environ.get('LAB_MEMORY', '8G'),
+         '-cpu', 'host,hv_relaxed,hv_vapic,hv_spinlocks=0x1fff,hv_time', '-smp', os.environ.get('LAB_CPUS', '16') + ',sockets=1',
+         '-m', os.environ.get('LAB_MEMORY', '14G'),
          '-drive', f'if=pflash,format=raw,readonly=on,file={VM}/code.fd', '-drive', f'if=pflash,format=raw,file={VM}/vars.fd',
          '-drive', f'if=none,id=disk,file={VM}/disk.qcow2,discard=unmap', '-device', 'nvme,drive=disk,serial=lab,bootindex=1',
          *drives, '-netdev', 'user,id=net,restrict=on,hostfwd=tcp:127.0.0.1:18080-:8080', '-device', 'e1000e,netdev=net',
@@ -140,8 +144,12 @@ def main():
             qmp('screendump', filename=str(VM / 'shot.ppm'))
             time.sleep(0.3)
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', VM / 'shot.ppm', file], check=True)
-        case ['key', keys]: key(keys)
+        case ['key', keys, *hold]: key(keys, *map(int, hold))
         case ['type', text]: type_text(text)
+        case ['save' | 'restore' as action, name]:
+            if running():
+                sys.exit('vm.py: stop it first')
+            subprocess.run(['qemu-img', 'snapshot', '-c' if action == 'save' else '-a', name, VM / 'disk.qcow2'], check=True)
         case ['stop']: qmp('system_powerdown')
         case ['kill']: qmp('quit')
         case _: sys.exit(__doc__)

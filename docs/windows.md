@@ -1,7 +1,7 @@
 # Windows
 
-**State, 2026-12-27: the program is built on Linux and runs with Proton. Not run on a real Windows yet, and
-there is no package for players.** The work is in the branch `port/windows`.
+**State, 2026-12-27: released in v0.5.0.** Built on Linux. Tested with Proton on an RTX 3050, and in a virtual
+Windows 11 without a graphics card. Not tried yet on a real Windows computer with its own card.
 
 ## Build on Linux
 
@@ -36,7 +36,11 @@ paths, such as `Z:\\home\\...`.
 | Player name | typed in the launcher, saved, and shown in the main menu of the game, also with accents |
 | Crashes | none, in runs of up to 60 seconds |
 
-Not tested: a real Windows, installing from a disc image, saving, gamepads, frame rate, other levels.
+| The `.exe` of v0.5.0 | unpacks itself, makes the game, opens the launcher again |
+| New game and first save, with the `game.dll` made in the Windows machine | works |
+| Continue with a save from Linux | works |
+
+Not tested: gamepads, frame rate, other levels, the precise shader math for NVIDIA with Direct3D 12.
 
 ## The package for players
 
@@ -73,9 +77,29 @@ arguments shows the help. It has no window, no sound and no network. It needs a 
 never activated. `autounattend.xml` is for the Spanish image: another language needs its own locale. `agent.ps1` installs itself
 as the system during the installation, and makes the user `lab` an administrator.
 
-It has no graphics card. Without one the program uses WARP, the software renderer of Direct3D 12.
+After the installation, `vm.py save installed` with the machine stopped, and `vm.py restore installed` before a test:
+no test needs another installation. `tools/windows/vm/test.sh` installs and starts the game there.
+
+It has no graphics card. Without one the program uses WARP, the software renderer of Direct3D 12, at about one
+picture per second. The game loads a level in small steps between pictures, so there a level takes many minutes.
+That looks like a hang and is not: the count of reads of the process keeps growing.
+
+| Tested in Windows 11 (26200), 16 processors, 8 GB, v0.5.0 | Result |
+| --- | --- |
+| Start without the Visual C++ libraries | the question, in the language of Windows |
+| Unpacking, with a progress window | works |
+| Installing from the disc image, with a space in its path | works |
+| Making the game | 6 min 30 s from opening the `.exe` to the launcher |
+| Launcher: Graphics, Controls, Settings | work with the keyboard |
+| Player name | typed, saved, shown in the menu of the game |
+| Second start | opens the game directly |
+| Logos, title, main menu, loading screen | drawn correctly, slow |
+
+The machine froze once after five minutes at the loading screen, with 8 GB. The cause is unknown; it was not seen again
+in shorter runs with 14 GB.
 
 ## To do
 
 - Try a real graphics card on a real Windows.
 - The precise shader math for NVIDIA was only checked with Vulkan on Linux.
+- The title of the window is still the one of the SDK.

@@ -32,10 +32,10 @@ while ($true) {
     $path = $request.QueryString['path']
     if ($request.HttpMethod -eq 'PUT') {
       New-Item -ItemType Directory -Force (Split-Path $path) | Out-Null
-      $file = [IO.File]::Create($path); $request.InputStream.CopyTo($file); $file.Close()
+      $file = [IO.File]::Create($path); try { $request.InputStream.CopyTo($file) } finally { $file.Close() }
     } elseif ($request.HttpMethod -eq 'GET' -and $path) {
       $file = [IO.File]::Open($path, 'Open', 'Read', 'ReadWrite'); $response.ContentLength64 = $file.Length
-      $file.CopyTo($response.OutputStream); $file.Close()
+      try { $file.CopyTo($response.OutputStream) } finally { $file.Close() }
     } elseif ($request.HttpMethod -eq 'POST') {
       # With the mark at its start, PowerShell 5 reads the script as UTF-8.
       $text = (New-Object IO.StreamReader($request.InputStream, [Text.Encoding]::UTF8)).ReadToEnd()

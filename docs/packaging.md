@@ -51,6 +51,15 @@ the disc), `program/` (the made game), `user/` (saves), `logs/` (see [Logs](#log
 
 ## Tested
 
+2026-12-27, v0.5.0 (89 MB), the same installation, one system after the other with all 20 threads (a Windows
+installation ran beside them):
+
+| System | Disc copied | Game ready | Second start |
+| --- | --- | --- | --- |
+| Debian 13 | 2 s | 3 min 42 s | title screen |
+| Fedora 42 | 5 s | 3 min 36 s | title screen |
+| Ubuntu 24.04 | 6 s | 3 min 48 s | title screen |
+
 2026-12-27, v0.4.0 (89 MB), from the disc image to the title screen in clean containers without compiler and
 network, on the Intel GPU:
 

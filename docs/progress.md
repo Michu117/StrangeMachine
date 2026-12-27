@@ -16,6 +16,8 @@ Plan and phases: [roadmap.md](roadmap.md).
 | First level playable | Done: chapter 1 finished by the project owner |
 | Full campaign playable | Done: finished by the project owner |
 | Launcher with disc install | Done, see [launcher.md](launcher.md) |
+| Package for Linux | Done, see [packaging.md](packaging.md) |
+| Package for Windows | Done, see [windows.md](windows.md). Not tried on a real graphics card under Windows |
 
 ## Target executable
 
@@ -231,6 +233,17 @@ AppImage, then more than 45 FPS and field of view.
   On a system without `cmp`, such as a small Fedora, every start made the game again.
 - **Tools:** the analysis scripts are now in the repository, see
   [reverse-engineering.md](reverse-engineering.md).
+
+### Phase 5 (started 2026-12-27)
+
+- **Player name:** in Settings, for Linux and Windows. The game shows it in its menu.
+- **Windows program:** built on Linux with Clang and the libraries of Microsoft, `docs/windows.md`.
+- **Game without Microsoft's compiler:** those files may not be passed on, so the player's computer makes only
+  `game.dll`, with LLVM-MinGW. Our program loads it through a table of plain functions.
+- **One file:** the owner wanted a single `.exe`, as the AppImage. It unpacks itself in the player's folder.
+- **Test machine:** the first three installations of Windows left the user without administrator rights: the computer
+  and the user had the same name, and Windows took one for the other. `vm.py save` now keeps the
+  installed state, so that no test needs another installation.
 
 ## Crashes
 
