@@ -16,6 +16,7 @@
 #include "graphics_card.h"
 #include "key_bindings.h"
 #include "mouse_look.h"
+#include "wide_screen.h"
 
 namespace condemned {
 namespace {
@@ -154,7 +155,7 @@ bool Launcher::Draw(ImGuiIO& io) {
   scale_ = std::max(std::min(io.DisplaySize.x / 1280.0f, io.DisplaySize.y / 720.0f), 0.5f);
   const f32 scale = scale_;
   const f32 margin = 40.0f * scale;
-  constexpr std::array<f32, 4> kWidths = {460.0f, 460.0f, 700.0f, 1000.0f};
+  constexpr std::array<f32, 5> kWidths = {460.0f, 460.0f, 700.0f, 700.0f, 1000.0f};
   const f32 width = kWidths[static_cast<size_t>(page_)] * scale;
   const art::Light light = MoveLight(io, scale);
 
@@ -226,6 +227,7 @@ bool Launcher::Draw(ImGuiIO& io) {
   switch (page_) {
     case Page::kInstall: DrawInstall(width); break;
     case Page::kMain: DrawMain(width); break;
+    case Page::kGraphics: DrawGraphics(width); break;
     case Page::kSettings: DrawSettings(width); break;
     case Page::kControls: DrawControls(width); break;
   }
@@ -311,6 +313,10 @@ void Launcher::DrawMain(f32 width) {
   if (FirstItem first(focus_); Item(Text::kPlay, width)) {
     finished_ = true;
   }
+  if (Item(Text::kGraphics, width)) {
+    page_ = Page::kGraphics;
+    focus_ = true;
+  }
   if (Item(Text::kControls, width)) {
     page_ = Page::kControls;
     focus_ = true;
@@ -324,140 +330,35 @@ void Launcher::DrawMain(f32 width) {
   }
 }
 
-void Launcher::DrawSettings(f32 width) {
+// Part of the page that a slider takes. Its value stands to the right.
+constexpr f32 kSliderShare = 0.36f;
+
+void Launcher::BeginRows() {
   ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(12.0f * scale_, 5.0f * scale_));
   ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(10.0f * scale_, 7.0f * scale_));
+}
+
+void Launcher::Label(Text text, f32 width) {
   const f32 column = width * 0.42f;  // From the left of the group.
-  const auto label = [&](Text text) {
-    ImGui::AlignTextToFramePadding();
-    ImGui::TextUnformatted(GetText(text));
-    ImGui::SameLine(column);
-    ImGui::SetNextItemWidth(width - column);
-  };
-  const auto follow = [&] {
-    if (ImGui::IsItemFocused()) {
-      selected_y_ = (ImGui::GetItemRectMin().y + ImGui::GetItemRectMax().y) / 2;
-    }
-  };
+  ImGui::AlignTextToFramePadding();
+  ImGui::TextUnformatted(GetText(text));
+  ImGui::SameLine(column);
+  ImGui::SetNextItemWidth(width - column);
+}
 
-  if (auto found = REX_SETTINGS().Find("kernel.user_language"); found) {
-    rex::SettingBase& language = **found;
-    const std::string current = language.GetText();
-    const char* name = GetLanguages().front().name;
-    for (const Language& entry : GetLanguages()) {
-      name = current == entry.id ? entry.name : name;
-    }
-    label(Text::kLanguage);
-    const bool open = ImGui::BeginCombo("##language", name);
-    if (open) {
-      for (const Language& entry : GetLanguages()) {
-        if (ImGui::Selectable(entry.name, current == entry.id)) {
-          static_cast<void>(language.SetText(rex::SettingLayer::kRuntime, entry.id));
-        }
-        if (current == entry.id) {
-          ImGui::SetItemDefaultFocus();
-        }
-      }
-      ImGui::EndCombo();
-    } else {
-      follow();
-    }
+void Launcher::FollowItem() {
+  if (ImGui::IsItemFocused()) {
+    selected_y_ = (ImGui::GetItemRectMin().y + ImGui::GetItemRectMax().y) / 2;
   }
+}
 
-  f32 sensitivity = static_cast<f32>(controls_.mouse_sensitivity.Get());
-  label(Text::kSensitivity);
-  if (ImGui::SliderFloat("##sensitivity", &sensitivity, 0.1f, 5.0f, "%.2f",
-                         ImGuiSliderFlags_Logarithmic | ImGuiSliderFlags_AlwaysClamp)) {
-    Choose(controls_.mouse_sensitivity, static_cast<f64>(sensitivity));
-  }
-  follow();
+void Launcher::Help(Text text, f32 width) {
+  ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + width);
+  ImGui::TextUnformatted(GetText(text));
+  ImGui::PopTextWrapPos();
+}
 
-  const std::string card = settings_.graphics_card.Get();
-  const GraphicsCard* used = FindGraphicsCard(card);
-  label(Text::kCard);
-  if (ImGui::BeginCombo("##card", used ? used->name.c_str() : GetText(Text::kNoCard))) {
-    for (const GraphicsCard& entry : GetGraphicsCards()) {
-      ImGui::PushID(entry.index);
-      if (ImGui::Selectable(entry.name.c_str(), &entry == used)) {
-        Choose(settings_.graphics_card, entry.name);
-      }
-      if (&entry == used) {
-        ImGui::SetItemDefaultFocus();
-      }
-      ImGui::PopID();
-    }
-    ImGui::EndCombo();
-  } else {
-    follow();
-  }
-
-  // The game draws 1280x720. The driver can draw whole multiples of that.
-  const auto resolution_name = [](i32 choice) {
-    const ResolutionScale scale = kResolutions[static_cast<size_t>(choice - 1)];
-    std::string name = std::to_string(1280 * scale.x) + " x " + std::to_string(720 * scale.y);
-    return choice == 1 ? name + " (" + GetText(Text::kOriginal) + ")" : name;
-  };
-  const i32 resolution = settings_.resolution.Get();
-  label(Text::kResolution);
-  if (ImGui::BeginCombo("##resolution", resolution_name(resolution).c_str())) {
-    for (i32 choice = 1; choice <= static_cast<i32>(kResolutions.size()); ++choice) {
-      if (ImGui::Selectable(resolution_name(choice).c_str(), choice == resolution)) {
-        Choose(settings_.resolution, choice);
-      }
-      if (choice == resolution) {
-        ImGui::SetItemDefaultFocus();
-      }
-    }
-    ImGui::EndCombo();
-  } else {
-    follow();
-  }
-
-  const auto rate_name = [](i32 rate) {
-    std::string name = std::to_string(rate) + " FPS";
-    return rate == kOriginalFrameRate ? name + " (" + GetText(Text::kOriginal) + ")" : name;
-  };
-  const i32 frame_rate = settings_.frame_rate.Get();
-  label(Text::kFrameRate);
-  if (ImGui::BeginCombo("##rate", rate_name(frame_rate).c_str())) {
-    for (const i32 rate : {kOriginalFrameRate, 60, 90, 120}) {
-      if (ImGui::Selectable(rate_name(rate).c_str(), rate == frame_rate)) {
-        Choose(settings_.frame_rate, rate);
-      }
-      if (rate == frame_rate) {
-        ImGui::SetItemDefaultFocus();
-      }
-    }
-    ImGui::EndCombo();
-  } else {
-    follow();
-  }
-  if (resolution > 1 || frame_rate > kOriginalFrameRate) {
-    ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + width);
-    ImGui::TextUnformatted(GetText(Text::kStutterHelp));
-    ImGui::PopTextWrapPos();
-  }
-
-  auto& fullscreen = ui_.GetSettings().fullscreen;
-  bool full = fullscreen.Get();
-  label(Text::kFullscreen);
-  if (ImGui::Checkbox("##fullscreen", &full)) {
-    Choose(fullscreen, full);
-  }
-  follow();
-
-  bool show = settings_.show.Get();
-  label(Text::kShowFirst);
-  if (ImGui::Checkbox("##show", &show)) {
-    Choose(settings_.show, show);
-  }
-  follow();
-  if (!show) {
-    ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + width);
-    ImGui::TextUnformatted(GetText(Text::kShowFirstHelp));
-    ImGui::PopTextWrapPos();
-  }
-
+void Launcher::EndRows(f32 width) {
   ImGui::Dummy({width, 4 * scale_});
   bool back = ImGui::IsKeyPressed(ImGuiKey_Escape, false) && !ImGui::IsAnyItemActive() &&
               !ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopup);
@@ -471,6 +372,169 @@ void Launcher::DrawSettings(f32 width) {
     page_ = Page::kMain;
     focus_ = true;
   }
+}
+
+void Launcher::DrawGraphics(f32 width) {
+  BeginRows();
+  const std::string card = settings_.graphics_card.Get();
+  const GraphicsCard* used = FindGraphicsCard(card);
+  Label(Text::kCard, width);
+  if (ImGui::BeginCombo("##card", used ? used->name.c_str() : GetText(Text::kNoCard))) {
+    for (const GraphicsCard& entry : GetGraphicsCards()) {
+      ImGui::PushID(entry.index);
+      if (ImGui::Selectable(entry.name.c_str(), &entry == used)) {
+        Choose(settings_.graphics_card, entry.name);
+      }
+      if (&entry == used) {
+        ImGui::SetItemDefaultFocus();
+      }
+      ImGui::PopID();
+    }
+    ImGui::EndCombo();
+  } else {
+    FollowItem();
+  }
+
+  // The game draws 1280x720. The driver can draw whole multiples of that.
+  const auto resolution_name = [](i32 choice) {
+    const ResolutionScale scale = kResolutions[static_cast<size_t>(choice - 1)];
+    std::string name = std::to_string(1280 * scale.x) + " x " + std::to_string(720 * scale.y);
+    return choice == 1 ? name + " (" + GetText(Text::kOriginal) + ")" : name;
+  };
+  const i32 resolution = settings_.resolution.Get();
+  Label(Text::kResolution, width);
+  if (ImGui::BeginCombo("##resolution", resolution_name(resolution).c_str())) {
+    for (i32 choice = 1; choice <= static_cast<i32>(kResolutions.size()); ++choice) {
+      if (ImGui::Selectable(resolution_name(choice).c_str(), choice == resolution)) {
+        Choose(settings_.resolution, choice);
+      }
+      if (choice == resolution) {
+        ImGui::SetItemDefaultFocus();
+      }
+    }
+    ImGui::EndCombo();
+  } else {
+    FollowItem();
+  }
+
+  const auto rate_name = [](i32 rate) {
+    std::string name = std::to_string(rate) + " FPS";
+    return rate == kOriginalFrameRate ? name + " (" + GetText(Text::kOriginal) + ")" : name;
+  };
+  const i32 frame_rate = settings_.frame_rate.Get();
+  Label(Text::kFrameRate, width);
+  if (ImGui::BeginCombo("##rate", rate_name(frame_rate).c_str())) {
+    for (const i32 rate : {kOriginalFrameRate, 60, 90, 120}) {
+      if (ImGui::Selectable(rate_name(rate).c_str(), rate == frame_rate)) {
+        Choose(settings_.frame_rate, rate);
+      }
+      if (rate == frame_rate) {
+        ImGui::SetItemDefaultFocus();
+      }
+    }
+    ImGui::EndCombo();
+  } else {
+    FollowItem();
+  }
+  i32 view = settings_.field_of_view.Get();
+  Label(Text::kFieldOfView, width);
+  ImGui::SetNextItemWidth(width * kSliderShare);
+  // Without NoInput, Enter would ask for a typed number.
+  if (ImGui::SliderInt("##view", &view, 80, 120, "",
+                       ImGuiSliderFlags_AlwaysClamp | ImGuiSliderFlags_NoInput)) {
+    Choose(settings_.field_of_view, view);
+  }
+  FollowItem();
+  // Beside the slider, whose handle would cover it.
+  ImGui::SameLine();
+  ImGui::Text(view == kOriginalFieldOfView ? "%d\u00B0 (%s)" : "%d\u00B0", view,
+              GetText(Text::kOriginal));
+
+  const i32 shape = settings_.screen_shape.Get();
+  const auto shape_name = [](i32 choice) {
+    std::string name = kScreenShapes[static_cast<size_t>(choice - 1)].name;
+    return choice == 1 ? name + " (" + GetText(Text::kOriginal) + ")" : name;
+  };
+  Label(Text::kScreenShape, width);
+  if (ImGui::BeginCombo("##shape", shape_name(shape).c_str())) {
+    for (i32 choice = 1; choice <= static_cast<i32>(kScreenShapes.size()); ++choice) {
+      if (ImGui::Selectable(shape_name(choice).c_str(), choice == shape)) {
+        Choose(settings_.screen_shape, choice);
+      }
+      if (choice == shape) {
+        ImGui::SetItemDefaultFocus();
+      }
+    }
+    ImGui::EndCombo();
+  } else {
+    FollowItem();
+  }
+
+  auto& fullscreen = ui_.GetSettings().fullscreen;
+  bool full = fullscreen.Get();
+  Label(Text::kFullscreen, width);
+  if (ImGui::Checkbox("##fullscreen", &full)) {
+    Choose(fullscreen, full);
+  }
+  FollowItem();
+
+  if (resolution > 1 || frame_rate > kOriginalFrameRate) {
+    Help(Text::kStutterHelp, width);
+  }
+  if (shape > 1) {
+    Help(Text::kScreenShapeHelp, width);
+  }
+  EndRows(width);
+}
+
+void Launcher::DrawSettings(f32 width) {
+  BeginRows();
+  if (auto found = REX_SETTINGS().Find("kernel.user_language"); found) {
+    rex::SettingBase& language = **found;
+    const std::string current = language.GetText();
+    const char* name = GetLanguages().front().name;
+    for (const Language& entry : GetLanguages()) {
+      name = current == entry.id ? entry.name : name;
+    }
+    Label(Text::kLanguage, width);
+    const bool open = ImGui::BeginCombo("##language", name);
+    if (open) {
+      for (const Language& entry : GetLanguages()) {
+        if (ImGui::Selectable(entry.name, current == entry.id)) {
+          static_cast<void>(language.SetText(rex::SettingLayer::kRuntime, entry.id));
+        }
+        if (current == entry.id) {
+          ImGui::SetItemDefaultFocus();
+        }
+      }
+      ImGui::EndCombo();
+    } else {
+      FollowItem();
+    }
+  }
+
+  f32 sensitivity = static_cast<f32>(controls_.mouse_sensitivity.Get());
+  Label(Text::kSensitivity, width);
+  ImGui::SetNextItemWidth(width * kSliderShare);
+  if (ImGui::SliderFloat("##sensitivity", &sensitivity, 0.1f, 5.0f, "",
+                         ImGuiSliderFlags_Logarithmic | ImGuiSliderFlags_AlwaysClamp |
+                             ImGuiSliderFlags_NoInput)) {
+    Choose(controls_.mouse_sensitivity, static_cast<f64>(sensitivity));
+  }
+  FollowItem();
+  ImGui::SameLine();
+  ImGui::Text("%.2f", sensitivity);
+
+  bool show = settings_.show.Get();
+  Label(Text::kShowFirst, width);
+  if (ImGui::Checkbox("##show", &show)) {
+    Choose(settings_.show, show);
+  }
+  FollowItem();
+  if (!show) {
+    Help(Text::kShowFirstHelp, width);
+  }
+  EndRows(width);
 }
 
 void Launcher::SetKeyboardNavigation(bool on) {

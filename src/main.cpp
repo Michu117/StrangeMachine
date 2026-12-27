@@ -17,13 +17,14 @@
 
 #include "generated/default/condemned_init.h"
 #include "frame_log.h"
-#include "frame_rate.h"
+#include "game_config.h"
 #include "graphics_card.h"
 #include "key_bindings.h"
 #include "launcher.h"
 #include "menu_input.h"
 #include "menu_overlay.h"
 #include "mouse_look.h"
+#include "wide_screen.h"
 
 class CondemnedApp : public rex::app::TitleApp {
  public:
@@ -43,7 +44,7 @@ class CondemnedApp : public rex::app::TitleApp {
         rex::app::RequestReload();
         return;
       }
-      ApplyFrameRate();
+      ApplyGameConfig();
       if (!LaunchTitle()) {
         return;
       }
@@ -51,6 +52,7 @@ class CondemnedApp : public rex::app::TitleApp {
         AttachControls();
       }
       while (!open_launcher_ && RunFrame()) {
+        UpdatePresentAspect();
       }
       DetachControls();
       if (open_launcher_) {
@@ -181,14 +183,15 @@ class CondemnedApp : public rex::app::TitleApp {
            condemned::FindGraphicsCard(launcher_settings_.graphics_card.Get()) != card_;
   }
 
-  // The game reads its limit from a file when it starts.
-  void ApplyFrameRate() {
+  // Everything that the game takes when it starts.
+  void ApplyGameConfig() {
+    const condemned::GameConfig config{launcher_settings_.frame_rate.Get(),
+                                       launcher_settings_.field_of_view.Get()};
     std::vector<rex::filesystem::MountSource> overlays;
-    const i32 rate = launcher_settings_.frame_rate.Get();
-    if (rate != condemned::kOriginalFrameRate) {
+    if (config != condemned::GameConfig{}) {
       const std::filesystem::path folder = REX_PATHS().user_root.Get() / "overlay";
-      if (auto written = condemned::WriteFrameRate(
-              GetTitleRuntime().GetTitlePaths().game_root.Get(), folder, rate);
+      if (auto written = condemned::WriteGameConfig(
+              GetTitleRuntime().GetTitlePaths().game_root.Get(), folder, config);
           written) {
         overlays.push_back({folder, nullptr});
       } else {
@@ -198,8 +201,24 @@ class CondemnedApp : public rex::app::TitleApp {
     static_cast<void>(GetTitleRuntime().SetVFSOverlays(std::move(overlays)));
     // The game waits for the vertical blank of the console, 60 times per second. A faster one does
     // not change the speed of the game.
-    static_cast<void>(REX_SETTINGS().SetText(rex::SettingLayer::kTitle, "gpu.vblank_rate",
-                                             std::to_string(rate > 60 ? rate : 0)));
+    static_cast<void>(
+        REX_SETTINGS().SetText(rex::SettingLayer::kTitle, "gpu.vblank_rate",
+                               std::to_string(config.frame_rate > 60 ? config.frame_rate : 0)));
+    condemned::SetScreenShape(GetScreenShape());
+  }
+
+  const condemned::ScreenShape& GetScreenShape() const {
+    return condemned::kScreenShapes[static_cast<size_t>(launcher_settings_.screen_shape.Get() - 1)];
+  }
+
+  // Menus keep 16:9, also on a wide screen.
+  void UpdatePresentAspect() {
+    const bool wide = condemned::IsShowingLevel() && GetScreenShape().scale != 1.0f;
+    if (wide != presents_wide_) {
+      presents_wide_ = wide;
+      static_cast<void>(REX_SETTINGS().SetText(rex::SettingLayer::kTitle, "gpu.xenos.present_aspect",
+                                               wide ? GetScreenShape().present : ""));
+    }
   }
 
   void DetachControls() {
@@ -228,6 +247,7 @@ class CondemnedApp : public rex::app::TitleApp {
   condemned::StatsSettings stats_;
   rex::ScopeGuard card_guard_;
   rex::ScopeGuard resolution_guard_;
+  bool presents_wide_ = false;
   i32 resolution_ = 1;  // The one the driver started with.
   condemned::art::Fonts fonts_;
   const condemned::GraphicsCard* card_ = nullptr;

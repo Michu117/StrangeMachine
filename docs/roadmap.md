@@ -48,7 +48,8 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
 - [x] Keyboard and mouse with direct mouse look, not an emulated stick (done early, in phase 2)
 - [x] Rebindable keys from the launcher
 - [x] Mouse pointer that selects menu items (done early, in phase 2)
-- [ ] Ultrawide, FOV and shadow quality
+- [x] Field of view and 21:9 and 32:9 screens in the launcher
+- [x] Shadow quality: nothing to add. The game has no lower setting, and `Light_ShadowBlur` shows no change
 - [x] 60, 90 and 120 FPS in the launcher. Scripts and animations keep their speed
 - [x] Played by the user at 120 FPS and 2560x720 for 13 minutes, nothing strange
 - [x] Graphics card in the launcher, the dedicated one by default

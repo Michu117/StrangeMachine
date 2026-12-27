@@ -11,7 +11,7 @@
 #include <rex/types.h>
 #include <rex/ui/ui_system.h>
 
-#include "frame_rate.h"
+#include "game_config.h"
 #include "game_install.h"
 #include "launcher_art.h"
 #include "text.h"
@@ -32,6 +32,10 @@ class LauncherSettings : public rex::SettingOwner {
               rex::Range{1, 4});
   REX_SETTING(i32, frame_rate, kOriginalFrameRate, "Frame rate limit of the game",
               rex::Range{30, 240});
+  REX_SETTING(i32, field_of_view, kOriginalFieldOfView,
+              "Field of view in degrees, from side to side in 16:9", rex::Range{80, 120});
+  REX_SETTING(i32, screen_shape, 1, "Shape of the picture: 1 is 16:9, 2 is 21:9, 3 is 32:9",
+              rex::Range{1, 3});
 };
 
 // How many times the driver draws the width and the height of 1280x720.
@@ -59,11 +63,18 @@ class Launcher final : public rex::ui::DialogBase {
   bool WantsExclusiveInput() const override { return true; }
 
  private:
-  enum class Page { kInstall, kMain, kSettings, kControls };
+  enum class Page { kInstall, kMain, kGraphics, kSettings, kControls };
 
   void DrawInstall(f32 width);
   void DrawMain(f32 width);
+  void DrawGraphics(f32 width);
   void DrawSettings(f32 width);
+  // The pages of settings: a label and its control on each row.
+  void BeginRows();
+  void Label(Text text, f32 width);
+  void FollowItem();
+  void Help(Text text, f32 width);
+  void EndRows(f32 width);
   void DrawControls(f32 width);
   void DrawKey(size_t action, f32 width);
   // Gives the pressed key to the action that waits for one.
@@ -85,7 +96,7 @@ class Launcher final : public rex::ui::DialogBase {
   f32 scale_ = 1.0f;
   // Height of the words on each page, from the last frame, for a scale of 1. The first values are
   // close, so that a page does not jump when it opens.
-  std::array<f32, 4> height_{400.0f, 402.0f, 510.0f, 560.0f};
+  std::array<f32, 5> height_{400.0f, 460.0f, 470.0f, 330.0f, 560.0f};
   ImVec2 light_{0, 0};
   f32 age_ = 0;                  // Seconds since the window opened.
   f32 selected_y_ = 0;           // Middle of the item that has the keyboard.

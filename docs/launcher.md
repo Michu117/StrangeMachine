@@ -66,7 +66,7 @@ like the graphics card. `--gpu.resolution_scale_x` and `_y` on the command line 
 The disc limits the game to 45 FPS with `MaxFPS` in `autoexec.cfg`. The choices are 45, 60, 90 and
 120 (`launcher.frame_rate`), and the default is the original.
 
-- For another choice, `src/frame_rate.cpp` writes a copy of the file with the new limit to
+- For another choice, `src/game_config.cpp` writes a copy of the file with the new limit to
   `{app.user_root}/overlay`, which is laid over the game's files. The installed game does not change.
 - The limiter waits about half a millisecond too long for each frame, so the value written is a
   little higher: 61.9 gives 60.
@@ -74,6 +74,24 @@ The disc limits the game to 45 FPS with `MaxFPS` in `autoexec.cfg`. The choices 
   the program raises `gpu.vblank_rate` to the choice.
 
 Whether the speed of the game holds is in [performance.md](performance.md#more-than-45-fps).
+
+## Field of view
+
+`launcher.field_of_view` goes from 80 to 120 degrees from side to side in 16:9. The original is 96,
+which the game stores as `FovY` 64.3664 from top to bottom. Other values go to the same copy of
+`autoexec.cfg` as the frame rate. Checked at 120 with a rifle in hand: arms and weapon are complete.
+
+## Screen shape
+
+`launcher.screen_shape` is 16:9, 21:9 or 32:9. The game always draws 1280x720, so for a wider screen
+`src/wide_screen.cpp` widens the angle of every camera of a level, which squeezes the picture, and
+`gpu.xenos.present_aspect` shows it in its real shape. More is seen to the sides and nothing is lost
+above or below.
+
+- Menus and the pause screen are shown in 16:9, because they are made for it.
+- The health bar and the subtitles are stretched during play.
+- Checked in a 2560x1080 window during play, in two scenes and in the pause menu. 32:9 and a real wide
+  screen are not checked.
 
 ## Command line
 

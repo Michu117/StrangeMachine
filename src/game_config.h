@@ -1,0 +1,28 @@
+// Changes to the console variables that the game reads from autoexec.cfg when it starts.
+
+#pragma once
+
+#include <filesystem>
+
+#include <rex/result.h>
+#include <rex/types.h>
+
+namespace condemned {
+
+constexpr i32 kOriginalFrameRate = 45;
+// Degrees from side to side in 16:9. The game itself stores 64.37 from top to bottom.
+constexpr i32 kOriginalFieldOfView = 96;
+
+struct GameConfig {
+  i32 frame_rate = kOriginalFrameRate;
+  i32 field_of_view = kOriginalFieldOfView;
+
+  bool operator==(const GameConfig&) const = default;
+};
+
+// Writes a copy of the game's autoexec.cfg with other values. Laid over the game's files, it
+// changes them without touching the installed game.
+rex::Result<void> WriteGameConfig(const std::filesystem::path& game,
+                                  const std::filesystem::path& folder, const GameConfig& config);
+
+}  // namespace condemned
