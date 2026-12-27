@@ -16,7 +16,7 @@ show the game; the runs are `lv-LEVEL` and `rwa-001` (M02P01) in `out/lab`.
 | M04P01 | Played | Finished by the project owner on the NVIDIA GPU, no crash and no issues reported |
 | M045 | Played | Finished by the project owner on the NVIDIA GPU, no crash |
 | M05P01 | Played | Finished by the project owner on the NVIDIA GPU, no crash |
-| M06P01 | Loads | Opening scene, then playable view |
+| M06P01 | Played | Finished by the project owner on the NVIDIA GPU, no crash |
 | M07P01 | Loads | Scene in the car, subtitles |
 | M08P01 | Loads | Scene in the barn, subtitles |
 
