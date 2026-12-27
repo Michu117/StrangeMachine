@@ -5,8 +5,9 @@ no other toolkit and is the same program on every platform.
 
 - **First start:** asks for the disc image (ISO), checks it and copies the game files to
   `{app.root}/game` (3.4 GB). The image is not needed after that.
-- **Later starts:** Play, Settings and Quit.
-- **Settings:** game language, mouse sensitivity, graphics card, fullscreen, and whether this window shows. They
+- **Later starts:** Play, Controls, Settings and Quit.
+- **Controls:** the key of each action, see [controls.md](controls.md#changing-keys).
+- **Settings:** game language, mouse sensitivity, graphics card, resolution, fullscreen, and whether this window shows. They
   are saved to `{app.root}/condemned.toml` when the page or the window closes. Only options that the game does not
   offer in its own menus belong here.
 
@@ -50,6 +51,14 @@ of a card can change, and a card that is gone falls back to the dedicated one.
   [progress.md](progress.md).
 - The driver takes its card when it starts. After a change, Play starts the systems again in the
   same process (`RequestReload`), and the window closes and opens once.
+
+## Resolution
+
+The game always draws 1280x720. The driver can draw it at whole multiples, so the choices are
+1280x720, 2560x1440 and 3840x2160 (`launcher.resolution` 1 to 3), and the picture is then scaled to
+the window. The default is the original, because slower cards do not hold 45 FPS with more. Figures
+are in [performance.md](performance.md#higher-resolutions). A change needs a new start of the driver,
+like the graphics card. `--gpu.resolution_scale_x` and `_y` on the command line win.
 
 ## Command line
 

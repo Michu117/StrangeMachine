@@ -59,45 +59,6 @@ void BeginCameraUpdate() {
 
 }  // namespace
 
-rex::Result<void> SetPcControlDefaults(rex::SettingsRegistry& settings) {
-  // From ProfileDatabase\Defaults.Gamdb00p of the PC version, through the button
-  // that has the same action in the Xbox version. Leaning (Q, E) has no button.
-  // Arrows, Enter, Backspace and Escape are for the menus.
-  static constexpr std::pair<const char*, const char*> kDefaults[] = {
-      {"hid.mnk_mode", "true"},
-      {"hid.keybind_lstick_up", "W"},
-      {"hid.keybind_lstick_down", "S"},
-      {"hid.keybind_lstick_left", "A"},
-      {"hid.keybind_lstick_right", "D"},
-      {"hid.keybind_right_trigger", "LMB"},      // Fire
-      {"hid.keybind_left_trigger", "RMB"},       // Block
-      {"hid.keybind_left_shoulder", "MMB"},      // Taser
-      {"hid.keybind_right_shoulder", "Tab"},     // Toggle melee
-      {"hid.keybind_rstick_press", "Space"},     // Kick
-      {"hid.keybind_lstick_press", "Shift"},     // Run
-      {"hid.keybind_a", "E,Return"},             // Activate
-      {"hid.keybind_b", "F,Backspace"},          // Flashlight
-      {"hid.keybind_x", "T"},                    // Tools
-      {"hid.keybind_y", "R"},                    // Ammo check
-      {"hid.keybind_dpad_up", "1,Up"},           // Finishing moves
-      {"hid.keybind_dpad_right", "2,Right"},
-      {"hid.keybind_dpad_down", "3,Down"},
-      {"hid.keybind_dpad_left", "4,Left"},
-      {"hid.keybind_start", "Escape"},
-      {"hid.keybind_back", "Z"},
-      {"hid.keybind_rstick_up", ""},
-      {"hid.keybind_rstick_down", ""},
-      {"hid.keybind_rstick_left", ""},
-      {"hid.keybind_rstick_right", ""},
-  };
-  for (const auto& [name, value] : kDefaults) {
-    if (auto result = settings.SetText(rex::SettingLayer::kTitle, name, value); !result) {
-      return result;
-    }
-  }
-  return {};
-}
-
 void AttachMouseLook(rex::hid::IInputSystem* input, const ControlSettings* settings) {
   g_settings.store(settings, std::memory_order_release);
   g_input.store(input, std::memory_order_release);

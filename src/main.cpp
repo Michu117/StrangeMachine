@@ -16,6 +16,7 @@
 #include "generated/default/condemned_init.h"
 #include "frame_log.h"
 #include "graphics_card.h"
+#include "key_bindings.h"
 #include "launcher.h"
 #include "menu_input.h"
 #include "menu_overlay.h"
@@ -32,8 +33,8 @@ class CondemnedApp : public rex::app::TitleApp {
       open_launcher_ = false;
       RunLauncher(show);
       show = true;
-      if (!rex::app::IsShutdownRequested() && NeedsOtherCard()) {
-        // The graphics driver takes its card when it starts. This starts the systems again in the
+      if (!rex::app::IsShutdownRequested() && NeedsOtherDriver()) {
+        // The graphics driver takes its card and resolution when it starts. This starts the systems again in the
         // same process, and the player already asked to play.
         play_now_ = true;
         rex::app::RequestReload();
@@ -96,7 +97,14 @@ class CondemnedApp : public rex::app::TitleApp {
     card_guard_ = launcher_settings_.graphics_card.Bind([this, &settings](const std::string& name) {
       condemned::ApplyGraphicsCard(settings, GetCommandLine(), name);
     });
-    return condemned::SetPcControlDefaults(settings);
+    resolution_guard_ = launcher_settings_.resolution.Bind([&settings](i32 scale) {
+      // Fails for a value from the command line, which wins, and while a driver runs.
+      for (const char* name : {"gpu.resolution_scale_x", "gpu.resolution_scale_y"}) {
+        static_cast<void>(
+            settings.SetText(rex::SettingLayer::kTitle, name, std::to_string(scale)));
+      }
+    });
+    return condemned::SetDefaultKeys(settings);
   }
 
   rex::Result<void> OnInit() override {
@@ -108,13 +116,15 @@ class CondemnedApp : public rex::app::TitleApp {
       fonts_ = condemned::art::AddFonts(GetUI());
       overlay_.SetFonts(fonts_);
     }
+    resolution_ = launcher_settings_.resolution.Get();
     card_ = condemned::FindGraphicsCard(launcher_settings_.graphics_card.Get());
     const auto text = [](std::string_view name) {
       const auto setting = REX_SETTINGS().Find(name);
       return setting ? (*setting)->GetText() : std::string("unknown");
     };
-    REXLOG_INFO("Graphics device {}, texture fetch {}, depth rounding {} and {}",
-                text("gpu.vulkan.device"), text("gpu.xenos.texture_fetch"),
+    REXLOG_INFO("Graphics device {}, resolution scale {}, texture fetch {}, depth rounding {} and {}",
+                text("gpu.vulkan.device"), text("gpu.resolution_scale_x"),
+                text("gpu.xenos.texture_fetch"),
                 text("gpu.xenos.depth_float24_round"),
                 text("gpu.xenos.depth_float24_convert_in_pixel_shader"));
     return {};
@@ -154,8 +164,12 @@ class CondemnedApp : public rex::app::TitleApp {
     }
   }
 
-  // True when the player chose another card than the one the driver started with.
-  bool NeedsOtherCard() const {
+  // True when the player chose another card or resolution than the driver started with.
+  bool NeedsOtherDriver() const {
+    if (!GetCommandLine().Has("gpu.resolution_scale_x") &&
+        launcher_settings_.resolution.Get() != resolution_) {
+      return true;
+    }
     return !GetCommandLine().Has("gpu.vulkan.device") &&
            condemned::FindGraphicsCard(launcher_settings_.graphics_card.Get()) != card_;
   }
@@ -185,6 +199,8 @@ class CondemnedApp : public rex::app::TitleApp {
   condemned::LauncherSettings launcher_settings_;
   condemned::StatsSettings stats_;
   rex::ScopeGuard card_guard_;
+  rex::ScopeGuard resolution_guard_;
+  i32 resolution_ = 1;  // The one the driver started with.
   condemned::art::Fonts fonts_;
   const condemned::GraphicsCard* card_ = nullptr;
   static inline bool play_now_ = false;  // Outlives the app when the systems start again.

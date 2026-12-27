@@ -46,13 +46,13 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
 - [x] Launcher with ISO picker, hash check and automatic extraction, see [launcher.md](launcher.md)
 - [x] Settings saved to a file: language, mouse sensitivity, fullscreen
 - [x] Keyboard and mouse with direct mouse look, not an emulated stick (done early, in phase 2)
-- [ ] Rebindable keys from the launcher
+- [x] Rebindable keys from the launcher
 - [x] Mouse pointer that selects menu items (done early, in phase 2)
-- [ ] Resolution, fullscreen, ultrawide, FOV and shadow quality
+- [ ] Ultrawide, FOV and shadow quality
 - [ ] More than 45 FPS, checking physics, animations and scripts
 - [x] Graphics card in the launcher, the dedicated one by default
 - [x] Launcher and quit question in the five languages of the disc, with their own look
-- [ ] Resolution in the launcher
+- [x] Resolution in the launcher: 720p, 1440p and 4K
 - [ ] Gamepad in the launcher
 - [x] Choose the exact shader math by graphics card in the program, not in `tools/play.sh`
 - [ ] Find why memory grows 1 to 4 MB per minute in long sessions

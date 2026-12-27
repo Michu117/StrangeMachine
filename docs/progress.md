@@ -200,6 +200,9 @@ AppImage, then more than 45 FPS and field of view.
 - **Look and languages of the launcher:** done. Checked in the lab: every page, both error blocks, a
   full install identical to the first one, a language change while open, the quit question, starting
   the game, and five screen sizes. The translations have not been read by native speakers.
+- **Keys and resolution in the launcher:** done. Checked in the lab: changing keys with the keyboard and
+  the mouse, exchange, cancel, default keys, saving, a changed key in a level, and 2560x1440 chosen in
+  the launcher. Three levels at double resolution showed no picture faults next to the original.
 
 ## Crashes
 

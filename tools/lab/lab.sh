@@ -14,7 +14,7 @@
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 root=$(cd "$here/../.." && pwd)
-secs=30 shots=5,15,25 actions= out= size=1280x720
+secs=30 shots=5,15,25 actions= out= size=${LAB_SIZE:-1280x720}
 while getopts t:s:k:r:o:h o; do
   case $o in
     t) secs=$OPTARG ;; s) shots=$OPTARG ;; k) actions=$(realpath "$OPTARG") ;;
@@ -22,6 +22,7 @@ while getopts t:s:k:r:o:h o; do
   esac
 done
 shift $((OPTIND - 1))
+[[ $secs =~ ^[0-9]+$ ]] || { echo "lab: -t takes whole seconds" >&2; exit 2; }
 [ $# -gt 0 ] || { sed -n '2,14p' "$0"; exit 2; }
 for t in bwrap gamescope pipewire wireplumber pw-record xdotool gamescopectl dbus-run-session; do
   command -v "$t" >/dev/null || { echo "lab: missing $t" >&2; exit 3; }

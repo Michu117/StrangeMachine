@@ -1,7 +1,8 @@
 # Controls
 
 The keyboard and mouse use the default layout of the PC version. The defaults are
-set in `src/mouse_look.cpp`; the config file and the command line override them.
+set in `src/key_bindings.cpp`. The player changes them on the Controls page of the launcher, and the
+config file and the command line work too.
 
 | Action | PC default | Xbox button | Setting |
 | --- | --- | --- | --- |
@@ -35,6 +36,20 @@ In the menus:
 Escape pauses the game during play, and goes back or resumes in a menu. On the main
 menu, where there is nothing to go back to, it asks whether to quit to the desktop.
 From a game: Escape, Quit game, then Escape on the main menu.
+
+## Changing keys
+
+- Choose an action on the Controls page and press a key or mouse button. Escape cancels.
+- A key that another action has is exchanged: that action gets the old key. So no action is left
+  without a key.
+- Enter, Backspace and the arrows also press A, B and the D-pad, for the menus. An action that
+  takes one of them has it alone; W, A, S, D or the keys that replace them still move in menus.
+- Escape and Z (Back) are not on the page. The mouse wheel cannot be an action, since the pad of the
+  SDK ignores it.
+- The page reads the keys from ImGui. The key capture of the SDK does not report Shift alone,
+  which is the default key to run.
+- `src/menu_input.cpp` drops the presses of a mouse button in a menu, whatever action it has, so a
+  click does not accept twice.
 
 ## Settings
 

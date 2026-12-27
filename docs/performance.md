@@ -112,3 +112,18 @@ Its input is `out/lab/walk.txt`, moved to the measured part of each level:
 26 hold w 2
 29 mousemove_relative -- 900 0
 ```
+
+## Higher resolutions
+
+M03P01 from the start of play, without the 45 FPS limit and with vsync off, window 1920x1080, on mains power.
+One run each, so small differences mean nothing.
+
+| Card | Drawn at | Average FPS | Slowest 1 % | Video memory |
+| --- | --- | --- | --- | --- |
+| RTX 3050 Laptop | 1280x720 | 281 | 146 | 427 MB |
+| RTX 3050 Laptop | 2560x1440 | 107 | 59 | 722 MB |
+| RTX 3050 Laptop | 3840x2160 | 45 | 29 | 1282 MB |
+| Iris Xe | 2560x1440 | 31 | 20 | not measured |
+
+2560x1440 leaves room above the limit of 45 on the RTX 3050. 3840x2160 falls below it, and so does the
+Iris Xe at 2560x1440. The other levels have not been measured at these sizes.

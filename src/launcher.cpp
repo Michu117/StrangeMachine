@@ -14,6 +14,7 @@
 #include <rex/string/text.h>
 
 #include "graphics_card.h"
+#include "key_bindings.h"
 #include "mouse_look.h"
 
 namespace condemned {
@@ -64,8 +65,8 @@ Launcher::Launcher(rex::ui::IUISystem& ui, art::Fonts fonts, LauncherSettings& s
 }
 
 Launcher::~Launcher() {
-  if (page_ == Page::kSettings) {
-    Save();  // The player closed the window from the settings page.
+  if (page_ == Page::kSettings || page_ == Page::kControls) {
+    Save();  // The player closed the window from one of these pages.
   }
   ui_.GetImGuiIO().ConfigNavEscapeClearFocusItem = true;
   if (!keyboard_was_on_) {
@@ -153,7 +154,8 @@ bool Launcher::Draw(ImGuiIO& io) {
   scale_ = std::max(std::min(io.DisplaySize.x / 1280.0f, io.DisplaySize.y / 720.0f), 0.5f);
   const f32 scale = scale_;
   const f32 margin = 40.0f * scale;
-  const f32 width = (page_ == Page::kSettings ? 700.0f : 460.0f) * scale;
+  constexpr std::array<f32, 4> kWidths = {460.0f, 460.0f, 700.0f, 1000.0f};
+  const f32 width = kWidths[static_cast<size_t>(page_)] * scale;
   const art::Light light = MoveLight(io, scale);
 
   ImGui::PushFont(fonts_.medium, 25.0f * scale);
@@ -225,6 +227,7 @@ bool Launcher::Draw(ImGuiIO& io) {
     case Page::kInstall: DrawInstall(width); break;
     case Page::kMain: DrawMain(width); break;
     case Page::kSettings: DrawSettings(width); break;
+    case Page::kControls: DrawControls(width); break;
   }
   ImGui::EndGroup();
   height_[static_cast<size_t>(drawn)] = ImGui::GetItemRectSize().y / scale;
@@ -308,6 +311,10 @@ void Launcher::DrawMain(f32 width) {
   if (FirstItem first(focus_); Item(Text::kPlay, width)) {
     finished_ = true;
   }
+  if (Item(Text::kControls, width)) {
+    page_ = Page::kControls;
+    focus_ = true;
+  }
   if (Item(Text::kSettings, width)) {
     page_ = Page::kSettings;
     focus_ = true;
@@ -382,6 +389,27 @@ void Launcher::DrawSettings(f32 width) {
     follow();
   }
 
+  // The game draws 1280x720. The driver can draw whole multiples of that.
+  const auto resolution_name = [](i32 scale) {
+    std::string name = std::to_string(1280 * scale) + " x " + std::to_string(720 * scale);
+    return scale == 1 ? name + " (" + GetText(Text::kOriginal) + ")" : name;
+  };
+  const i32 resolution = settings_.resolution.Get();
+  label(Text::kResolution);
+  if (ImGui::BeginCombo("##resolution", resolution_name(resolution).c_str())) {
+    for (i32 scale = 1; scale <= 3; ++scale) {
+      if (ImGui::Selectable(resolution_name(scale).c_str(), scale == resolution)) {
+        Choose(settings_.resolution, scale);
+      }
+      if (scale == resolution) {
+        ImGui::SetItemDefaultFocus();
+      }
+    }
+    ImGui::EndCombo();
+  } else {
+    follow();
+  }
+
   auto& fullscreen = ui_.GetSettings().fullscreen;
   bool full = fullscreen.Get();
   label(Text::kFullscreen);
@@ -409,6 +437,98 @@ void Launcher::DrawSettings(f32 width) {
     FirstItem first(focus_);
     back |= Item(Text::kBack, width);
   }
+  if (back) {
+    Save();
+    page_ = Page::kMain;
+    focus_ = true;
+  }
+}
+
+void Launcher::SetKeyboardNavigation(bool on) {
+  ImGuiIO& io = ui_.GetImGuiIO();
+  io.ConfigFlags = on ? io.ConfigFlags | ImGuiConfigFlags_NavEnableKeyboard
+                      : io.ConfigFlags & ~ImGuiConfigFlags_NavEnableKeyboard;
+}
+
+void Launcher::TakeKey() {
+  const std::string_view key = GetPressedKey();
+  if (!key.empty()) {
+    ChangeKey(static_cast<size_t>(waiting_action_), key);
+  } else if (!ImGui::IsKeyPressed(ImGuiKey_Escape, false)) {
+    return;
+  }
+  changed_action_ = std::exchange(waiting_action_, -1);
+  SetKeyboardNavigation(true);
+}
+
+void Launcher::DrawKey(size_t action, f32 width) {
+  const bool waiting = waiting_action_ == static_cast<i32>(action);
+  ImGui::AlignTextToFramePadding();
+  ImGui::TextUnformatted(GetText(GetKeyActions()[action].label));
+  const f32 key_width = width * 0.46f;
+  ImGui::SameLine(key_offset_ + width - key_width);
+  if (waiting) {
+    ImGui::PushStyleColor(ImGuiCol_Button, art::kBone);
+    ImGui::PushStyleColor(ImGuiCol_Text, art::kNotice);
+  }
+  if (changed_action_ == static_cast<i32>(action)) {
+    ImGui::SetKeyboardFocusHere();
+  }
+  ImGui::PushID(static_cast<int>(action));
+  const std::string name =
+      waiting ? GetText(Text::kPressKey) : GetKeyLabel(GetKeys()[action]);
+  const bool pressed = ImGui::Button((name + "##key").c_str(), {key_width, 0});
+  ImGui::PopID();
+  if (ImGui::IsItemFocused()) {
+    selected_y_ = (ImGui::GetItemRectMin().y + ImGui::GetItemRectMax().y) / 2;
+    if (changed_action_ == static_cast<i32>(action)) {
+      ImGui::SetNavCursorVisible(!by_mouse_);
+      changed_action_ = -1;
+    }
+  }
+  if (waiting) {
+    ImGui::PopStyleColor(2);
+  }
+  if (pressed) {
+    waiting_action_ = static_cast<i32>(action);
+    SetKeyboardNavigation(false);  // The arrows and Tab can be the new key.
+  }
+}
+
+void Launcher::DrawControls(f32 width) {
+  // The key that ends the wait must not also press a button of this page.
+  const bool waiting = waiting_action_ >= 0;
+  if (waiting) {
+    TakeKey();
+  }
+  ImGui::PushStyleVar(ImGuiStyleVar_DisabledAlpha, 1.0f);
+  ImGui::BeginDisabled(waiting);
+  ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(10.0f * scale_, 3.0f * scale_));
+  ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(10.0f * scale_, 7.0f * scale_));
+  const f32 gap = 36.0f * scale_;
+  const f32 column = (width - gap) / 2;
+  constexpr size_t kRows = kShownActions / 2;
+  for (size_t row = 0; row < kRows; ++row) {
+    key_offset_ = 0;
+    DrawKey(row, column);
+    key_offset_ = column + gap;
+    ImGui::SameLine(key_offset_);
+    DrawKey(row + kRows, column);
+  }
+  ImGui::PopStyleVar(2);
+  ImGui::Dummy({width, 0});
+
+  bool back = !waiting && ImGui::IsKeyPressed(ImGuiKey_Escape, false);
+  {
+    FirstItem first(focus_);
+    back |= Item(Text::kBack, column);
+  }
+  ImGui::SameLine(column + gap);
+  if (Item(Text::kDefaultKeys, column)) {
+    ResetKeys();
+  }
+  ImGui::EndDisabled();
+  ImGui::PopStyleVar();
   if (back) {
     Save();
     page_ = Page::kMain;

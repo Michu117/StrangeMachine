@@ -14,8 +14,10 @@
 #include <chrono>
 #include <cstdlib>
 #include <deque>
+#include <iterator>
 #include <mutex>
 #include <utility>
+#include <vector>
 
 #include <rex/hid/pad.h>
 #include <rex/memory.h>
@@ -23,6 +25,7 @@
 #include <rex/xam/input.h>
 
 #include "generated/default/condemned_funcs.h"
+#include "key_bindings.h"
 #include "menu_input.h"
 #include "menu_overlay.h"
 #include "mouse_look.h"
@@ -53,6 +56,7 @@ bool g_escape_down = false;
 bool g_escape_is_back = false;  // Chosen when Escape goes down, kept until the next press.
 bool g_back_held = false;       // The menu saw B go down for Escape and waits for it to go up.
 std::array<bool, 2> g_buttons{};
+std::vector<KeyAction> g_mouse_actions;  // Pressed by a mouse button.
 bool g_click_from_menu = false;  // A mouse button went down outside play and is still down.
 
 // The pointer, on the canvas of the menus. It shows after the mouse moves in a menu
@@ -192,20 +196,14 @@ void UpdateMouse(rex::hid::IInputSystem& input, u8* memory) {
   }
 }
 
-// The mouse buttons are also triggers and a shoulder of the pad, which change
-// values in a menu. True for the press of such a button made with the mouse.
+// The mouse buttons are also buttons of the pad, by default the triggers and a shoulder, which
+// change values in a menu. True for the press of such a button made with the mouse.
 bool IsMousePadPress(const rex::hid::IInputSystem& input, VirtualKey key) {
   if (IsPlaying()) {
     return false;
   }
-  switch (key) {
-    case VirtualKey::kXInputPadRTrigger:
-    case VirtualKey::kXInputPadLTrigger:
-    case VirtualKey::kXInputPadLShoulder:
-      return input.IsAnyButtonDown();
-    default:
-      return false;
-  }
+  return input.IsAnyButtonDown() &&
+         std::ranges::find(g_mouse_actions, key, &KeyAction::pad) != g_mouse_actions.end();
 }
 
 }  // namespace
@@ -213,7 +211,11 @@ bool IsMousePadPress(const rex::hid::IInputSystem& input, VirtualKey key) {
 void AttachMenuInput(rex::ui::IUISystem* ui, MenuOverlay* overlay) {
   g_overlay.store(overlay, std::memory_order_release);
   g_ui.store(ui, std::memory_order_release);
-  if (!ui) {
+  if (ui) {
+    std::lock_guard lock(g_mutex);
+    g_mouse_actions.clear();
+    std::ranges::copy_if(GetKeyActions(), std::back_inserter(g_mouse_actions), IsOnMouse);
+  } else {
     // The game can start again after the launcher: leave no key or button held.
     std::lock_guard lock(g_mutex);
     g_strokes.clear();
@@ -248,8 +250,14 @@ REX_DETOUR(sub_826BB5E0, u32, (u32 user, rex::memory::MappedPtr<rex::xam::X_INPU
     } else if (!condemned::IsPlaying()) {
       condemned::g_click_from_menu = true;
     } else if (condemned::g_click_from_menu) {
-      state->gamepad.left_trigger = 0;
-      state->gamepad.right_trigger = 0;
+      for (const condemned::KeyAction& action : condemned::g_mouse_actions) {
+        state->gamepad.buttons = static_cast<u16>(state->gamepad.buttons & ~action.button);
+        if (action.pad == rex::VirtualKey::kXInputPadLTrigger) {
+          state->gamepad.left_trigger = 0;
+        } else if (action.pad == rex::VirtualKey::kXInputPadRTrigger) {
+          state->gamepad.right_trigger = 0;
+        }
+      }
     }
   }
   return result;

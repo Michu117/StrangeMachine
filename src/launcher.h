@@ -26,6 +26,7 @@ class LauncherSettings : public rex::SettingOwner {
   REX_SETTING(bool, show, true, "Show the launcher before the game");
   REX_SETTING(std::string, graphics_card, "",
               "Name of the graphics card, empty for the dedicated one");
+  REX_SETTING(i32, resolution, 1, "Resolution, as a multiple of 1280x720", rex::Range{1, 3});
 };
 
 class Launcher final : public rex::ui::DialogBase {
@@ -45,11 +46,16 @@ class Launcher final : public rex::ui::DialogBase {
   bool WantsExclusiveInput() const override { return true; }
 
  private:
-  enum class Page { kInstall, kMain, kSettings };
+  enum class Page { kInstall, kMain, kSettings, kControls };
 
   void DrawInstall(f32 width);
   void DrawMain(f32 width);
   void DrawSettings(f32 width);
+  void DrawControls(f32 width);
+  void DrawKey(size_t action, f32 width);
+  // Gives the pressed key to the action that waits for one.
+  void TakeKey();
+  void SetKeyboardNavigation(bool on);
   void ChooseImage();
   art::Light MoveLight(ImGuiIO& io, f32 scale);
   // A line of the notice that can be chosen. It turns light when selected.
@@ -66,7 +72,7 @@ class Launcher final : public rex::ui::DialogBase {
   f32 scale_ = 1.0f;
   // Height of the words on each page, from the last frame, for a scale of 1. The first values are
   // close, so that a page does not jump when it opens.
-  std::array<f32, 3> height_{400.0f, 340.0f, 476.0f};
+  std::array<f32, 4> height_{400.0f, 402.0f, 523.0f, 560.0f};
   ImVec2 light_{0, 0};
   f32 age_ = 0;                  // Seconds since the window opened.
   f32 selected_y_ = 0;           // Middle of the item that has the keyboard.
@@ -75,6 +81,9 @@ class Launcher final : public rex::ui::DialogBase {
   bool keyboard_was_on_ = false;
   bool choosing_ = false;
   bool finished_ = false;
+  f32 key_offset_ = 0;           // Left of the column of keys being drawn.
+  i32 waiting_action_ = -1;      // The action that gets the next key.
+  i32 changed_action_ = -1;      // Gets the keyboard focus back.
   bool focus_ = true;  // Move the keyboard focus to the first item of the page.
 };
 

@@ -16,7 +16,7 @@ endif ()
 rexglue_project(condemned OUTPUT_DIR generated/default)
 
 # Host sources. src/main.cpp stays on the executable.
-set(CONDEMNED_HOST_SOURCES src/condemned_hooks.cpp src/frame_log.cpp src/game_install.cpp src/graphics_card.cpp src/launcher.cpp src/launcher_art.cpp src/menu_input.cpp src/menu_overlay.cpp src/mouse_look.cpp src/save_fix.cpp src/text.cpp src/xui.cpp)
+set(CONDEMNED_HOST_SOURCES src/condemned_hooks.cpp src/frame_log.cpp src/game_install.cpp src/graphics_card.cpp src/key_bindings.cpp src/launcher.cpp src/launcher_art.cpp src/menu_input.cpp src/menu_overlay.cpp src/mouse_look.cpp src/save_fix.cpp src/text.cpp src/xui.cpp)
 
 # OBJECT and never STATIC, an archive drops the REX_EXPORT symbols.
 add_library(condemned_common OBJECT ${CONDEMNED_HOST_SOURCES})
