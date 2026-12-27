@@ -29,6 +29,9 @@ It needs a Vulkan driver and a system from 2024 or later, see
 [docs/packaging.md](docs/packaging.md). Keyboard and mouse use the default keys of the PC
 version, listed in [docs/controls.md](docs/controls.md). An Xbox Series pad works too.
 
+Everything is kept in `~/.config/strange-machine`: [where the files are](docs/files.md), how to update and
+how to uninstall.
+
 From a build of your own: `tools/setup.sh`, then `tools/play.sh`.
 
 ### If something goes wrong
@@ -69,6 +72,7 @@ To compare yours: `sha1sum your-image.iso`.
 - [Progress](docs/progress.md): current state, log and crashes
 - [Building](docs/building.md)
 - [Contributing](CONTRIBUTING.md): branches and pull requests
+- [Where the files are](docs/files.md): for players
 - [AppImage and releases](docs/packaging.md)
 - [Controls](docs/controls.md)
 - [Development lab](docs/lab.md)
