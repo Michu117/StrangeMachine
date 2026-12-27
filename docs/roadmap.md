@@ -1,4 +1,7 @@
-# CondemnedRecomp Roadmap
+# Strange Machine Roadmap
+
+Strange Machine is the name of the project since 2026-12-27; before, it was CondemnedRecomp. Programs,
+files and the repository keep `condemned` in their technical names.
 
 Goal: an open, native port of Condemned: Criminal Origins (Xbox 360). Each user supplies their own ISO.
 This file tracks the state of every task. The log is in [progress.md](progress.md).

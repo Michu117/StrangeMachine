@@ -215,6 +215,11 @@ AppImage, then more than 45 FPS and field of view.
   by the user with a real one.
 - **Memory:** no leak found in 24 chapter loads. The growth is console memory touched for the first
   time, and system monitors count it more than once (`docs/performance.md`).
+- **Name:** the project is called Strange Machine, chosen by its owner. `CREDITS.md` names everyone it
+  builds on.
+- **Package:** the AppImage brings a compiler and makes the game from the player's disc. The build alone
+  took 2 min 45 s with 18 jobs in a clean Debian 13 without network, and that game started in the lab.
+  The whole installation from the package is not tested yet.
 - **Tools:** the analysis scripts are now in the repository, see
   [reverse-engineering.md](reverse-engineering.md).
 

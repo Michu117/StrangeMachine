@@ -1,0 +1,14 @@
+#!/bin/sh
+# Starts the game that was made from the player's disc, or the setup program that makes it.
+here=$(dirname "$(readlink -f "$0")")
+root=${XDG_CONFIG_HOME:-$HOME/.config}/strange-machine
+export CONDEMNED_KIT="$here/usr/lib/condemned" CONDEMNED_LIBRARIES="$here/usr/bin" CONDEMNED_PROGRAM="$root/program"
+mkdir -p "$root" || exit 1
+# A new version of the package makes the game again: its own code is part of the program.
+if ! cmp -s "$CONDEMNED_KIT/version" "$CONDEMNED_PROGRAM/version" || [ ! -x "$CONDEMNED_PROGRAM/condemned" ] ||
+  [ ! -f "$root/game/default.xex" ]; then
+  "$here/usr/bin/condemned-setup" --app.root="$root" "$@"
+  code=$?
+  [ $code = 76 ] || exit $code
+fi
+LD_LIBRARY_PATH="$here/usr/bin${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" exec "$CONDEMNED_PROGRAM/condemned" --app.root="$root" "$@"

@@ -177,6 +177,30 @@ constexpr Row kTexts[] = {
      "Der Disc-Leser wurde nicht gestartet. Starte das Programm neu.",
      "El lector de discos no se inició. Reinicia el programa.",
      "Il lettore di dischi non si è avviato. Riavvia il programma."},
+    {"Making the game from your disc", "Création du jeu à partir de votre disque",
+     "Das Spiel wird aus deiner Disc erstellt", "Creando el juego a partir de tu disco",
+     "Creazione del gioco dal tuo disco"},
+    {"This happens once and takes 3 to 20 minutes, depending on your processor. The computer will be "
+     "busy meanwhile.",
+     "Cela n'arrive qu'une fois et prend de 3 à 20 minutes selon votre processeur. L'ordinateur sera "
+     "très occupé pendant ce temps.",
+     "Das geschieht nur einmal und dauert je nach Prozessor 3 bis 20 Minuten. Der Computer ist "
+     "währenddessen stark ausgelastet.",
+     "Se hace una sola vez y tarda de 3 a 20 minutos, según tu procesador. Mientras tanto, el "
+     "ordenador estará muy ocupado.",
+     "Succede una sola volta e richiede da 3 a 20 minuti, secondo il processore. Nel frattempo il "
+     "computer sarà molto occupato."},
+    {"Make the game", "Créer le jeu", "Spiel erstellen", "Crear el juego", "Crea il gioco"},
+    {"The game could not be made. Close other programs to free memory and try again. The details are "
+     "in {0}.",
+     "Impossible de créer le jeu. Fermez d'autres programmes pour libérer de la mémoire et réessayez. "
+     "Les détails sont dans {0}.",
+     "Das Spiel konnte nicht erstellt werden. Schließe andere Programme, um Speicher freizugeben, und "
+     "versuche es erneut. Einzelheiten stehen in {0}.",
+     "No se pudo crear el juego. Cierra otros programas para liberar memoria e inténtalo de nuevo. "
+     "Los detalles están en {0}.",
+     "Impossibile creare il gioco. Chiudi altri programmi per liberare memoria e riprova. I dettagli "
+     "sono in {0}."},
 };
 static_assert(std::size(kTexts) == static_cast<size_t>(Text::kCount));
 

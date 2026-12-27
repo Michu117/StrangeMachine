@@ -13,6 +13,7 @@
 #include <rex/ui/ui_system.h>
 
 #include "game_config.h"
+#include "game_build.h"
 #include "game_install.h"
 #include "launcher_art.h"
 #include "text.h"
@@ -57,7 +58,7 @@ class Launcher final : public rex::ui::DialogBase {
   // Installs from this image at once, as if the player had chosen it.
   void Install(const std::filesystem::path& image);
 
-  // True once the player started the game.
+  // True once the player started the game, or the setup program made it.
   bool IsFinished() const { return finished_; }
 
   bool Draw(ImGuiIO& io) override;
@@ -65,9 +66,12 @@ class Launcher final : public rex::ui::DialogBase {
   bool WantsExclusiveInput() const override { return false; }
 
  private:
-  enum class Page { kInstall, kMain, kGraphics, kSettings, kControls };
+  enum class Page { kInstall, kMain, kGraphics, kSettings, kControls, kBuild };
 
   void DrawInstall(f32 width);
+  void DrawBuild(f32 width);
+  void DrawProgress(f32 progress, f32 width);
+  void DrawError(const std::string& error, f32 width);
   void DrawMain(f32 width);
   void DrawGraphics(f32 width);
   void DrawSettings(f32 width);
@@ -95,12 +99,13 @@ class Launcher final : public rex::ui::DialogBase {
   ControlSettings& controls_;
   std::filesystem::path game_folder_;
   GameInstall install_;
+  GameBuild build_;
   art::Fonts fonts_;
   art::Wall wall_;
   f32 scale_ = 1.0f;
   // Height of the words on each page, from the last frame, for a scale of 1. The first values are
   // close, so that a page does not jump when it opens.
-  std::array<f32, 5> height_{400.0f, 460.0f, 470.0f, 330.0f, 560.0f};
+  std::array<f32, 6> height_{400.0f, 460.0f, 470.0f, 330.0f, 560.0f, 400.0f};
   ImVec2 light_{0, 0};
   f32 age_ = 0;                  // Seconds since the window opened.
   f32 selected_y_ = 0;           // Middle of the item that has the keyboard.

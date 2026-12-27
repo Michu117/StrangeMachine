@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=CondemnedRecomp
+Name=Strange Machine
 Comment=Native port of Condemned: Criminal Origins, needs your own Xbox 360 disc image
-Exec=condemned
+Exec=AppRun
 Icon=condemned
 Terminal=false
 Categories=Game;ActionGame;

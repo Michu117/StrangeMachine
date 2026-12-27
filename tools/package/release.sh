@@ -8,7 +8,7 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 [ $# -eq 2 ] && [ -f "$2" ] || { sed -n '2,7p' "$0"; exit 2; }
-file=out/appimage/CondemnedRecomp-x86_64.AppImage
+file=out/appimage/StrangeMachine-x86_64.AppImage
 [ -f $file ] || { echo "release.sh: run tools/package/package.sh first" >&2; exit 1; }
 # Releases have no game code. package.sh leaves this mark only for a package without it.
 [ -f out/appimage/no-game-code ] ||
@@ -18,6 +18,6 @@ git fetch -q
 [ "$(git rev-parse HEAD)" = "$(git rev-parse '@{upstream}')" ] || { echo "release.sh: push first" >&2; exit 1; }
 [ -z "$(find src CMakeLists.txt condemned_manifest.toml -newer $file)" ] ||
   { echo "release.sh: the sources are newer than the AppImage, run package.sh again" >&2; exit 1; }
-(cd out/appimage && sha256sum CondemnedRecomp-x86_64.AppImage >SHA256SUMS)
+(cd out/appimage && sha256sum StrangeMachine-x86_64.AppImage >SHA256SUMS)
 gh release create "$1" $file out/appimage/SHA256SUMS --target "$(git rev-parse HEAD)" \
-  --title "CondemnedRecomp $1" --notes-file "$2" --prerelease
+  --title "Strange Machine $1" --notes-file "$2" --prerelease

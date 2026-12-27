@@ -67,7 +67,12 @@ Launcher::Launcher(rex::ui::IUISystem& ui, rex::hid::IInputSystem& input, art::F
       controls_(controls),
       game_folder_(std::move(game_folder)),
       fonts_(fonts),
-      page_(IsGameFolder(game_folder_) ? Page::kMain : Page::kInstall) {
+      page_(!IsGameFolder(game_folder_) ? Page::kInstall
+            : IsSetupProgram()          ? Page::kBuild
+                                        : Page::kMain) {
+  if (page_ == Page::kBuild) {
+    build_.Start(game_folder_);  // The files are here, but this version did not make the game yet.
+  }
   // ImGui reads this before it draws a frame, so it stays on while the launcher lives.
   ImGuiIO& io = ui_.GetImGuiIO();
   flags_before_ = io.ConfigFlags;
@@ -161,14 +166,21 @@ bool Launcher::Draw(ImGuiIO& io) {
   }
   FeedPad(io, input_);
   if (page_ == Page::kInstall && install_.GetState() == GameInstall::State::kDone) {
-    page_ = Page::kMain;
+    page_ = IsSetupProgram() ? Page::kBuild : Page::kMain;
     focus_ = true;
+    if (page_ == Page::kBuild) {
+      build_.Start(game_folder_);
+    }
+  }
+  if (page_ == Page::kBuild && build_.GetState() == GameBuild::State::kDone) {
+    finished_ = true;
+    return false;
   }
 
   scale_ = std::max(std::min(io.DisplaySize.x / 1280.0f, io.DisplaySize.y / 720.0f), 0.5f);
   const f32 scale = scale_;
   const f32 margin = 40.0f * scale;
-  constexpr std::array<f32, 5> kWidths = {460.0f, 460.0f, 700.0f, 700.0f, 1000.0f};
+  constexpr std::array<f32, 6> kWidths = {460.0f, 460.0f, 700.0f, 700.0f, 1000.0f, 460.0f};
   const f32 width = kWidths[static_cast<size_t>(page_)] * scale;
   const art::Light light = MoveLight(io, scale);
 
@@ -224,7 +236,7 @@ bool Launcher::Draw(ImGuiIO& io) {
   ImGui::SetCursorPos({left + margin, top + margin});
   ImGui::BeginGroup();
   // The name fills the narrow notice from side to side.
-  constexpr const char* kName = "CONDEMNED";
+  constexpr const char* kName = "STRANGE MACHINE";
   const f32 name_width = 460.0f * scale;
   const f32 name_size =
       100.0f * name_width / fonts_.bold->CalcTextSizeA(100.0f, 10000.0f, 0.0f, kName).x;
@@ -233,7 +245,7 @@ bool Launcher::Draw(ImGuiIO& io) {
                 ImGui::GetColorU32(art::kBone), kName);
   ImGui::Dummy({width, name_size * 0.74f});
   ImGui::PushFont(fonts_.medium, 30.0f * scale);
-  ImGui::TextUnformatted("Criminal Origins");
+  ImGui::TextUnformatted("Condemned: Criminal Origins");
   ImGui::PopFont();
   ImGui::Dummy({width, 10.0f * scale});
   const Page drawn = page_;
@@ -243,6 +255,7 @@ bool Launcher::Draw(ImGuiIO& io) {
     case Page::kGraphics: DrawGraphics(width); break;
     case Page::kSettings: DrawSettings(width); break;
     case Page::kControls: DrawControls(width); break;
+    case Page::kBuild: DrawBuild(width); break;
   }
   ImGui::EndGroup();
   height_[static_cast<size_t>(drawn)] = ImGui::GetItemRectSize().y / scale;
@@ -279,18 +292,63 @@ bool Launcher::Item(Text text, f32 width) {
   return pressed;
 }
 
+void Launcher::DrawProgress(f32 progress, f32 width) {
+  const ImVec2 at = ImGui::GetCursorScreenPos();
+  const f32 height = 22.0f * scale_;
+  ImDrawList* list = ImGui::GetWindowDrawList();
+  list->AddRectFilled(at, {at.x + width, at.y + height}, ImGui::GetColorU32(art::kNoticeDeep));
+  list->AddRectFilled(at, {at.x + width * progress, at.y + height},
+                      ImGui::GetColorU32(art::kBone));
+  ImGui::Dummy({width, height + 10 * scale_});
+}
+
+void Launcher::DrawError(const std::string& error, f32 width) {
+  // On a light block, so it is the first thing to read.
+  const f32 pad = 14.0f * scale_;
+  const ImVec2 at = ImGui::GetCursorScreenPos();
+  const f32 text_width = width - 2 * pad;
+  const ImVec2 size = ImGui::CalcTextSize(error.c_str(), nullptr, false, text_width);
+  ImDrawList* list = ImGui::GetWindowDrawList();
+  list->AddRectFilled(at, {at.x + width, at.y + size.y + 2 * pad},
+                      ImGui::GetColorU32(art::kBone));
+  list->AddText(ImGui::GetFont(), ImGui::GetFontSize(), {at.x + pad, at.y + pad},
+                ImGui::GetColorU32(art::kInk), error.c_str(), nullptr, text_width);
+  ImGui::Dummy({width, size.y + 2 * pad});
+}
+
+void Launcher::DrawBuild(f32 width) {
+  const bool running = build_.GetState() == GameBuild::State::kRunning;
+  if (running) {
+    ImGui::TextUnformatted(GetText(Text::kBuilding));
+    DrawProgress(build_.GetProgress(), width);
+  } else if (build_.GetState() == GameBuild::State::kFailed) {
+    DrawError(build_.GetError(), width);
+  }
+  ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + width);
+  ImGui::TextUnformatted(GetText(Text::kBuildHelp));
+  ImGui::PopTextWrapPos();
+  ImGui::Dummy({width, 4 * scale_});
+  if (running) {
+    if (Item(Text::kCancel, width)) {
+      build_.Stop();
+      focus_ = true;
+    }
+    return;
+  }
+  if (FirstItem first(focus_); Item(Text::kMakeGame, width)) {
+    build_.Start(game_folder_);
+  }
+  if (Item(Text::kQuit, width)) {
+    rex::app::RequestShutdown(0);
+  }
+}
+
 void Launcher::DrawInstall(f32 width) {
   const f32 wrap = ImGui::GetCursorPosX() + width;
   if (install_.GetState() == GameInstall::State::kRunning) {
     const f32 progress = install_.GetProgress();
     ImGui::TextUnformatted(GetText(progress > 0 ? Text::kCopying : Text::kChecking));
-    const ImVec2 at = ImGui::GetCursorScreenPos();
-    const f32 height = 22.0f * scale_;
-    ImDrawList* list = ImGui::GetWindowDrawList();
-    list->AddRectFilled(at, {at.x + width, at.y + height}, ImGui::GetColorU32(art::kNoticeDeep));
-    list->AddRectFilled(at, {at.x + width * progress, at.y + height},
-                        ImGui::GetColorU32(art::kBone));
-    ImGui::Dummy({width, height + 10 * scale_});
+    DrawProgress(progress, width);
     if (Item(Text::kCancel, width)) {
       install_.Stop();
       focus_ = true;
@@ -298,18 +356,7 @@ void Launcher::DrawInstall(f32 width) {
     return;
   }
   if (install_.GetState() == GameInstall::State::kFailed) {
-    // On a light block, so it is the first thing to read.
-    const std::string error = install_.GetError();
-    const f32 pad = 14.0f * scale_;
-    const ImVec2 at = ImGui::GetCursorScreenPos();
-    const f32 text_width = width - 2 * pad;
-    const ImVec2 size = ImGui::CalcTextSize(error.c_str(), nullptr, false, text_width);
-    ImDrawList* list = ImGui::GetWindowDrawList();
-    list->AddRectFilled(at, {at.x + width, at.y + size.y + 2 * pad},
-                        ImGui::GetColorU32(art::kBone));
-    list->AddText(ImGui::GetFont(), ImGui::GetFontSize(), {at.x + pad, at.y + pad},
-                  ImGui::GetColorU32(art::kInk), error.c_str(), nullptr, text_width);
-    ImGui::Dummy({width, size.y + 2 * pad});
+    DrawError(install_.GetError(), width);
   }
   ImGui::PushTextWrapPos(wrap);
   ImGui::TextUnformatted(GetText(Text::kChooseHelp));

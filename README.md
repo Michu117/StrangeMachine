@@ -1,4 +1,4 @@
-# CondemnedRecomp
+# Strange Machine
 
 Native port of the Xbox 360 version of *Condemned: Criminal Origins*, built by
 static recompilation with the [ReXGlue SDK](https://github.com/rexglue/rexglue-sdk).
@@ -19,7 +19,7 @@ The releases will have neither: they generate the game from your disc on your co
 
 The AppImage is not released yet. When it is:
 
-1. Download `CondemnedRecomp-x86_64.AppImage` from the releases of this repository.
+1. Download `StrangeMachine-x86_64.AppImage` from the releases of this repository.
 2. Allow it to run (file properties, or `chmod +x`) and double click it.
 3. Choose your disc image once. Graphics, controls and language are in the launcher.
 
@@ -41,7 +41,14 @@ From a build of your own: `tools/setup.sh`, then `tools/play.sh`.
 - [Condemned 2 Recomp comparison](docs/condemned2-comparison.md)
 - [Licensing notes](docs/licensing.md)
 
+## Credits
+
+Built on the [ReXGlue SDK](https://github.com/rexglue/rexglue-sdk), which builds on
+[Xenia](https://github.com/xenia-project/xenia) and
+[XenonRecomp](https://github.com/hedge-dev/XenonRecomp). The game is the work of Monolith
+Productions and SEGA. Everyone else is in [CREDITS.md](CREDITS.md).
+
 ## License
 
 Original code in this repository is BSD-3-Clause, see [LICENSE](LICENSE).
-This project is not affiliated with the game's developers or publishers.
+The project was called CondemnedRecomp until December 2026. It is not affiliated with the game's developers or publishers.

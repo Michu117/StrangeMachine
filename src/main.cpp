@@ -17,6 +17,7 @@
 
 #include "generated/default/condemned_init.h"
 #include "frame_log.h"
+#include "game_build.h"
 #include "game_config.h"
 #include "graphics_card.h"
 #include "key_bindings.h"
@@ -32,6 +33,12 @@ class CondemnedApp : public rex::app::TitleApp {
 
   // Shows the launcher, then runs the game, until the player quits from either.
   void RunAll() {
+    if (condemned::IsSetupProgram()) {
+      if (RunLauncher(true); !rex::app::IsShutdownRequested()) {
+        rex::app::RequestShutdown(condemned::kGameReadyExitCode);
+      }
+      return;
+    }
     bool show = launcher_settings_.show.Get() && !std::exchange(play_now_, false);
     do {
       open_launcher_ = false;

@@ -80,6 +80,11 @@ enum class Text {
   kCannotWrite,
   kFolderInUse,
   kInternal,
+  // Making the game from the disc. {0} is a file.
+  kBuilding,
+  kBuildHelp,
+  kMakeGame,
+  kBuildFailed,
   kCount,
 };
 

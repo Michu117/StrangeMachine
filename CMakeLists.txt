@@ -16,7 +16,7 @@ endif ()
 rexglue_project(condemned OUTPUT_DIR generated/default)
 
 # Host sources. src/main.cpp stays on the executable.
-set(CONDEMNED_HOST_SOURCES src/condemned_hooks.cpp src/frame_log.cpp src/game_install.cpp src/graphics_card.cpp src/game_config.cpp src/wide_screen.cpp src/key_bindings.cpp src/launcher.cpp src/launcher_art.cpp src/menu_input.cpp src/menu_overlay.cpp src/mouse_look.cpp src/pad_navigation.cpp src/save_fix.cpp src/text.cpp src/xui.cpp)
+set(CONDEMNED_HOST_SOURCES src/condemned_hooks.cpp src/frame_log.cpp src/game_build.cpp src/game_install.cpp src/graphics_card.cpp src/game_config.cpp src/wide_screen.cpp src/key_bindings.cpp src/launcher.cpp src/launcher_art.cpp src/menu_input.cpp src/menu_overlay.cpp src/mouse_look.cpp src/pad_navigation.cpp src/save_fix.cpp src/text.cpp src/xui.cpp)
 
 option(CONDEMNED_LAB_COMMANDS "Send commands from CONDEMNED_COMMANDS to the level, for tests" OFF)
 if (CONDEMNED_LAB_COMMANDS)
@@ -40,3 +40,15 @@ endif ()
 
 rexglue_setup_target(condemned)
 target_link_libraries(condemned PRIVATE condemned_common)
+
+# The launcher without the game, for a package that makes the game from the player's disc.
+if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  add_executable(condemned-setup EXCLUDE_FROM_ALL src/main.cpp src/setup_stub.cpp)
+  target_include_directories(condemned-setup PRIVATE "${CMAKE_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/src"
+                                                     "${CMAKE_SOURCE_DIR}/generated/default")
+  target_link_libraries(condemned-setup PRIVATE condemned_common rex::sdk)
+  rexglue_apply_target_settings(condemned-setup)
+  rexglue_link_host_allocator(condemned-setup)
+  set_target_properties(condemned-setup PROPERTIES BUILD_WITH_INSTALL_RPATH ON INSTALL_RPATH "$ORIGIN")
+  add_dependencies(condemned-setup condemned)  # For the SDK libraries beside it.
+endif ()
