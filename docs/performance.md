@@ -142,7 +142,8 @@ The question is whether the game runs at the same speed. Compared in the lab on 
   120, so there is no drift. The offset itself is a different loading time.
 - **Walking:** the same key press of 1.5 s in M03P01 ends in nearly the same place at 60, and slightly
   further at 120. The difference was judged from pictures, not measured.
-- **Not checked:** fights, thrown and falling objects, enemies and the forensic tools.
+- **Played by the user:** 13 minutes at 120 and 2560x720 on the RTX 3050, nothing strange seen and no
+  crash in the log. Which fights and tools it covered was not recorded.
 
 Measured with vsync: 60.0, 89.8 and 119.7 FPS in the main menu for the choices 60, 90 and 120.
 

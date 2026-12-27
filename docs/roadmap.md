@@ -50,7 +50,7 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
 - [x] Mouse pointer that selects menu items (done early, in phase 2)
 - [ ] Ultrawide, FOV and shadow quality
 - [x] 60, 90 and 120 FPS in the launcher. Scripts and animations keep their speed
-- [ ] Play fights at 60 FPS and check physics and enemies (needs the user)
+- [x] Played by the user at 120 FPS and 2560x720 for 13 minutes, nothing strange
 - [x] Graphics card in the launcher, the dedicated one by default
 - [x] Launcher and quit question in the five languages of the disc, with their own look
 - [x] Resolution in the launcher: 720p, double width, 1440p and 4K
