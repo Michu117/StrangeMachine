@@ -16,7 +16,6 @@
 #include <rex/string/text.h>
 
 #include "game_build.h"
-#include "windows_process.h"
 
 namespace condemned {
 namespace {
@@ -86,27 +85,6 @@ rex::CLIArgList PrepareRun(const rex::CLIArgList& arguments) {
     all.push_back(argument);
   }
   return rex::CLIArgList::Parse(all);
-}
-
-int FinishRun(int code, const rex::CLIArgList& arguments) {
-  if (!GetPackage() || code != kGameReadyExitCode) {
-    return code;
-  }
-  std::vector<std::string> command = {rex::string::PathToUTF8(GetProgramFile())};
-  bool image = true;
-  for (const std::string& argument : arguments.GetAll()) {
-    // The setup has used the disc image of the first argument: the game must not copy it again.
-    if (image && !argument.starts_with("-")) {
-      image = false;
-      continue;
-    }
-    command.push_back(argument);
-  }
-  const HANDLE process = StartProcess(command, {}, nullptr, nullptr);
-  if (process) {
-    CloseHandle(process);
-  }
-  return process ? 0 : 1;
 }
 
 }  // namespace condemned

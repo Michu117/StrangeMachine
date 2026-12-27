@@ -4,6 +4,10 @@ The AppImage keeps everything in one folder of the player, `~/.config/strange-ma
 `$XDG_CONFIG_HOME/strange-machine` when that variable is set. The folder is hidden: most file managers show
 it with Ctrl+H.
 
+On Windows the folder is `%LOCALAPPDATA%\strange-machine`, with the same content. Write that in the address bar
+of the file explorer to open it. Where this page says AppImage, read the folder extracted from the zip file. The
+variable to choose another place is `STRANGE_MACHINE_DATA`, with the whole path.
+
 | Inside | What | Size |
 | --- | --- | --- |
 | `game/` | the files copied from the disc image | 3.4 GB |

@@ -44,6 +44,8 @@
     <component name="Microsoft-Windows-Deployment" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
       <RunSynchronous>
         <RunSynchronousCommand wcm:action="add"><Order>1</Order><Path>reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OOBE /v BypassNRO /t REG_DWORD /d 1 /f</Path></RunSynchronousCommand>
+        <!-- As the system, before there are users. The agent makes the user an administrator: Group in LocalAccount did not work. -->
+        <RunSynchronousCommand wcm:action="add"><Order>2</Order><Path>cmd /c for %d in (D E F G) do if exist %d:\agent.ps1 powershell -NoProfile -ExecutionPolicy Bypass -File %d:\agent.ps1 prepare</Path></RunSynchronousCommand>
       </RunSynchronous>
     </component>
   </settings>
@@ -57,15 +59,9 @@
         <HideWirelessSetupInOOBE>true</HideWirelessSetupInOOBE><ProtectYourPC>3</ProtectYourPC>
       </OOBE>
       <UserAccounts><LocalAccounts><LocalAccount wcm:action="add">
-        <!-- The group has a name in the language of Windows: Administrators in English. -->
-        <Name>lab</Name><Group>Administradores</Group><Password><Value>lab</Value><PlainText>true</PlainText></Password>
+        <Name>lab</Name><Password><Value>lab</Value><PlainText>true</PlainText></Password>
       </LocalAccount></LocalAccounts></UserAccounts>
       <AutoLogon><Enabled>true</Enabled><Username>lab</Username><LogonCount>9999</LogonCount><Password><Value>lab</Value><PlainText>true</PlainText></Password></AutoLogon>
-      <FirstLogonCommands>
-        <SynchronousCommand wcm:action="add"><Order>1</Order>
-          <CommandLine>powershell -NoProfile -ExecutionPolicy Bypass -Command "Get-PSDrive -PSProvider FileSystem | ForEach-Object { $f = $_.Root + 'agent.ps1'; if (Test-Path $f) { New-Item -ItemType Directory -Force C:\lab; Copy-Item $f C:\lab\agent.ps1 } }; powershell -NoProfile -ExecutionPolicy Bypass -File C:\lab\agent.ps1 install"</CommandLine>
-        </SynchronousCommand>
-      </FirstLogonCommands>
     </component>
   </settings>
 </unattend>

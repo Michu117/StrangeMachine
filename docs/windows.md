@@ -58,8 +58,8 @@ libraries may not be passed on. So the game is in two parts, each built with its
   of `game.dll` fails with the missing name.
 - **Making the game** is `src/game_build_windows.cpp`: `rexglue.exe`, then one compiler for each file, as many as
   fit in the memory, then the linker. All run in a job object, so that nothing stays behind when the player cancels.
-- **One program** is both setup and game: without a `game.dll` of its version it shows the setup, and starts itself again
-  when the game is ready.
+- **One program** is both setup and game: without a `game.dll` of its version it shows the setup, and
+  `StrangeMachine.exe` starts it again when the game is ready.
 - **Player's folder:** `%LOCALAPPDATA%\strange-machine`, with the same content as on Linux. The variable
   `STRANGE_MACHINE_DATA` chooses another.
 
@@ -68,8 +68,8 @@ libraries may not be passed on. So the game is in two parts, each built with its
 `tools/windows/vm/vm.py` installs a Windows 11 without questions in `out/vm` and runs commands in it: `vm.py` without
 arguments shows the help. It has no window, no sound and no network. It needs a Windows image of yours, and
 `create accept-license` only if you accept the [licence of Windows](https://microsoft.com/useterms). It is
-never activated. `autounattend.xml` is for the Spanish image: another language needs its own locale and the name of the group
-of administrators in that language. With the wrong name the user has no rights and the agent never starts.
+never activated. `autounattend.xml` is for the Spanish image: another language needs its own locale. `agent.ps1` installs itself
+as the system during the installation, and makes the user `lab` an administrator.
 
 It has no graphics card. Without one the program uses WARP, the software renderer of Direct3D 12.
 

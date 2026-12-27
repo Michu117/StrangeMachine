@@ -298,6 +298,6 @@ static int CondemnedMain(CondemnedApp& app, const rex::CLIArgList& args) {
   if (app.Init(condemned::PrepareRun(args))) {
     app.RunAll();
   }
-  return condemned::FinishRun(app.Shutdown(), args);
+  return app.Shutdown();
 }
 REX_TITLE_APP_MAIN(CondemnedApp, CondemnedMain)

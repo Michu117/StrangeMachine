@@ -23,8 +23,4 @@ std::optional<Package> GetPackage();
 // player and the names of the logs.
 rex::CLIArgList PrepareRun(const rex::CLIArgList& arguments);
 
-// Takes the exit code of the app and returns that of the process. On Windows it starts the program again
-// when the setup has made the game.
-int FinishRun(int code, const rex::CLIArgList& arguments);
-
 }  // namespace condemned

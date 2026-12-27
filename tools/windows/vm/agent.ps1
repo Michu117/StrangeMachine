@@ -1,7 +1,17 @@
 # Runs in the test machine, in the desktop session of its user. Runs the scripts that vm.py sends.
 # The machine has no network but the port that QEMU forwards from the host's own loopback address.
 param([string]$mode)
-if ($mode -eq 'install') {
+if ($mode -eq 'prepare') { # During the installation of Windows, as the system. The user does not exist yet.
+  New-Item -ItemType Directory -Force C:\lab | Out-Null; Copy-Item $PSCommandPath C:\lab\agent.ps1
+  $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument '-NoProfile -ExecutionPolicy Bypass -File C:\lab\agent.ps1 install'
+  Register-ScheduledTask -TaskName LabInstall -Action $action -Trigger (New-ScheduledTaskTrigger -AtLogOn) -User SYSTEM `
+    -RunLevel Highest -Force *> C:\lab\prepare.log
+  exit
+}
+if ($mode -eq 'install') { # At the first start of the desktop, as the system.
+  Start-Transcript C:\lab\install.log
+  if (-not (Get-LocalUser lab -ErrorAction SilentlyContinue)) { exit }
+  Add-LocalGroupMember -SID S-1-5-32-544 -Member lab
   powercfg /change monitor-timeout-ac 0; powercfg /change standby-timeout-ac 0; powercfg /hibernate off
   Set-Service wuauserv -StartupType Disabled
   New-NetFirewallRule -DisplayName 'Lab agent' -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Allow | Out-Null
@@ -9,7 +19,8 @@ if ($mode -eq 'install') {
   $settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit 0 -AllowStartIfOnBatteries
   Register-ScheduledTask -TaskName LabAgent -Action $action -Trigger (New-ScheduledTaskTrigger -AtLogOn -User lab) `
     -Settings $settings -User lab -RunLevel Highest -Force | Out-Null
-  Start-ScheduledTask -TaskName LabAgent
+  Unregister-ScheduledTask -TaskName LabInstall -Confirm:$false
+  Restart-Computer -Force # The user gets the new rights at the next start.
   exit
 }
 $listener = New-Object System.Net.HttpListener

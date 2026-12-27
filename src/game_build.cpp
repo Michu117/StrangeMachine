@@ -91,10 +91,6 @@ rex::CLIArgList PrepareRun(const rex::CLIArgList& arguments) {
   return arguments;
 }
 
-int FinishRun(int code, const rex::CLIArgList&) {
-  return code;
-}
-
 void GameBuild::Stop() {
   stopped_ = true;
   if (const int process = process_; process > 0) {

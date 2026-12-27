@@ -5,7 +5,7 @@
 Native port of the Xbox 360 version of *Condemned: Criminal Origins*, built by
 static recompilation with the [ReXGlue SDK](https://github.com/rexglue/rexglue-sdk).
 
-Work in progress. Targets: Linux x64 first, then Windows, then Android ARM64.
+Work in progress. Runs on Linux and Windows, 64-bit. Android ARM64 comes next.
 
 You need your own copy of the Xbox 360 game, see [The disc you need](#the-disc-you-need). **This repository has no
 game data and no recompiled game code**: the C++ is generated from your disc when you build.
@@ -34,10 +34,21 @@ how to uninstall.
 
 From a build of your own: `tools/setup.sh`, then `tools/play.sh`.
 
-### If something goes wrong
+## Playing on Windows
 
-Open an issue and attach `latest.log` from `~/.config/strange-machine/logs`, or `previous.log` if you have
-started the game again since. They are short: version, system, graphics card, warnings, errors and crashes.
+1. Download `StrangeMachine-windows-x64.zip` from the
+   [releases](https://github.com/Michu117/StrangeMachine/releases) and extract the whole file.
+2. Open `StrangeMachine.exe`. If Microsoft's Visual C++ libraries are missing, it offers their download.
+   Windows may warn that the program is unknown, because it is not signed.
+3. Choose your disc image once, as on Linux.
+
+It needs 64-bit Windows 10 or 11 and a graphics card with Direct3D 12. Everything is kept in
+`%LOCALAPPDATA%\strange-machine`. How it is built and tested: [docs/windows.md](docs/windows.md).
+
+## If something goes wrong
+
+Open an issue and attach `latest.log` from the folder `logs`, which is in `~/.config/strange-machine` on Linux
+and in `%LOCALAPPDATA%\strange-machine` on Windows, or `previous.log` if you have started the game again since. They are short: version, system, graphics card, warnings, errors and crashes.
 They can contain the names of your folders. When the installation fails, attach `install.log` and
 `build.log` instead. Start with `--log.level=info` for a full log.
 
