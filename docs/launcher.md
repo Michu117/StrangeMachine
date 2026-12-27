@@ -6,7 +6,7 @@ no other toolkit and is the same program on every platform.
 - **First start:** asks for the disc image (ISO), checks it and copies the game files to
   `{app.root}/game` (3.4 GB). The image is not needed after that.
 - **Later starts:** Play, Settings and Quit.
-- **Settings:** game language, mouse sensitivity, fullscreen, and whether this window shows. They
+- **Settings:** game language, mouse sensitivity, graphics card, fullscreen, and whether this window shows. They
   are saved to `{app.root}/condemned.toml` when the page or the window closes. Only options that the game does not
   offer in its own menus belong here.
 
@@ -23,6 +23,18 @@ the XXH3 hash of the supported `default.xex` and enough free disk space. Files g
 which gets its final name only when complete, and is removed on error, on Cancel and on exit. An
 existing `game` folder that is not empty is never changed.
 
+## Graphics card
+
+The game runs on the dedicated card unless the player chooses another. `src/graphics_card.cpp` lists
+the cards through Vulkan, without software renderers. The choice is saved by name, since the number
+of a card can change, and a card that is gone falls back to the dedicated one.
+
+- `--gpu.vulkan.device=N` on the command line wins over the choice.
+- NVIDIA cards get the exact shader math that the volumetric lights need, see bug 4 in
+  [progress.md](progress.md).
+- The driver takes its card when it starts. After a change, Play starts the systems again in the
+  same process (`RequestReload`), and the window closes and opens once.
+
 ## Command line
 
 | Argument | Effect |
@@ -38,6 +50,10 @@ both until the program ends.
 or cannot write to its own folder. `tools/play.sh` uses `user/` and the developer's `game/`.
 
 ## Notes
+
+- After `RequestReload` the SDK keeps every setting, and then fails to start when `app.root` came
+  from the command line. `ResetForSecondRun` in `src/main.cpp` puts the settings back first. The
+  settings of the app must be reset before `Init` sets their defaults, and the others after.
 
 - `dynamic_cast` of an SDK setting to `rex::Setting<T>` fails across its libraries. Use the text
   calls (`GetText`, `SetText`).

@@ -1,14 +1,21 @@
 // condemned - ReXGlue Recompiled Project
 
 #include <filesystem>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
 
 #include <rex/app/app.h>
 #include <rex/app/title_app.h>
 #include <rex/kernel/title_paths.h>
+#include <rex/logging/log_category.h>
+#include <rex/settings_registry.h>
 #include <rex/string/text.h>
 
 #include "generated/default/condemned_init.h"
 #include "frame_log.h"
+#include "graphics_card.h"
 #include "launcher.h"
 #include "menu_input.h"
 #include "menu_overlay.h"
@@ -20,11 +27,18 @@ class CondemnedApp : public rex::app::TitleApp {
 
   // Shows the launcher, then runs the game, until the player quits from either.
   void RunAll() {
-    bool show = launcher_settings_.show.Get();
+    bool show = launcher_settings_.show.Get() && !std::exchange(play_now_, false);
     do {
       open_launcher_ = false;
       RunLauncher(show);
       show = true;
+      if (!rex::app::IsShutdownRequested() && NeedsOtherCard()) {
+        // The graphics driver takes its card when it starts. This starts the systems again in the
+        // same process, and the player already asked to play.
+        play_now_ = true;
+        rex::app::RequestReload();
+        return;
+      }
       if (!LaunchTitle()) {
         return;
       }
@@ -41,7 +55,14 @@ class CondemnedApp : public rex::app::TitleApp {
   }
 
  protected:
+  void OnModules(std::vector<std::string>& modules) override {
+    TitleApp::OnModules(modules);
+    ResetForSecondRun([](std::string_view name) { return name.starts_with("app."); });
+  }
+
   rex::Result<void> OnConfigure(rex::SettingsRegistry& settings) override {
+    // Not the settings of the app: Init has just set their defaults.
+    ResetForSecondRun([](std::string_view name) { return !name.starts_with("app."); });
     if (auto result = TitleApp::OnConfigure(settings); !result) {
       return result;
     }
@@ -72,6 +93,9 @@ class CondemnedApp : public rex::app::TitleApp {
         !result) {
       return result;
     }
+    card_guard_ = launcher_settings_.graphics_card.Bind([this, &settings](const std::string& name) {
+      condemned::ApplyGraphicsCard(settings, GetCommandLine(), name);
+    });
     return condemned::SetPcControlDefaults(settings);
   }
 
@@ -80,6 +104,18 @@ class CondemnedApp : public rex::app::TitleApp {
       return result;
     }
     condemned::OpenFrameLog(stats_.frame_log.Get());
+    if (GetUI().HasWindow()) {
+      launcher_font_ = condemned::Launcher::AddFont(GetUI());
+    }
+    card_ = condemned::FindGraphicsCard(launcher_settings_.graphics_card.Get());
+    const auto text = [](std::string_view name) {
+      const auto setting = REX_SETTINGS().Find(name);
+      return setting ? (*setting)->GetText() : std::string("unknown");
+    };
+    REXLOG_INFO("Graphics device {}, texture fetch {}, depth rounding {} and {}",
+                text("gpu.vulkan.device"), text("gpu.xenos.texture_fetch"),
+                text("gpu.xenos.depth_float24_round"),
+                text("gpu.xenos.depth_float24_convert_in_pixel_shader"));
     return {};
   }
 
@@ -90,18 +126,37 @@ class CondemnedApp : public rex::app::TitleApp {
   }
 
  private:
+  // A second run in this process keeps the settings of the first, and setting a default then fails
+  // for a setting that the command line holds. Start as the first run did: the choices of the
+  // player are in the config file.
+  static void ResetForSecondRun(bool (*matches)(std::string_view name)) {
+    if (play_now_) {
+      for (rex::SettingBase* setting : REX_SETTINGS().Enumerate()) {
+        if (matches(setting->GetName())) {
+          static_cast<void>(setting->Reset());
+        }
+      }
+    }
+  }
+
   void RunLauncher(bool show) {
     const std::filesystem::path folder = GetTitleRuntime().GetTitlePaths().game_root.Get();
     if (!GetUI().HasWindow() || (!show && condemned::IsGameFolder(folder))) {
       return;
     }
-    condemned::Launcher launcher(GetUI(), launcher_settings_, controls_, folder);
+    condemned::Launcher launcher(GetUI(), launcher_font_, launcher_settings_, controls_, folder);
     if (!GetArgs().empty()) {
       launcher.Install(rex::string::to_path(GetArgs().front()));
     }
     auto guard = GetUI().AddDialog(launcher);
     while (!launcher.IsFinished() && RunFrame()) {
     }
+  }
+
+  // True when the player chose another card than the one the driver started with.
+  bool NeedsOtherCard() const {
+    return !GetCommandLine().Has("gpu.vulkan.device") &&
+           condemned::FindGraphicsCard(launcher_settings_.graphics_card.Get()) != card_;
   }
 
   void DetachControls() {
@@ -128,6 +183,10 @@ class CondemnedApp : public rex::app::TitleApp {
   condemned::ControlSettings controls_;
   condemned::LauncherSettings launcher_settings_;
   condemned::StatsSettings stats_;
+  rex::ScopeGuard card_guard_;
+  ImFont* launcher_font_ = nullptr;
+  const condemned::GraphicsCard* card_ = nullptr;
+  static inline bool play_now_ = false;  // Outlives the app when the systems start again.
   bool open_launcher_ = false;  // UI thread. The player asked for it in the quit question.
   condemned::MenuOverlay overlay_{[this] { open_launcher_ = true; }};
   rex::ScopeGuard overlay_guard_;

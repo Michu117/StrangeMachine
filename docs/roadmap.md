@@ -50,9 +50,10 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
 - [x] Mouse pointer that selects menu items (done early, in phase 2)
 - [ ] Resolution, fullscreen, ultrawide, FOV and shadow quality
 - [ ] More than 45 FPS, checking physics, animations and scripts
-- [ ] Graphics card and resolution in the launcher
+- [x] Graphics card in the launcher, the dedicated one by default
+- [ ] Resolution in the launcher
 - [ ] Gamepad in the launcher
-- [ ] Choose the exact shader math by graphics card in the program, not in `tools/play.sh`
+- [x] Choose the exact shader math by graphics card in the program, not in `tools/play.sh`
 - [ ] Find why memory grows 1 to 4 MB per minute in long sessions
 - [ ] AppImage, built on an old enough system to run on other distributions, tested on a clean one
 - **Done when:** it can be installed, configured and played without a terminal.

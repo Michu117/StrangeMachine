@@ -63,6 +63,6 @@ Pass them as `--name=value`.
 | `title.game_vfs_overlay` | Folder whose files replace the game's, without changing the originals |
 | `kernel.headless` | System dialogs return at once |
 | `log.level` | `trace`, `debug`, `info`, `warn`, `error` |
-| `gpu.vulkan.device` | Physical GPU index, `-1` for automatic |
+| `gpu.vulkan.device` | Physical GPU index. The default is the dedicated card, see [launcher.md](launcher.md) |
 
 For test runs, use the [lab](lab.md).

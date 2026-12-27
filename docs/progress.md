@@ -194,6 +194,10 @@ AppImage, then more than 45 FPS and field of view.
   main menu back to the launcher, another language, and into the game again in one process. Not checked: the desktop's own file dialog
   (portal), a disc of another region, and a full disk.
 
+- **Graphics card:** done. The dedicated card is the default and the launcher can change it. Checked
+  in the lab with both cards: default, command line, saved choice, and a change from NVIDIA to Intel
+  followed by the game, the launcher and the game again.
+
 ## Crashes
 
 ### 1. Null read at `0x1A4` during boot (fixed)
@@ -256,10 +260,10 @@ AppImage, then more than 45 FPS and field of view.
   exact vertex math, exact texture and vertex math, and `direct_host_resolve=false` do not fix it.
   `render_target_path=fsi` fixes it.
 - **Fix:** `texture_fetch=exact`, `depth_float24_round` and
-  `depth_float24_convert_in_pixel_shader` together. `tools/play.sh` sets them when
-  `--gpu.vulkan.device` names an NVIDIA card. Speed in M03P01 with no limit: 306 FPS before, 264
+  `depth_float24_convert_in_pixel_shader` together. The program sets them
+  when it runs on an NVIDIA card. Speed in M03P01 with no limit: 306 FPS before, 264
   with this fix, 189 with `fsi`.
-- **Limit:** not automatic when the game is started without `tools/play.sh`. AMD and the Xclipse
+- **Limit:** AMD and the Xclipse
   GPU of the Android test device were not checked.
 
 ## Open issues

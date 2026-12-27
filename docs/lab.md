@@ -1,5 +1,8 @@
 # Development lab
 
+The game runs on the dedicated card by default. Pass `--gpu.vulkan.device=0` or `1` to
+`tools/lab/game.sh` when a test needs a fixed card.
+
 `tools/lab/lab.sh` runs a program without touching the desktop session: it uses a
 headless gamescope display and a private PipeWire server with a null output.
 `/dev/snd` and the user's runtime folder are hidden from the sandbox, so the

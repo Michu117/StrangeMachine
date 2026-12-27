@@ -12,6 +12,7 @@
 #include <rex/app/app.h>
 #include <rex/string/text.h>
 
+#include "graphics_card.h"
 #include "mouse_look.h"
 
 namespace condemned {
@@ -74,20 +75,21 @@ class FirstItem {
 
 }  // namespace
 
-Launcher::Launcher(rex::ui::IUISystem& ui, LauncherSettings& settings, ControlSettings& controls,
-                   std::filesystem::path game_folder)
+ImFont* Launcher::AddFont(rex::ui::IUISystem& ui) {
+  ImFontConfig config;
+  config.FontDataOwnedByAtlas = false;
+  return ui.GetFonts().AddFontFromMemoryTTF(const_cast<unsigned char*>(kFont), sizeof(kFont),
+                                            20.0f, &config);
+}
+
+Launcher::Launcher(rex::ui::IUISystem& ui, ImFont* font, LauncherSettings& settings,
+                   ControlSettings& controls, std::filesystem::path game_folder)
     : ui_(ui),
       settings_(settings),
       controls_(controls),
       game_folder_(std::move(game_folder)),
+      font_(font),
       page_(IsGameFolder(game_folder_) ? Page::kMain : Page::kInstall) {
-  static ImFont* const font = [&] {
-    ImFontConfig config;
-    config.FontDataOwnedByAtlas = false;
-    return ui_.GetFonts().AddFontFromMemoryTTF(const_cast<unsigned char*>(kFont), sizeof(kFont),
-                                               20.0f, &config);
-  }();
-  font_ = font;
   // ImGui reads this before it draws a frame, so it stays on while the launcher lives.
   ImGuiIO& io = ui_.GetImGuiIO();
   keyboard_was_on_ = (io.ConfigFlags & ImGuiConfigFlags_NavEnableKeyboard) != 0;
@@ -149,7 +151,7 @@ bool Launcher::Draw(ImGuiIO& io) {
   }
 
   const f32 scale = std::max(std::min(io.DisplaySize.x / 1280.0f, io.DisplaySize.y / 720.0f), 0.5f);
-  const f32 width = 500.0f * scale;
+  const f32 width = 640.0f * scale;
 
   ImGui::PushFont(font_, 23.0f * scale);
   const std::array<std::pair<ImGuiCol, ImVec4>, 16> colors = {{
@@ -254,12 +256,12 @@ void Launcher::DrawMain(f32 width) {
 }
 
 void Launcher::DrawSettings(f32 width) {
-  const f32 column = width * 0.5f;  // From the left of the group.
+  const f32 column = width * 0.4f;  // From the left of the group.
   const auto label = [&](const char* text) {
     ImGui::AlignTextToFramePadding();
     ImGui::TextUnformatted(text);
     ImGui::SameLine(column);
-    ImGui::SetNextItemWidth(width * 0.5f);
+    ImGui::SetNextItemWidth(width * 0.6f);
   };
 
   if (auto found = REX_SETTINGS().Find("kernel.user_language"); found) {
@@ -275,6 +277,9 @@ void Launcher::DrawSettings(f32 width) {
         if (ImGui::Selectable(entry.name, current == entry.id)) {
           static_cast<void>(language.SetText(rex::SettingLayer::kRuntime, entry.id));
         }
+        if (current == entry.id) {
+          ImGui::SetItemDefaultFocus();
+        }
       }
       ImGui::EndCombo();
     }
@@ -285,6 +290,23 @@ void Launcher::DrawSettings(f32 width) {
   if (ImGui::SliderFloat("##sensitivity", &sensitivity, 0.1f, 5.0f, "%.2f",
                          ImGuiSliderFlags_Logarithmic | ImGuiSliderFlags_AlwaysClamp)) {
     Choose(controls_.mouse_sensitivity, static_cast<f64>(sensitivity));
+  }
+
+  const std::string card = settings_.graphics_card.Get();
+  const GraphicsCard* used = FindGraphicsCard(card);
+  label("Graphics card");
+  if (ImGui::BeginCombo("##card", used ? used->name.c_str() : "None found")) {
+    for (const GraphicsCard& entry : GetGraphicsCards()) {
+      ImGui::PushID(entry.index);
+      if (ImGui::Selectable(entry.name.c_str(), &entry == used)) {
+        Choose(settings_.graphics_card, entry.name);
+      }
+      if (&entry == used) {
+        ImGui::SetItemDefaultFocus();
+      }
+      ImGui::PopID();
+    }
+    ImGui::EndCombo();
   }
 
   auto& fullscreen = ui_.GetSettings().fullscreen;
