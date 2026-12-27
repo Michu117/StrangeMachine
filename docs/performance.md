@@ -132,3 +132,27 @@ FPS and the slowest 1 %, one run of 12 s for each value.
 - The Iris Xe gives 31 / 20 at 2560x1440 in M03P01.
 - The first start at a new resolution compiles the shaders again, which is slower and can stutter.
 - Fights are not measured.
+
+## More than 45 FPS
+
+The question is whether the game runs at the same speed. Compared in the lab on the RTX 3050:
+
+- **Scripts, voices and animation:** the sound of the opening scene of M08P01 was compared with the run
+  at 45 in six places over 15 s. The offset was the same to the millisecond in all six at 60 and at
+  120, so there is no drift. The offset itself is a different loading time.
+- **Walking:** the same key press of 1.5 s in M03P01 ends in nearly the same place at 60, and slightly
+  further at 120. The difference was judged from pictures, not measured.
+- **Not checked:** fights, thrown and falling objects, enemies and the forensic tools.
+
+Measured with vsync: 60.0, 89.8 and 119.7 FPS in the main menu for the choices 60, 90 and 120.
+
+In levels, at 1280x720 with vsync, one run each:
+
+| Level | Choice | Average | Slowest 1 % | Worst frame |
+| --- | --- | --- | --- | --- |
+| M02P01, scene | 60 | 58.7 | 18.3 | 249 ms, one hitch, cause not found |
+| M03P01, play | 60 | 59.8 | 50.7 | 20 ms |
+| M08P01, scene | 60 | 60.0 | 50.9 | 21 ms |
+| M08P01, scene | 120 | 108.4 | 56.0 | 20 ms |
+
+The two M08P01 runs shared the graphics card, so 120 may do better alone.

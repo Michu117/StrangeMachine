@@ -11,6 +11,7 @@
 #include <rex/types.h>
 #include <rex/ui/ui_system.h>
 
+#include "frame_rate.h"
 #include "game_install.h"
 #include "launcher_art.h"
 #include "text.h"
@@ -29,6 +30,8 @@ class LauncherSettings : public rex::SettingOwner {
   REX_SETTING(i32, resolution, 1,
               "Resolution: 1 is 1280x720, 2 is 2560x720, 3 is 2560x1440, 4 is 3840x2160",
               rex::Range{1, 4});
+  REX_SETTING(i32, frame_rate, kOriginalFrameRate, "Frame rate limit of the game",
+              rex::Range{30, 240});
 };
 
 // How many times the driver draws the width and the height of 1280x720.
@@ -82,7 +85,7 @@ class Launcher final : public rex::ui::DialogBase {
   f32 scale_ = 1.0f;
   // Height of the words on each page, from the last frame, for a scale of 1. The first values are
   // close, so that a page does not jump when it opens.
-  std::array<f32, 4> height_{400.0f, 402.0f, 523.0f, 560.0f};
+  std::array<f32, 4> height_{400.0f, 402.0f, 510.0f, 560.0f};
   ImVec2 light_{0, 0};
   f32 age_ = 0;                  // Seconds since the window opened.
   f32 selected_y_ = 0;           // Middle of the item that has the keyboard.

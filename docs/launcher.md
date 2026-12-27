@@ -7,7 +7,7 @@ no other toolkit and is the same program on every platform.
   `{app.root}/game` (3.4 GB). The image is not needed after that.
 - **Later starts:** Play, Controls, Settings and Quit.
 - **Controls:** the key of each action, see [controls.md](controls.md#changing-keys).
-- **Settings:** game language, mouse sensitivity, graphics card, resolution, fullscreen, and whether this window shows. They
+- **Settings:** game language, mouse sensitivity, graphics card, resolution, frame rate, fullscreen, and whether this window shows. They
   are saved to `{app.root}/condemned.toml` when the page or the window closes. Only options that the game does not
   offer in its own menus belong here.
 
@@ -60,6 +60,20 @@ whole multiples of the width and the height, so the choices are 1280x720, 2560x7
 the width removes most of the jagged edges and costs much less than doubling both. The default is the original, because slower cards do not hold 45 FPS with more. Figures
 are in [performance.md](performance.md#higher-resolutions). A change needs a new start of the driver,
 like the graphics card. `--gpu.resolution_scale_x` and `_y` on the command line win.
+
+## Frame rate
+
+The disc limits the game to 45 FPS with `MaxFPS` in `autoexec.cfg`. The choices are 45, 60, 90 and
+120 (`launcher.frame_rate`), and the default is the original.
+
+- For another choice, `src/frame_rate.cpp` writes a copy of the file with the new limit to
+  `{app.user_root}/overlay`, which is laid over the game's files. The installed game does not change.
+- The limiter waits about half a millisecond too long for each frame, so the value written is a
+  little higher: 61.9 gives 60.
+- With vsync the game also waits for the vertical blank of the console, 60 times per second. Above 60
+  the program raises `gpu.vblank_rate` to the choice.
+
+Whether the speed of the game holds is in [performance.md](performance.md#more-than-45-fps).
 
 ## Command line
 

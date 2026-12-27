@@ -8,13 +8,16 @@
 
 #include <rex/app/app.h>
 #include <rex/app/title_app.h>
+#include <rex/filesystem/mount.h>
 #include <rex/kernel/title_paths.h>
 #include <rex/logging/log_category.h>
+#include <rex/path_settings.h>
 #include <rex/settings_registry.h>
 #include <rex/string/text.h>
 
 #include "generated/default/condemned_init.h"
 #include "frame_log.h"
+#include "frame_rate.h"
 #include "graphics_card.h"
 #include "key_bindings.h"
 #include "launcher.h"
@@ -40,6 +43,7 @@ class CondemnedApp : public rex::app::TitleApp {
         rex::app::RequestReload();
         return;
       }
+      ApplyFrameRate();
       if (!LaunchTitle()) {
         return;
       }
@@ -175,6 +179,27 @@ class CondemnedApp : public rex::app::TitleApp {
     }
     return !GetCommandLine().Has("gpu.vulkan.device") &&
            condemned::FindGraphicsCard(launcher_settings_.graphics_card.Get()) != card_;
+  }
+
+  // The game reads its limit from a file when it starts.
+  void ApplyFrameRate() {
+    std::vector<rex::filesystem::MountSource> overlays;
+    const i32 rate = launcher_settings_.frame_rate.Get();
+    if (rate != condemned::kOriginalFrameRate) {
+      const std::filesystem::path folder = REX_PATHS().user_root.Get() / "overlay";
+      if (auto written = condemned::WriteFrameRate(
+              GetTitleRuntime().GetTitlePaths().game_root.Get(), folder, rate);
+          written) {
+        overlays.push_back({folder, nullptr});
+      } else {
+        REXLOG_WARN("{}", written.error().message);
+      }
+    }
+    static_cast<void>(GetTitleRuntime().SetVFSOverlays(std::move(overlays)));
+    // The game waits for the vertical blank of the console, 60 times per second. A faster one does
+    // not change the speed of the game.
+    static_cast<void>(REX_SETTINGS().SetText(rex::SettingLayer::kTitle, "gpu.vblank_rate",
+                                             std::to_string(rate > 60 ? rate : 0)));
   }
 
   void DetachControls() {

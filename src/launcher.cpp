@@ -325,6 +325,8 @@ void Launcher::DrawMain(f32 width) {
 }
 
 void Launcher::DrawSettings(f32 width) {
+  ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(12.0f * scale_, 5.0f * scale_));
+  ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(10.0f * scale_, 7.0f * scale_));
   const f32 column = width * 0.42f;  // From the left of the group.
   const auto label = [&](Text text) {
     ImGui::AlignTextToFramePadding();
@@ -410,9 +412,29 @@ void Launcher::DrawSettings(f32 width) {
   } else {
     follow();
   }
-  if (resolution > 1) {
+
+  const auto rate_name = [](i32 rate) {
+    std::string name = std::to_string(rate) + " FPS";
+    return rate == kOriginalFrameRate ? name + " (" + GetText(Text::kOriginal) + ")" : name;
+  };
+  const i32 frame_rate = settings_.frame_rate.Get();
+  label(Text::kFrameRate);
+  if (ImGui::BeginCombo("##rate", rate_name(frame_rate).c_str())) {
+    for (const i32 rate : {kOriginalFrameRate, 60, 90, 120}) {
+      if (ImGui::Selectable(rate_name(rate).c_str(), rate == frame_rate)) {
+        Choose(settings_.frame_rate, rate);
+      }
+      if (rate == frame_rate) {
+        ImGui::SetItemDefaultFocus();
+      }
+    }
+    ImGui::EndCombo();
+  } else {
+    follow();
+  }
+  if (resolution > 1 || frame_rate > kOriginalFrameRate) {
     ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + width);
-    ImGui::TextUnformatted(GetText(Text::kResolutionHelp));
+    ImGui::TextUnformatted(GetText(Text::kStutterHelp));
     ImGui::PopTextWrapPos();
   }
 
@@ -443,6 +465,7 @@ void Launcher::DrawSettings(f32 width) {
     FirstItem first(focus_);
     back |= Item(Text::kBack, width);
   }
+  ImGui::PopStyleVar(2);
   if (back) {
     Save();
     page_ = Page::kMain;

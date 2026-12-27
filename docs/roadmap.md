@@ -49,14 +49,16 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
 - [x] Rebindable keys from the launcher
 - [x] Mouse pointer that selects menu items (done early, in phase 2)
 - [ ] Ultrawide, FOV and shadow quality
-- [ ] More than 45 FPS, checking physics, animations and scripts
+- [x] 60, 90 and 120 FPS in the launcher. Scripts and animations keep their speed
+- [ ] Play fights at 60 FPS and check physics and enemies (needs the user)
 - [x] Graphics card in the launcher, the dedicated one by default
 - [x] Launcher and quit question in the five languages of the disc, with their own look
 - [x] Resolution in the launcher: 720p, double width, 1440p and 4K
 - [ ] Gamepad in the launcher
 - [x] Choose the exact shader math by graphics card in the program, not in `tools/play.sh`
 - [ ] Find why memory grows 1 to 4 MB per minute in long sessions
-- [ ] AppImage, built on an old enough system to run on other distributions, tested on a clean one
+- [ ] AppImage, built on an old enough system to run on other distributions, tested on a clean one.
+  Last, so that it is packed and tested once with everything in it
 - **Done when:** it can be installed, configured and played without a terminal.
 
 ## Phase 5. Windows x64
