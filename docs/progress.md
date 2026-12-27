@@ -228,6 +228,7 @@ AppImage, then more than 45 FPS and field of view.
 - **Fixed before the release:** cancelling the work of the setup program froze the window until the
   recompiler ended, because it does not stop for SIGTERM, and the Cancel button ignored keyboard and pad,
   because the page never gave it the focus. The game copied the disc a second time after the setup.
+  On a system without `cmp`, such as a small Fedora, every start made the game again.
 - **Tools:** the analysis scripts are now in the repository, see
   [reverse-engineering.md](reverse-engineering.md).
 

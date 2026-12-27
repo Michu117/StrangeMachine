@@ -19,11 +19,11 @@ The releases will have neither: they generate the game from your disc on your co
 
 ## Playing on Linux
 
-The AppImage is not released yet. When it is:
-
-1. Download `StrangeMachine-x86_64.AppImage` from the releases of this repository.
+1. Download `StrangeMachine-x86_64.AppImage` from the
+   [releases](https://github.com/Michu117/StrangeMachine/releases).
 2. Allow it to run (file properties, or `chmod +x`) and double click it.
-3. Choose your disc image once. Graphics, controls and language are in the launcher.
+3. Choose your disc image once. The game is then made from it on your computer, which takes 3 to 20 minutes.
+   Graphics, controls and language are in the launcher.
 
 It needs a Vulkan driver and a system from 2024 or later, see
 [docs/packaging.md](docs/packaging.md). Keyboard and mouse use the default keys of the PC
@@ -68,6 +68,7 @@ To compare yours: `sha1sum your-image.iso`.
 - [Performance](docs/performance.md): frame rates and how to measure them
 - [Progress](docs/progress.md): current state, log and crashes
 - [Building](docs/building.md)
+- [Contributing](CONTRIBUTING.md): branches and pull requests
 - [AppImage and releases](docs/packaging.md)
 - [Controls](docs/controls.md)
 - [Development lab](docs/lab.md)

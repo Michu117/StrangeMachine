@@ -45,7 +45,7 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
 - [x] Saves that the game called corrupt: found and fixed a bug of the original game
 - **Done when:** the campaign can be finished with no blocking issues. Needs the project owner to play it.
 
-## Phase 4. PC experience (in progress)
+## Phase 4. PC experience (done 2026-12-27)
 - [x] Launcher with ISO picker, hash check and automatic extraction, see [launcher.md](launcher.md)
 - [x] Settings saved to a file: language, mouse sensitivity, fullscreen
 - [x] Keyboard and mouse with direct mouse look, not an emulated stick (done early, in phase 2)
@@ -62,12 +62,12 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
 - [x] Played by the user with a real Xbox Series pad, works well
 - [x] Choose the exact shader math by graphics card in the program, not in `tools/play.sh`
 - [x] Find why memory grows 1 to 4 MB per minute in long sessions
-- [ ] AppImage without game code: it generates and compiles the game from the player's disc. Built on an
+- [x] AppImage without game code: it generates and compiles the game from the player's disc. Built on an
   old enough system to run on other distributions, tested on clean ones
   - [x] Build in an Ubuntu 24.04 container and package it (with the game inside, for local tests)
-  - [ ] Bundle the recompiler, Clang, lld and the headers, and build the game without anything installed
-  - [ ] First start in the launcher: disc, progress of the build, errors, enough memory and disk
-  - [ ] Test on clean distributions and publish as a release
+  - [x] Bundle the recompiler, Clang, lld and the headers, and build the game without anything installed
+  - [x] First start in the launcher: disc, progress of the build, errors, enough memory and disk
+  - [x] Test on clean distributions and publish as a release, v0.4.0
 - **Done when:** it can be installed, configured and played without a terminal.
 
 ## Phase 5. Windows x64

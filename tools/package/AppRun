@@ -8,7 +8,8 @@ mkdir -p "$root/logs" || exit 1
 log="$root/logs/latest.log"
 [ ! -s "$log" ] || mv -f "$log" "$root/logs/previous.log"
 # A new version of the package makes the game again: its own code is part of the program.
-if ! cmp -s "$CONDEMNED_KIT/version" "$CONDEMNED_PROGRAM/version" || [ ! -x "$CONDEMNED_PROGRAM/condemned" ] ||
+# Not with cmp, which a small system may lack.
+if [ "$(cat "$CONDEMNED_KIT/version")" != "$(cat "$CONDEMNED_PROGRAM/version" 2>/dev/null)" ] || [ ! -x "$CONDEMNED_PROGRAM/condemned" ] ||
   [ ! -f "$root/game/default.xex" ]; then
   "$here/usr/bin/condemned-setup" --app.root="$root" --log.file_name="$root/logs/install.log" "$@"
   code=$?

@@ -30,6 +30,7 @@ until [ -f $XDG_CONFIG_HOME/strange-machine/program/version ] || ! kill -0 $p; d
 echo "made after $(($(date +%s) - start)) s"; sleep 10; shot 3-launcher
 kill $p; wait $p; echo "install exit $?"
 timeout 40 $app --launcher.show=false >/out/game.log 2>&1 & sleep 34; shot 4-game; wait $!; echo "game exit $? (124: still running at the end)"
+[ ! -e $XDG_CONFIG_HOME/strange-machine/logs/build.log ] || echo "FAILED: the second start made the game again"
 for l in $XDG_CONFIG_HOME/strange-machine/logs/*; do echo "$l $(wc -l <$l) lines"; done; grep "Strange Machine" $XDG_CONFIG_HOME/strange-machine/logs/latest.log
 grep -hE 'SIGSEGV|crash report' /out/*.log | head -3; ls -la $XDG_CONFIG_HOME/strange-machine $XDG_CONFIG_HOME/strange-machine/program
 I
