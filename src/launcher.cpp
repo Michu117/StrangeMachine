@@ -17,6 +17,7 @@
 #include "key_bindings.h"
 #include "mouse_look.h"
 #include "pad_navigation.h"
+#include "player_name.h"
 #include "wide_screen.h"
 
 namespace condemned {
@@ -56,6 +57,21 @@ class FirstItem {
  private:
   bool& wanted_;
 };
+
+// Keeps a name to the characters and the length that the game can take.
+int LimitName(ImGuiInputTextCallbackData* data) {
+  if (data->EventFlag == ImGuiInputTextFlags_CallbackCharFilter) {
+    return IsPlayerNameCharacter(data->EventChar) ? 0 : 1;
+  }
+  size_t count = 0;
+  for (int i = 0; i < data->BufTextLen; ++i) {
+    // A byte 10xxxxxx belongs to the character before it.
+    if ((data->Buf[i] & 0xC0) != 0x80 && ++count > kPlayerNameLength) {
+      data->DeleteChars(i, data->BufTextLen - i);
+    }
+  }
+  return 0;
+}
 
 }  // namespace
 
@@ -554,6 +570,19 @@ void Launcher::DrawGraphics(f32 width) {
 
 void Launcher::DrawSettings(f32 width) {
   BeginRows();
+  // Two bytes for each character, and room for those that LimitName then removes.
+  std::array<char, 4 * kPlayerNameLength + 1> name{};
+  const std::string saved_name = settings_.player_name.Get();
+  saved_name.copy(name.data(), name.size() - 1);
+  Label(Text::kPlayerName, width);
+  if (ImGui::InputTextWithHint("##name", kDefaultPlayerName, name.data(), name.size(),
+                               ImGuiInputTextFlags_CallbackCharFilter |
+                                   ImGuiInputTextFlags_CallbackEdit,
+                               LimitName)) {
+    Choose(settings_.player_name, std::string(name.data()));
+  }
+  FollowItem();
+
   if (auto found = REX_SETTINGS().Find("kernel.user_language"); found) {
     rex::SettingBase& language = **found;
     const std::string current = language.GetText();

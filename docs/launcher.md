@@ -7,7 +7,7 @@ no other toolkit and is the same program on every platform.
   `{app.root}/game` (3.4 GB). The image is not needed after that.
 - **Later starts:** Play, Controls, Settings and Quit.
 - **Controls:** the key of each action, see [controls.md](controls.md#changing-keys).
-- **Settings:** game language, mouse sensitivity, graphics card, resolution, frame rate, fullscreen, and whether this window shows. They
+- **Settings:** player name, game language, mouse sensitivity, graphics card, resolution, frame rate, fullscreen, and whether this window shows. They
   are saved to `{app.root}/condemned.toml` when the page or the window closes. Only options that the game does not
   offer in its own menus belong here.
 
@@ -32,6 +32,18 @@ French, German, Spanish and Italian. They follow the game language, which is Eng
 player changes it, and a change shows at once. A new text needs an entry in `Text` and a row at the
 same place; the build fails when the counts differ. Details of an error that come from the system
 stay in the language of the system.
+
+## Player name
+
+The main menu of the game shows the name of the profile, which the SDK fixes to "User". The game asks
+for it in one place, `XamUserGetName`, and `src/player_name.cpp` gives it `launcher.player_name` there.
+
+- Up to 15 characters, the limit of the console, also for the 16 bytes that the game keeps. An empty
+  name is "User".
+- Letters with accents work: the game takes Latin-1, the setting is UTF-8. The field refuses others.
+- Saves belong to the user ID of the SDK, so another name keeps them.
+- The name is not written to the log.
+- A gamepad can choose the field, but a name needs a keyboard.
 
 ## Install
 

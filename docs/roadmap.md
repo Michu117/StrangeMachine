@@ -68,6 +68,7 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
   - [x] Bundle the recompiler, Clang, lld and the headers, and build the game without anything installed
   - [x] First start in the launcher: disc, progress of the build, errors, enough memory and disk
   - [x] Test on clean distributions and publish as a release, v0.4.0
+- [x] After v0.4.0: the player writes their own name in the launcher, for all platforms
 - **Done when:** it can be installed, configured and played without a terminal.
 
 ## Phase 5. Windows x64

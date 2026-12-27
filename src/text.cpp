@@ -55,6 +55,7 @@ constexpr Row kTexts[] = {
     {"Copying the game files", "Copie des fichiers du jeu", "Spieldateien werden kopiert",
      "Copiando los archivos del juego", "Copia dei file del gioco"},
     {"Language", "Langue", "Sprache", "Idioma", "Lingua"},
+    {"Player name", "Nom du joueur", "Spielername", "Nombre del jugador", "Nome del giocatore"},
     {"Mouse sensitivity", "Sensibilité de la souris", "Mausempfindlichkeit",
      "Sensibilidad del ratón", "Sensibilità del mouse"},
     {"Graphics card", "Carte graphique", "Grafikkarte", "Tarjeta gráfica", "Scheda grafica"},
