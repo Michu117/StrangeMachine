@@ -15,6 +15,7 @@ Plan and phases: [roadmap.md](roadmap.md).
 | Boot to menu | Done |
 | First level playable | Done: chapter 1 finished by the project owner |
 | Full campaign playable | Done: finished by the project owner |
+| Launcher with disc install | Done, see [launcher.md](launcher.md) |
 
 ## Target executable
 
@@ -180,6 +181,18 @@ was stopped on purpose and dropped. Results and method: [performance.md](perform
 The project owner finished the campaign: chapters 1 and 2 on the Intel GPU, the rest in one
 session of about three hours on the NVIDIA GPU, with no crash. They reported two problems, both
 fixed: crashes and bugs 3 and 4 below. Ask the owner before starting phase 4.
+
+### Phase 4 (started 2026-12-27)
+
+Order agreed with the project owner: launcher, then controls and picture settings in it, then the
+AppImage, then more than 45 FPS and field of view.
+
+- **Launcher and disc install:** done. Checked in the lab: the files copied from the real disc
+  image are identical to `game/`; a file that is not a disc image is refused; the file dialog
+  (zenity) opens and cancels; Cancel and exit during the copy leave no files; keyboard and mouse;
+  the language is saved and the game starts in it; from the
+  main menu back to the launcher, another language, and into the game again in one process. Not checked: the desktop's own file dialog
+  (portal), a disc of another region, and a full disk.
 
 ## Crashes
 

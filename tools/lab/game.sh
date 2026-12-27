@@ -22,7 +22,7 @@ opts=(-t "$secs" -s "$shots" -o "$out")
 [ -z "$actions" ] || opts+=(-k "$actions")
 "$root/tools/lab/lab.sh" "${opts[@]}" -- "$root/out/build/linux-amd64/Release/condemned" \
   --title.game_root="$root/game" --app.root="$profile" --kernel.headless=true \
-  --hid.mnk_mode=true "$@"
+  --hid.mnk_mode=true --launcher.show=false "$@"
 grep -E 'exception:|unhandled| E ' "$out/program.log" | cut -c1-200 | head || true
 n=$(find "$out" -name 'shot-*.png' | wc -l)
 [ "$n" -eq 0 ] || find "$out" -name 'shot-*.png' | sort -V | sed "s/.*/file '&'/" >"$out/shots.txt"

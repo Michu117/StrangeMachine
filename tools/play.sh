@@ -3,11 +3,12 @@
 #
 #   tools/play.sh [GAME_SETTINGS...]
 #
+# Opens the launcher first; --launcher.show=false starts the game directly.
 # Saves, settings and logs live in user/. Useful settings: --ui.fullscreen=false,
-# --gpu.vulkan.device=1, --controls.mouse_sensitivity=1.5. F4 opens the SDK settings.
+# --gpu.vulkan.device=1, --controls.mouse_sensitivity=1.5.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-case ${1:-} in -h|--help) sed -n '2,7p' "$0"; exit 0 ;; esac
+case ${1:-} in -h|--help) sed -n '2,8p' "$0"; exit 0 ;; esac
 exe=$PWD/out/build/linux-amd64/Release/condemned
 [ -x "$exe" ] || { echo "play.sh: build the game first with tools/setup.sh" >&2; exit 1; }
 mkdir -p user
@@ -24,4 +25,4 @@ if [ -n "$device" ] && command -v vulkaninfo >/dev/null &&
   exact=(--gpu.xenos.texture_fetch=exact --gpu.xenos.depth_float24_round=true
     --gpu.xenos.depth_float24_convert_in_pixel_shader=true)
 fi
-exec "$exe" --title.game_root="$PWD/game" --app.root="$PWD/user" --kernel.headless=true "${exact[@]}" "$@"
+exec "$exe" --title.game_root="$PWD/game" --app.root="$PWD/user" "${exact[@]}" "$@"

@@ -213,6 +213,16 @@ bool IsMousePadPress(const rex::hid::IInputSystem& input, VirtualKey key) {
 void AttachMenuInput(rex::ui::IUISystem* ui, MenuOverlay* overlay) {
   g_overlay.store(overlay, std::memory_order_release);
   g_ui.store(ui, std::memory_order_release);
+  if (!ui) {
+    // The game can start again after the launcher: leave no key or button held.
+    std::lock_guard lock(g_mutex);
+    g_strokes.clear();
+    g_escape_down = g_escape_is_back = g_back_held = false;
+    g_buttons = {};
+    g_click_from_menu = false;
+    g_pointer_active = false;
+    g_dragged_slider = 0;
+  }
 }
 
 }  // namespace condemned

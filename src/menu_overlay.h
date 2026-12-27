@@ -3,6 +3,8 @@
 #pragma once
 
 #include <atomic>
+#include <functional>
+#include <utility>
 
 #include <rex/types.h>
 #include <rex/ui/ui_system.h>
@@ -15,9 +17,20 @@ constexpr f32 kCanvasHeight = 720.0f;
 
 class MenuOverlay final : public rex::ui::DialogBase {
  public:
+  // The function runs when the player asks for the launcher in the quit question.
+  explicit MenuOverlay(std::function<void()> open_launcher)
+      : open_launcher_(std::move(open_launcher)) {}
+
   // Any thread. Position on the menu canvas.
   void ShowPointer(f32 x, f32 y);
   void HidePointer() { pointer_visible_ = false; }
+  // UI thread, while the overlay is not shown.
+  void Reset() {
+    pointer_visible_ = false;
+    quit_open_ = false;
+    quit_ready_ = false;
+  }
+
   void AskToQuit() { quit_open_ = true; }
 
   // Width of the picture in the window, in pixels, and 0 before the first frame.
@@ -27,6 +40,8 @@ class MenuOverlay final : public rex::ui::DialogBase {
   bool WantsExclusiveInput() const override { return quit_open_; }
 
  private:
+  enum class QuitChoice { kQuit, kLauncher, kCancel };
+
   void DrawPointer(f32 x, f32 y, f32 scale);
   void DrawQuit(ImGuiIO& io, f32 left, f32 top, f32 scale);
 
@@ -38,7 +53,8 @@ class MenuOverlay final : public rex::ui::DialogBase {
 
   // UI thread only.
   bool quit_ready_ = false;  // The keys that opened the question were released.
-  bool quit_selected_ = true;
+  QuitChoice quit_choice_ = QuitChoice::kQuit;
+  std::function<void()> open_launcher_;
 };
 
 }  // namespace condemned

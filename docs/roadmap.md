@@ -42,17 +42,19 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
 - [x] Saves that the game called corrupt: found and fixed a bug of the original game
 - **Done when:** the campaign can be finished with no blocking issues. Needs the project owner to play it.
 
-## Phase 4. PC experience
-- [ ] ISO picker with hash check and automatic extraction
+## Phase 4. PC experience (in progress)
+- [x] Launcher with ISO picker, hash check and automatic extraction, see [launcher.md](launcher.md)
+- [x] Settings saved to a file: language, mouse sensitivity, fullscreen
 - [x] Keyboard and mouse with direct mouse look, not an emulated stick (done early, in phase 2)
-- [ ] Rebindable keys from a menu
+- [ ] Rebindable keys from the launcher
 - [x] Mouse pointer that selects menu items (done early, in phase 2)
 - [ ] Resolution, fullscreen, ultrawide, FOV and shadow quality
 - [ ] More than 45 FPS, checking physics, animations and scripts
-- [ ] Settings menu and configuration file
+- [ ] Graphics card and resolution in the launcher
+- [ ] Gamepad in the launcher
 - [ ] Choose the exact shader math by graphics card in the program, not in `tools/play.sh`
 - [ ] Find why memory grows 1 to 4 MB per minute in long sessions
-- [ ] Linux package (tar.gz or AppImage)
+- [ ] AppImage, built on an old enough system to run on other distributions, tested on a clean one
 - **Done when:** it can be installed, configured and played without a terminal.
 
 ## Phase 5. Windows x64

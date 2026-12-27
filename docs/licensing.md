@@ -11,4 +11,5 @@ Project notes, not legal advice.
 - Condemned 2 Recomp: BSD-3-Clause. Keep its copyright notice if code is reused.
 - NocturneRecomp: MIT. Same rule.
 - OpenCE: AGPL-3.0. Do not copy its code here.
+- Roboto font in `src/fonts`: Apache-2.0, built into the program.
 - Game data and generated C++: never in this repository.

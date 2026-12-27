@@ -62,7 +62,7 @@ void MenuOverlay::DrawQuit(ImGuiIO& io, f32 left, f32 top, f32 scale) {
   // Wait for the release of the key that opened the question.
   if (!quit_ready_) {
     quit_ready_ = !ImGui::IsKeyDown(ImGuiKey_Escape) && !ImGui::IsKeyDown(ImGuiKey_Enter);
-    quit_selected_ = true;
+    quit_choice_ = QuitChoice::kQuit;
   }
 
   const auto at = [&](f32 x, f32 y) { return ImVec2{left + x * scale, top + y * scale}; };
@@ -77,48 +77,50 @@ void MenuOverlay::DrawQuit(ImGuiIO& io, f32 left, f32 top, f32 scale) {
   DrawCentered(list, at(640, 320), 34 * scale, kInk, "Quit to desktop?");
 
   bool accepted = false;
-  const auto button = [&](f32 x, const char* text, bool quit) {
+  const auto button = [&](f32 x, const char* text, QuitChoice choice) {
     const ImVec2 a = at(x, 370);
-    const ImVec2 b = at(x + 180, 425);
+    const ImVec2 b = at(x + 150, 425);
     const bool hovered = inside(a, b);
     if (hovered && (io.MouseDelta.x != 0 || io.MouseDelta.y != 0)) {
-      quit_selected_ = quit;
+      quit_choice_ = choice;
     }
     if (hovered && quit_ready_ && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
-      quit_selected_ = quit;
+      quit_choice_ = choice;
       accepted = true;
     }
-    const bool selected = quit_selected_ == quit;
+    const bool selected = quit_choice_ == choice;
     if (selected) {
       list->AddRect(a, b, kRed, 8 * scale, 0, 3 * scale);
     }
-    DrawCentered(list, at(x + 90, 397), 28 * scale, selected ? kRed : kInk, text);
+    DrawCentered(list, at(x + 75, 397), 28 * scale, selected ? kRed : kInk, text);
   };
-  button(440, "Quit", true);
-  button(660, "Cancel", false);
+  button(415, "Quit", QuitChoice::kQuit);
+  button(565, "Launcher", QuitChoice::kLauncher);
+  button(715, "Cancel", QuitChoice::kCancel);
 
   if (!quit_ready_) {
     return;
   }
+  const int choice = static_cast<int>(quit_choice_);
   if (ImGui::IsKeyPressed(ImGuiKey_LeftArrow, false) || ImGui::IsKeyPressed(ImGuiKey_A, false)) {
-    quit_selected_ = true;
+    quit_choice_ = static_cast<QuitChoice>(std::max(choice - 1, 0));
   }
   if (ImGui::IsKeyPressed(ImGuiKey_RightArrow, false) || ImGui::IsKeyPressed(ImGuiKey_D, false)) {
-    quit_selected_ = false;
+    quit_choice_ = static_cast<QuitChoice>(std::min(choice + 1, 2));
   }
   if (ImGui::IsKeyPressed(ImGuiKey_Enter, false)) {
     accepted = true;
   }
   if (ImGui::IsKeyPressed(ImGuiKey_Escape, false)) {
-    quit_selected_ = false;
+    quit_choice_ = QuitChoice::kCancel;
     accepted = true;
   }
   if (accepted) {
     quit_ready_ = false;
-    if (quit_selected_) {
-      rex::app::RequestShutdown(0);
-    } else {
-      quit_open_ = false;
+    switch (quit_choice_) {
+      case QuitChoice::kQuit: rex::app::RequestShutdown(0); break;
+      case QuitChoice::kLauncher: open_launcher_(); break;
+      case QuitChoice::kCancel: quit_open_ = false; break;
     }
   }
 }
