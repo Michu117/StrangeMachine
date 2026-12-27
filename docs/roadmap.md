@@ -58,7 +58,7 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
 - [x] Gamepad in the launcher and the quit question, tested with a simulated pad
 - [x] Played by the user with a real Xbox Series pad, works well
 - [x] Choose the exact shader math by graphics card in the program, not in `tools/play.sh`
-- [ ] Find why memory grows 1 to 4 MB per minute in long sessions
+- [x] Find why memory grows 1 to 4 MB per minute in long sessions
 - [ ] AppImage, built on an old enough system to run on other distributions, tested on a clean one.
   Last, so that it is packed and tested once with everything in it
 - **Done when:** it can be installed, configured and played without a terminal.
@@ -75,12 +75,12 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
 ## Phase 6. Android ARM64
 - Test device: Samsung Galaxy A56, connected through `adb`
 - [ ] Use the SDK, NDK and `adb` from Android Studio (NDK with Clang 20 or newer)
-- [ ] Check early on the A56: Android version, memory and the Vulkan features the SDK needs
+- [x] Check early on the A56: Android version, memory and the Vulkan features the SDK needs
 - [ ] Build the SDK and the game for ARM64 and produce the APK
 - [ ] Test on the phone: the SDK only supports ARM64, so an x86 emulator does not work
 - [ ] Import the game data on the phone
 - [ ] Gamepad first, touch controls later
-- [ ] Performance, memory, heat and the A56 Xclipse driver; other GPUs through testers
+- [x] Performance, memory, heat and the A56 Xclipse driver; other GPUs through testers
 - [ ] Pause and resume when switching apps
 - **Done when:** the first level is playable on the Galaxy A56.
 

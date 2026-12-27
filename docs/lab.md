@@ -43,3 +43,9 @@ Needs: bubblewrap, gamescope, PipeWire, WirePlumber, xdotool.
 
 `tools/lab/level.sh NAME LEVEL SECONDS SHOT_TIMES` skips the menus and opens a level, for
 example `tools/lab/level.sh test-1 M05P01 48 12,24,36`. The script lists the levels.
+
+## Memory
+
+`tools/lab/memory.py PID` (or `wait` for the next game) prints the memory of a running game by kind
+every few seconds, and `tools/lab/tour.sh NAME PROFILE ROUNDS CHAPTER...` loads chapters through the
+menus while it records. Both explain themselves at the top of the file.

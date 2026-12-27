@@ -67,7 +67,7 @@ NVIDIA card, 2 to 4 minutes each, no crash. The frame log confirms the number of
 
 In real play, one session on the NVIDIA GPU, from M03P01 to the start of M08P01, had no
 crash in 165 minutes. It used 1920 MB after 75 minutes, 1957 MB after 111, 2025 MB after
-135 and 2131 MB after 165: slow growth, 1 to 4 MB per minute, cause not known.
+135 and 2131 MB after 165: slow growth, explained in "Where the memory goes".
 
 Memory grows slowly, 1 to 4 MB per reload, and was still growing in the first three tests.
 That is harmless for a normal session, but a leak that small is not ruled out.
@@ -95,6 +95,30 @@ hours are not checked.
 
 These runs also logged 16 to 24 fps, but three games shared the GPU on battery in the
 power saver profile, so that is not a performance result.
+
+## Where the memory goes
+
+`tools/lab/tour.sh` loads chapters through the menus, round after round, and `tools/lab/memory.py`
+splits the memory by kind. Two tours of four chapters each, three rounds, 2026-12-27, NVIDIA GPU, 24
+loads, no crash. RSS in MB:
+
+| Tour | End of round 1 | End of round 2 | End of round 3 |
+| --- | --- | --- | --- |
+| Chapters 1 to 4, all | 1705 | 1735 | 1745 |
+| Chapters 1 to 4, heap | 843 | 844 | 844 |
+| Chapters 5 to 8, all | 1624 | 1648 | 1673 |
+| Chapters 5 to 8, heap | 787 | 789 | 789 |
+
+- The heap (our code, the SDK and the driver's allocations) stops growing after the first round, so
+  loading levels leaks nothing there.
+- What still grows, less in each round, is mostly the memory of the emulated console: pages the game
+  touches for the first time. The console has a fixed amount of it, so that growth has an end.
+- RSS, the figure of system monitors and of all tables above, counts a page of the console once for
+  each address it is mapped at. In a third run RSS showed 1736 MB where 1409 were in use. The 2131 MB
+  of the 165 minute session were too high for the same reason.
+
+So no leak was found, and nothing was changed. The long session itself was not repeated with this
+tool: fights and long play in one level are not covered.
 
 ## How to measure
 

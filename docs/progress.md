@@ -213,6 +213,8 @@ AppImage, then more than 45 FPS and field of view.
 - **Gamepad:** the launcher and the quit question work with a pad, and B in the main menu opens the
   question. Checked with a simulated Xbox Series pad, also walking and pausing in a level, and
   by the user with a real one.
+- **Memory:** no leak found in 24 chapter loads. The growth is console memory touched for the first
+  time, and system monitors count it more than once (`docs/performance.md`).
 - **Tools:** the analysis scripts are now in the repository, see
   [reverse-engineering.md](reverse-engineering.md).
 
