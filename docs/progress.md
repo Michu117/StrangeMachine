@@ -174,7 +174,7 @@ was stopped on purpose and dropped. Results and method: [performance.md](perform
 - Added `tools/check_save.py`, which checks the structure of a save. The saves of the
   project owner are good.
 
-**Left to close phase 3:** the campaign from M03P02 on, played by the project owner, or
+**Left to close phase 3:** the campaign from M04P01 on, played by the project owner, or
 the owner's decision to close without it. Not covered by lab tests: combat, forensic tools,
 later parts and endings of the levels. Ask the owner before starting phase 4.
 
