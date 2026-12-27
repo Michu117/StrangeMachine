@@ -93,6 +93,15 @@ above or below.
 - Checked in a 2560x1080 window during play, in two scenes and in the pause menu. 32:9 and a real wide
   screen are not checked.
 
+## Gamepad
+
+A pad moves through the launcher like the keyboard (`src/pad_navigation.cpp`): directional pad or left
+stick, A to choose, B to go back. A slider needs A first, and then left and right. The page of keys only
+changes the keyboard and the mouse.
+
+In the game, B in the main menu asks to quit, as Escape does, because a player with only a pad had no
+way out. While the pad answers, its buttons are hidden from the game until they are released.
+
 ## Command line
 
 | Argument | Effect |

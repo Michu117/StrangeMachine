@@ -16,10 +16,19 @@
 #include "graphics_card.h"
 #include "key_bindings.h"
 #include "mouse_look.h"
+#include "pad_navigation.h"
 #include "wide_screen.h"
 
 namespace condemned {
 namespace {
+
+constexpr ImGuiConfigFlags kNavigation =
+    ImGuiConfigFlags_NavEnableKeyboard | ImGuiConfigFlags_NavEnableGamepad;
+
+bool IsBackPressed() {
+  return ImGui::IsKeyPressed(ImGuiKey_Escape, false) ||
+         ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false);
+}
 
 // Keeps a choice of the player. The runtime layer also wins over the command line, and only
 // values of that layer and the config file are saved.
@@ -50,9 +59,10 @@ class FirstItem {
 
 }  // namespace
 
-Launcher::Launcher(rex::ui::IUISystem& ui, art::Fonts fonts, LauncherSettings& settings,
-                   ControlSettings& controls, std::filesystem::path game_folder)
+Launcher::Launcher(rex::ui::IUISystem& ui, rex::hid::IInputSystem& input, art::Fonts fonts,
+                   LauncherSettings& settings, ControlSettings& controls, std::filesystem::path game_folder)
     : ui_(ui),
+      input_(input),
       settings_(settings),
       controls_(controls),
       game_folder_(std::move(game_folder)),
@@ -60,19 +70,18 @@ Launcher::Launcher(rex::ui::IUISystem& ui, art::Fonts fonts, LauncherSettings& s
       page_(IsGameFolder(game_folder_) ? Page::kMain : Page::kInstall) {
   // ImGui reads this before it draws a frame, so it stays on while the launcher lives.
   ImGuiIO& io = ui_.GetImGuiIO();
-  keyboard_was_on_ = (io.ConfigFlags & ImGuiConfigFlags_NavEnableKeyboard) != 0;
-  io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+  flags_before_ = io.ConfigFlags;
+  io.ConfigFlags |= kNavigation;
   io.ConfigNavEscapeClearFocusItem = false;
 }
 
 Launcher::~Launcher() {
-  if (page_ == Page::kSettings || page_ == Page::kControls) {
+  if (page_ == Page::kGraphics || page_ == Page::kSettings || page_ == Page::kControls) {
     Save();  // The player closed the window from one of these pages.
   }
   ui_.GetImGuiIO().ConfigNavEscapeClearFocusItem = true;
-  if (!keyboard_was_on_) {
-    ui_.GetImGuiIO().ConfigFlags &= ~ImGuiConfigFlags_NavEnableKeyboard;
-  }
+  ReleasePad(ui_.GetImGuiIO());
+  ui_.GetImGuiIO().ConfigFlags = flags_before_;
 }
 
 void Launcher::Save() {
@@ -113,8 +122,11 @@ art::Light Launcher::MoveLight(ImGuiIO& io, f32 scale) {
   const bool moved = age_ > 0.6f && (io.MouseDelta.x != 0 || io.MouseDelta.y != 0);
   if (moved || ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
     by_mouse_ = true;
-  } else if (ImGui::IsKeyPressed(ImGuiKey_UpArrow) || ImGui::IsKeyPressed(ImGuiKey_DownArrow) ||
-             ImGui::IsKeyPressed(ImGuiKey_Tab) || ImGui::IsKeyPressed(ImGuiKey_Enter)) {
+  } else if (std::ranges::any_of(
+                 std::array{ImGuiKey_UpArrow, ImGuiKey_DownArrow, ImGuiKey_Tab, ImGuiKey_Enter,
+                            ImGuiKey_GamepadDpadUp, ImGuiKey_GamepadDpadDown,
+                            ImGuiKey_GamepadFaceDown},
+                 [](ImGuiKey key) { return ImGui::IsKeyPressed(key); })) {
     by_mouse_ = false;
   }
   // The keyboard points the light beside the selected item, so the wall shows too.
@@ -147,6 +159,7 @@ bool Launcher::Draw(ImGuiIO& io) {
   if (finished_) {
     return false;
   }
+  FeedPad(io, input_);
   if (page_ == Page::kInstall && install_.GetState() == GameInstall::State::kDone) {
     page_ = Page::kMain;
     focus_ = true;
@@ -233,6 +246,7 @@ bool Launcher::Draw(ImGuiIO& io) {
   }
   ImGui::EndGroup();
   height_[static_cast<size_t>(drawn)] = ImGui::GetItemRectSize().y / scale;
+  was_busy_ = ImGui::IsAnyItemActive() || ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopup);
   ImGui::End();
 
   ImGui::PopStyleVar(9);
@@ -360,8 +374,7 @@ void Launcher::Help(Text text, f32 width) {
 
 void Launcher::EndRows(f32 width) {
   ImGui::Dummy({width, 4 * scale_});
-  bool back = ImGui::IsKeyPressed(ImGuiKey_Escape, false) && !ImGui::IsAnyItemActive() &&
-              !ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopup);
+  bool back = IsBackPressed() && !was_busy_;
   {
     FirstItem first(focus_);
     back |= Item(Text::kBack, width);
@@ -537,21 +550,20 @@ void Launcher::DrawSettings(f32 width) {
   EndRows(width);
 }
 
-void Launcher::SetKeyboardNavigation(bool on) {
+void Launcher::SetNavigation(bool on) {
   ImGuiIO& io = ui_.GetImGuiIO();
-  io.ConfigFlags = on ? io.ConfigFlags | ImGuiConfigFlags_NavEnableKeyboard
-                      : io.ConfigFlags & ~ImGuiConfigFlags_NavEnableKeyboard;
+  io.ConfigFlags = on ? io.ConfigFlags | kNavigation : io.ConfigFlags & ~kNavigation;
 }
 
 void Launcher::TakeKey() {
   const std::string_view key = GetPressedKey();
   if (!key.empty()) {
     ChangeKey(static_cast<size_t>(waiting_action_), key);
-  } else if (!ImGui::IsKeyPressed(ImGuiKey_Escape, false)) {
+  } else if (!IsBackPressed()) {
     return;
   }
   changed_action_ = std::exchange(waiting_action_, -1);
-  SetKeyboardNavigation(true);
+  SetNavigation(true);
 }
 
 void Launcher::DrawKey(size_t action, f32 width) {
@@ -584,7 +596,7 @@ void Launcher::DrawKey(size_t action, f32 width) {
   }
   if (pressed) {
     waiting_action_ = static_cast<i32>(action);
-    SetKeyboardNavigation(false);  // The arrows and Tab can be the new key.
+    SetNavigation(false);  // The arrows and Tab can be the new key.
   }
 }
 
@@ -611,7 +623,7 @@ void Launcher::DrawControls(f32 width) {
   ImGui::PopStyleVar(2);
   ImGui::Dummy({width, 0});
 
-  bool back = !waiting && ImGui::IsKeyPressed(ImGuiKey_Escape, false);
+  bool back = !waiting && IsBackPressed();
   {
     FirstItem first(focus_);
     back |= Item(Text::kBack, column);

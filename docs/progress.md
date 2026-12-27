@@ -210,6 +210,8 @@ AppImage, then more than 45 FPS and field of view.
 - **Field of view and wide screens:** in the launcher, which now has its own graphics page. The game's
   `FovAspectRatioScale` was not used: it multiplies the angle, which would deform the picture.
 - **Sliders of the launcher:** Enter asked for a typed number and the handle covered the value. Fixed.
+- **Gamepad:** the launcher and the quit question work with a pad, and B in the main menu opens the
+  question. Checked with a simulated Xbox Series pad, also walking and pausing in a level.
 - **Tools:** the analysis scripts are now in the repository, see
   [reverse-engineering.md](reverse-engineering.md).
 

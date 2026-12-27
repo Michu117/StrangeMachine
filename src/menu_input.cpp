@@ -72,6 +72,8 @@ constexpr u32 kMessageKeyDown = 36;
 
 // True while a menu gets the press of Escape, on the thread that sends it.
 thread_local bool t_sending_escape = false;
+thread_local bool t_pad_back = false;  // The same for B of a real pad.
+bool g_pad_hidden = false;  // Under g_mutex.
 
 // Requires g_mutex.
 void UpdateEscape(const rex::hid::IInputSystem& input) {
@@ -196,6 +198,18 @@ void UpdateMouse(rex::hid::IInputSystem& input, u8* memory) {
   }
 }
 
+// True while a pad answers the quit question, and after that until its buttons are released.
+bool HidesPad(rex::hid::IInputSystem& input) {
+  const auto* overlay = g_overlay.load(std::memory_order_acquire);
+  if (overlay && overlay->IsPadAnswering()) {
+    g_pad_hidden = true;
+  } else if (g_pad_hidden) {
+    const auto reading = input.GetState(0);
+    g_pad_hidden = reading && reading->state.buttons != 0;
+  }
+  return g_pad_hidden;
+}
+
 // The mouse buttons are also buttons of the pad, by default the triggers and a shoulder, which
 // change values in a menu. True for the press of such a button made with the mouse.
 bool IsMousePadPress(const rex::hid::IInputSystem& input, VirtualKey key) {
@@ -222,6 +236,7 @@ void AttachMenuInput(rex::ui::IUISystem* ui, MenuOverlay* overlay) {
     g_escape_down = g_escape_is_back = g_back_held = false;
     g_buttons = {};
     g_click_from_menu = false;
+    g_pad_hidden = false;
     g_pointer_active = false;
     g_dragged_slider = 0;
   }
@@ -235,6 +250,10 @@ REX_DETOUR(sub_826BB5E0, u32, (u32 user, rex::memory::MappedPtr<rex::xam::X_INPU
   auto* input = condemned::AttachedInput();
   if (input && result == condemned::kSuccess && state) {
     std::lock_guard lock(condemned::g_mutex);
+    if (condemned::HidesPad(*input)) {
+      state->gamepad = {};
+      return result;
+    }
     condemned::UpdateEscape(*input);
     const u16 buttons = state->gamepad.buttons;
     if (condemned::g_escape_down && condemned::g_escape_is_back &&
@@ -268,12 +287,18 @@ REX_DETOUR(sub_826BB640, u32,
            (u32 user, u32 flags, rex::memory::MappedPtr<rex::xam::X_INPUT_KEYSTROKE> stroke)) {
   using rex::VirtualKey;
   const u32 result = original(user, flags, stroke);
-  condemned::t_sending_escape = false;
+  condemned::t_sending_escape = condemned::t_pad_back = false;
   auto* input = condemned::AttachedInput();
   if (!input || !stroke) {
     return result;
   }
   std::lock_guard lock(condemned::g_mutex);
+  if (condemned::HidesPad(*input)) {
+    // Releases pass, so that the menus hold no button.
+    return result == condemned::kSuccess && !(stroke->flags & condemned::kKeyUp)
+               ? condemned::kErrorEmpty
+               : result;
+  }
   condemned::UpdateEscape(*input);
   // Guest memory is mapped in one piece, so any translated pointer gives its start.
   condemned::UpdateMouse(*input, reinterpret_cast<u8*>(&*stroke) - static_cast<u32>(stroke));
@@ -289,7 +314,10 @@ REX_DETOUR(sub_826BB640, u32,
       stroke->virtual_key = static_cast<u16>(VirtualKey::kXInputPadB);
       condemned::g_back_held = !up;
     }
-    condemned::t_sending_escape = back && !up;
+    // B of a real pad leaves the main menu too. The keyboard is a pad as well, and it has Escape.
+    condemned::t_pad_back = !back && !up && !condemned::IsPlaying() && !input->IsAnyKeyDown() &&
+                            stroke->virtual_key == static_cast<u16>(VirtualKey::kXInputPadB);
+    condemned::t_sending_escape = (back && !up) || condemned::t_pad_back;
     if (!up) {
       condemned::HidePointer();
     }
@@ -316,7 +344,7 @@ REX_DETOUR(sub_82C86208, u32, (u32 object, rex::memory::MappedPtr<rex::be_u32> m
     condemned::t_sending_escape = false;
     if (message[2] == 0u) {
       if (auto* overlay = condemned::g_overlay.load(std::memory_order_acquire)) {
-        overlay->AskToQuit();
+        overlay->AskToQuit(condemned::t_pad_back);
       }
     }
   }

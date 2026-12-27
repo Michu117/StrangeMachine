@@ -164,7 +164,7 @@ class CondemnedApp : public rex::app::TitleApp {
     if (!GetUI().HasWindow() || (!show && condemned::IsGameFolder(folder))) {
       return;
     }
-    condemned::Launcher launcher(GetUI(), fonts_, launcher_settings_, controls_, folder);
+    condemned::Launcher launcher(GetUI(), GetInput(), fonts_, launcher_settings_, controls_, folder);
     if (!GetArgs().empty()) {
       launcher.Install(rex::string::to_path(GetArgs().front()));
     }

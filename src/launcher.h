@@ -6,6 +6,7 @@
 #include <filesystem>
 #include <string>
 
+#include <rex/hid/input_system.h>
 #include <rex/setting.h>
 #include <rex/settings_registry.h>
 #include <rex/types.h>
@@ -49,7 +50,7 @@ inline constexpr std::array<ResolutionScale, 4> kResolutions = {{{1, 1}, {2, 1},
 class Launcher final : public rex::ui::DialogBase {
  public:
   // The folder is where the game is, or where it will be installed.
-  Launcher(rex::ui::IUISystem& ui, art::Fonts fonts, LauncherSettings& settings, ControlSettings& controls,
+  Launcher(rex::ui::IUISystem& ui, rex::hid::IInputSystem& input, art::Fonts fonts, LauncherSettings& settings, ControlSettings& controls,
            std::filesystem::path game_folder);
   ~Launcher() override;
 
@@ -60,7 +61,8 @@ class Launcher final : public rex::ui::DialogBase {
   bool IsFinished() const { return finished_; }
 
   bool Draw(ImGuiIO& io) override;
-  bool WantsExclusiveInput() const override { return true; }
+  // Exclusive input would hide the pads from us as well, and no game runs behind this window.
+  bool WantsExclusiveInput() const override { return false; }
 
  private:
   enum class Page { kInstall, kMain, kGraphics, kSettings, kControls };
@@ -79,7 +81,8 @@ class Launcher final : public rex::ui::DialogBase {
   void DrawKey(size_t action, f32 width);
   // Gives the pressed key to the action that waits for one.
   void TakeKey();
-  void SetKeyboardNavigation(bool on);
+  // Off while an action waits for its key: the arrows and Enter can be that key.
+  void SetNavigation(bool on);
   void ChooseImage();
   art::Light MoveLight(ImGuiIO& io, f32 scale);
   // A line of the notice that can be chosen. It turns light when selected.
@@ -87,6 +90,7 @@ class Launcher final : public rex::ui::DialogBase {
   void Save();
 
   rex::ui::IUISystem& ui_;
+  rex::hid::IInputSystem& input_;
   LauncherSettings& settings_;
   ControlSettings& controls_;
   std::filesystem::path game_folder_;
@@ -102,7 +106,9 @@ class Launcher final : public rex::ui::DialogBase {
   f32 selected_y_ = 0;           // Middle of the item that has the keyboard.
   bool by_mouse_ = false;        // The last input came from the mouse.
   Page page_ = Page::kMain;
-  bool keyboard_was_on_ = false;
+  ImGuiConfigFlags flags_before_ = 0;
+  // A list was open or a slider held in the last frame: Escape and B leave that, not the page.
+  bool was_busy_ = false;
   bool choosing_ = false;
   bool finished_ = false;
   f32 key_offset_ = 0;           // Left of the column of keys being drawn.

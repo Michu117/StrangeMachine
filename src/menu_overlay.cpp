@@ -2,6 +2,9 @@
 
 #include "menu_overlay.h"
 
+#include "mouse_look.h"
+#include "pad_navigation.h"
+
 #include <algorithm>
 
 #include <imgui.h>
@@ -60,9 +63,19 @@ void MenuOverlay::DrawPointer(f32 x, f32 y, f32 scale) {
 }
 
 void MenuOverlay::DrawQuit(ImGuiIO& io, f32 left, f32 top, f32 scale) {
+  bool pad_held = false;
+  if (auto* input = AttachedInput(); input && by_pad_) {
+    FeedPad(io, *input);
+    const auto reading = input->GetState(0);
+    pad_held = reading && reading->state.buttons != 0;
+    if (input->IsAnyKeyDown() || input->IsAnyButtonDown()) {
+      by_pad_ = false;  // The player took the keyboard or the mouse.
+    }
+  }
   // Wait for the release of the key that opened the question.
   if (!quit_ready_) {
-    quit_ready_ = !ImGui::IsKeyDown(ImGuiKey_Escape) && !ImGui::IsKeyDown(ImGuiKey_Enter);
+    quit_ready_ = !ImGui::IsKeyDown(ImGuiKey_Escape) && !ImGui::IsKeyDown(ImGuiKey_Enter) &&
+                  !pad_held && !ImGui::IsKeyDown(ImGuiKey_GamepadFaceRight);
     quit_choice_ = QuitChoice::kQuit;
   }
 
@@ -107,21 +120,23 @@ void MenuOverlay::DrawQuit(ImGuiIO& io, f32 left, f32 top, f32 scale) {
     return;
   }
   const int choice = static_cast<int>(quit_choice_);
-  if (ImGui::IsKeyPressed(ImGuiKey_LeftArrow, false) || ImGui::IsKeyPressed(ImGuiKey_A, false)) {
+  const auto pressed = [](auto... keys) { return (ImGui::IsKeyPressed(keys, false) || ...); };
+  if (pressed(ImGuiKey_LeftArrow, ImGuiKey_A, ImGuiKey_GamepadDpadLeft)) {
     quit_choice_ = static_cast<QuitChoice>(std::max(choice - 1, 0));
   }
-  if (ImGui::IsKeyPressed(ImGuiKey_RightArrow, false) || ImGui::IsKeyPressed(ImGuiKey_D, false)) {
+  if (pressed(ImGuiKey_RightArrow, ImGuiKey_D, ImGuiKey_GamepadDpadRight)) {
     quit_choice_ = static_cast<QuitChoice>(std::min(choice + 1, 2));
   }
-  if (ImGui::IsKeyPressed(ImGuiKey_Enter, false)) {
+  if (pressed(ImGuiKey_Enter, ImGuiKey_GamepadFaceDown)) {
     accepted = true;
   }
-  if (ImGui::IsKeyPressed(ImGuiKey_Escape, false)) {
+  if (pressed(ImGuiKey_Escape, ImGuiKey_GamepadFaceRight)) {
     quit_choice_ = QuitChoice::kCancel;
     accepted = true;
   }
   if (accepted) {
     quit_ready_ = false;
+    ReleasePad(io);
     switch (quit_choice_) {
       case QuitChoice::kQuit: rex::app::RequestShutdown(0); break;
       case QuitChoice::kLauncher: open_launcher_(); break;

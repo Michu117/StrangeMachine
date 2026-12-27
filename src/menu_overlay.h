@@ -34,15 +34,21 @@ class MenuOverlay final : public rex::ui::DialogBase {
     pointer_visible_ = false;
     quit_open_ = false;
     quit_ready_ = false;
+    by_pad_ = false;
   }
 
-  void AskToQuit() { quit_open_ = true; }
+  // While a pad answers, the pads must keep working, so the caller hides them from the game.
+  void AskToQuit(bool by_pad) {
+    by_pad_ = by_pad;
+    quit_open_ = true;
+  }
+  bool IsPadAnswering() const { return quit_open_ && by_pad_; }
 
   // Width of the picture in the window, in pixels, and 0 before the first frame.
   f32 GetPictureWidth() const { return picture_width_; }
 
   bool Draw(ImGuiIO& io) override;
-  bool WantsExclusiveInput() const override { return quit_open_; }
+  bool WantsExclusiveInput() const override { return quit_open_ && !by_pad_; }
 
  private:
   enum class QuitChoice { kQuit, kLauncher, kCancel };
@@ -55,6 +61,7 @@ class MenuOverlay final : public rex::ui::DialogBase {
   std::atomic<f32> y_{0.0f};
   std::atomic<f32> picture_width_{0.0f};
   std::atomic<bool> quit_open_{false};
+  std::atomic<bool> by_pad_{false};
 
   // UI thread only.
   bool quit_ready_ = false;  // The keys that opened the question were released.
