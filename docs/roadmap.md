@@ -70,8 +70,9 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
   - [x] Test on clean distributions and publish as a release, v0.4.0
 - **Done when:** it can be installed, configured and played without a terminal.
 
-## Phase 5. Windows x64
-- [ ] Windows VM to build with Clang 22 and Visual Studio 2026
+## Phase 5. Windows x64 (in progress, see [windows.md](windows.md))
+- [x] Our sources compile for Windows, checked on Linux
+- [ ] Build the program on Linux, or else in a VM with Visual Studio 2026
 - [ ] Quick test of the `.exe` on Linux with Proton, inside the lab
 - [ ] Graphics: a plain VM has no real GPU; look into passing through the RTX 3050
 - [ ] Test Direct3D 12 and Vulkan

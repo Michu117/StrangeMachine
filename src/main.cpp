@@ -1,7 +1,5 @@
 // condemned - ReXGlue Recompiled Project
 
-#include <sys/utsname.h>
-
 #include <cstdlib>
 #include <filesystem>
 #include <string>
@@ -28,6 +26,7 @@
 #include "menu_input.h"
 #include "menu_overlay.h"
 #include "mouse_look.h"
+#include "system_name.h"
 #include "version.h"
 #include "wide_screen.h"
 
@@ -172,13 +171,11 @@ class CondemnedApp : public rex::app::TitleApp {
 
   // What a report of a problem needs first. A warning, so that the short log has it too.
   void LogSession() {
-    utsname system{};
-    static_cast<void>(uname(&system));
     const condemned::ResolutionScale scale =
         condemned::kResolutions[static_cast<size_t>(resolution_ - 1)];
-    REXLOG_WARN("Strange Machine {}{}, {} {}, {}, {}x{}, {} FPS, field of view {}",
-                condemned::kVersion, condemned::IsSetupProgram() ? " setup" : "", system.sysname,
-                system.release, card_ ? card_->name : std::string("no Vulkan graphics card"),
+    REXLOG_WARN("Strange Machine {}{}, {}, {}, {}x{}, {} FPS, field of view {}",
+                condemned::kVersion, condemned::IsSetupProgram() ? " setup" : "", condemned::GetSystemName(),
+                card_ ? card_->name : std::string("no Vulkan graphics card"),
                 1280 * scale.x, 720 * scale.y, launcher_settings_.frame_rate.Get(),
                 launcher_settings_.field_of_view.Get());
   }
