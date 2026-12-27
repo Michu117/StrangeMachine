@@ -40,7 +40,7 @@ Not tested: a real Windows, installing from a disc image, saving, gamepads, fram
 
 ## The package for players
 
-`tools/windows/package.sh` makes `out/win/StrangeMachine-windows-x64.zip`. Like the AppImage, it has nothing of
+`tools/windows/package.sh` makes `out/win/StrangeMachine-windows-x64.exe`, one file. Like the AppImage, it has nothing of
 the game: the player's computer makes it from the disc. It also has no file of Microsoft, whose compiler
 libraries may not be passed on. So the game is in two parts, each built with its own toolchain:
 
@@ -48,8 +48,10 @@ libraries may not be passed on. So the game is in two parts, each built with its
 | --- | --- | --- |
 | `files\strange-machine.exe`: launcher, settings, our replacements of game functions | Clang and the libraries of Microsoft | by us, in the package |
 | `game.dll`: the recompiled code | [LLVM-MinGW](https://github.com/mstorsjo/llvm-mingw), free, in `files\kit` | on the player's computer |
-| `StrangeMachine.exe`: what the player opens. Finds out if the Visual C++ libraries are missing and leads to Microsoft's download | LLVM-MinGW | by us, in the package |
+| `StrangeMachine-windows-x64.exe`: what the player opens, with the rest inside. Finds out if the Visual C++ libraries are missing and leads to Microsoft's download, unpacks the rest and starts it | LLVM-MinGW | by us, in the package |
 
+- **One file:** `src/windows/unpack.cpp` unpacks to `package\ID` in the player's folder, once for each version, with
+  a progress window, and removes older ones. It is a tar file compressed with Zstandard at the end of the `.exe`.
 - **The seam** is `src/game_module.h`. Two compilers with different C++ libraries meet there, so only plain data
   and functions pass: the library exports one table with the image and the functions that we replace or call.
   `src/game_module_dll.cpp` is the side of the library and `src/game_module_host.cpp` that of the program.
@@ -59,7 +61,7 @@ libraries may not be passed on. So the game is in two parts, each built with its
 - **Making the game** is `src/game_build_windows.cpp`: `rexglue.exe`, then one compiler for each file, as many as
   fit in the memory, then the linker. All run in a job object, so that nothing stays behind when the player cancels.
 - **One program** is both setup and game: without a `game.dll` of its version it shows the setup, and
-  `StrangeMachine.exe` starts it again when the game is ready.
+  `src/windows/start.cpp` starts it again when the game is ready.
 - **Player's folder:** `%LOCALAPPDATA%\strange-machine`, with the same content as on Linux. The variable
   `STRANGE_MACHINE_DATA` chooses another.
 

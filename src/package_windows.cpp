@@ -1,4 +1,5 @@
-// The parts of the package for Windows, which has this program in "files" beside "kit", and what the start script does on Linux. See package.h.
+// The parts of the package for Windows, which has this program in "files" beside "kit", and what the start
+// script does on Linux. See package.h.
 
 #include "package.h"
 

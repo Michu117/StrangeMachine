@@ -11,14 +11,15 @@ if ($mode -eq 'prepare') { # During the installation of Windows, as the system. 
 if ($mode -eq 'install') { # At the first start of the desktop, as the system.
   Start-Transcript C:\lab\install.log
   if (-not (Get-LocalUser lab -ErrorAction SilentlyContinue)) { exit }
-  Add-LocalGroupMember -SID S-1-5-32-544 -Member lab
+  $user = (Get-LocalUser lab).SID.Value # The name alone can also mean the computer.
+  Add-LocalGroupMember -SID S-1-5-32-544 -Member $user
   powercfg /change monitor-timeout-ac 0; powercfg /change standby-timeout-ac 0; powercfg /hibernate off
   Set-Service wuauserv -StartupType Disabled
   New-NetFirewallRule -DisplayName 'Lab agent' -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Allow | Out-Null
   $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument '-NoProfile -WindowStyle Minimized -ExecutionPolicy Bypass -File C:\lab\agent.ps1'
   $settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit 0 -AllowStartIfOnBatteries
-  Register-ScheduledTask -TaskName LabAgent -Action $action -Trigger (New-ScheduledTaskTrigger -AtLogOn -User lab) `
-    -Settings $settings -User lab -RunLevel Highest -Force | Out-Null
+  Register-ScheduledTask -TaskName LabAgent -Action $action -Trigger (New-ScheduledTaskTrigger -AtLogOn -User $user) `
+    -Settings $settings -User $user -RunLevel Highest -Force | Out-Null
   Unregister-ScheduledTask -TaskName LabInstall -Confirm:$false
   Restart-Computer -Force # The user gets the new rights at the next start.
   exit

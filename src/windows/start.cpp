@@ -1,5 +1,5 @@
-// What a Windows player opens. It starts files\strange-machine.exe, and again when
-// the setup has made the game.
+// What a Windows player opens. It has the whole package inside, see unpack.h, and starts its
+// files\strange-machine.exe, and again when the setup has made the game.
 //
 // That program needs the Visual C++ libraries of Microsoft, which we may not include and a new Windows
 // does not have. Windows would answer with an error that helps nobody. This program is built with the
@@ -9,6 +9,8 @@
 
 #include <windows.h>
 #include <shellapi.h>
+
+#include "unpack.h"
 
 namespace {
 
@@ -74,10 +76,11 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR arguments, int) {
     }
     return 1;
   }
-  std::wstring program(32768, L'\0');
-  program.resize(GetModuleFileNameW(nullptr, program.data(), static_cast<DWORD>(program.size())));
-  program.resize(program.rfind(L'\\') + 1);
-  program += L"files\\strange-machine.exe";
+  const std::wstring folder = condemned::GetPackageFolder();
+  if (folder.empty()) {
+    return 1;
+  }
+  const std::wstring program = folder + L"\\files\\strange-machine.exe";
   std::wstring rest = arguments;
   while (true) {
     std::wstring line = L"\"" + program + L"\" " + rest;
@@ -86,7 +89,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR arguments, int) {
     PROCESS_INFORMATION process{};
     if (!CreateProcessW(program.c_str(), line.data(), nullptr, nullptr, FALSE, 0, nullptr, nullptr, &start,
                         &process)) {
-      MessageBoxW(nullptr, (L"Cannot start " + program + L"\n\nExtract the whole zip file first.").c_str(),
+      MessageBoxW(nullptr, (L"Cannot start " + program).c_str(),
                   L"Strange Machine", MB_ICONERROR);
       return 1;
     }

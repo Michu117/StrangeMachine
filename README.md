@@ -36,14 +36,14 @@ From a build of your own: `tools/setup.sh`, then `tools/play.sh`.
 
 ## Playing on Windows
 
-1. Download `StrangeMachine-windows-x64.zip` from the
-   [releases](https://github.com/Michu117/StrangeMachine/releases) and extract the whole file.
-2. Open `StrangeMachine.exe`. If Microsoft's Visual C++ libraries are missing, it offers their download.
+1. Download `StrangeMachine-windows-x64.exe` from the
+   [releases](https://github.com/Michu117/StrangeMachine/releases). It is one file, without installer.
+2. Open it. If Microsoft's Visual C++ libraries are missing, it offers their download.
    Windows may warn that the program is unknown, because it is not signed.
 3. Choose your disc image once, as on Linux.
 
 It needs 64-bit Windows 10 or 11 and a graphics card with Direct3D 12. Everything is kept in
-`%LOCALAPPDATA%\strange-machine`. How it is built and tested: [docs/windows.md](docs/windows.md).
+`%LOCALAPPDATA%\strange-machine`: [where the files are](docs/files.md#windows). How it is built and tested: [docs/windows.md](docs/windows.md).
 
 ## If something goes wrong
 

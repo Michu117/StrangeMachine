@@ -4,8 +4,8 @@
 #   tools/windows/package.sh
 #
 # Needs the build folder out/win/build of docs/windows.md, the SDK for Windows in out/win/sdk/win-amd64 and
-# LLVM-MinGW for Windows in out/win/mingw/win. The result is out/win/StrangeMachine-windows-x64.zip. It has
-# nothing of the game and nothing of Microsoft's compiler: the player's computer makes the game from the
+# LLVM-MinGW for Windows in out/win/mingw/win. The result is out/win/StrangeMachine-windows-x64.exe, one
+# file that unpacks itself at the first start. It has nothing of the game and nothing of Microsoft's compiler: the player's computer makes the game from the
 # disc with a free toolchain, see docs/windows.md.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
@@ -20,11 +20,18 @@ rm -rf "$app"; mkdir -p "$kit"/{bin,lib-sdk} "$app/licenses/compiler"
 # The program and the SDK.
 cp "$win/build/Release/strange-machine.exe" "$files/"
 # The program that the player opens: it checks for Microsoft's libraries, see src/windows/start.cpp.
-minor=$(awk '/define _VC_CRT_MINOR_VERSION/ {print $3}' "$win/xwin/crt/include/crtversion.h")
+minor=$(tr -d '\r' <"$win/xwin/crt/include/crtversion.h" | awk '/^#define _VC_CRT_MINOR_VERSION/ {print $3}')
 clang=$win/mingw/linux/bin
 "$clang/llvm-windres" --target=x86_64-w64-mingw32 -Isrc/windows src/windows/strange_machine.rc -O coff -o "$win/icon.o"
-"$clang/x86_64-w64-mingw32-clang++" -O2 -s -static -municode -mwindows -DCONDEMNED_VC_MINOR="$minor" src/windows/start.cpp \
-  "$win/icon.o" -o "$app/StrangeMachine.exe"
+# Zstandard, only what unpacks.
+zstd=$PWD/refs/rexglue-sdk/thirdparty/zstd zstd_objects=()
+mkdir -p "$win/zstd"; ln -sfn "$zstd/lib" "$win/zstd-lib"
+for f in "$zstd"/lib/{common,decompress}/*.c; do
+  o=$win/zstd/$(basename "$f" .c).o; zstd_objects+=("$o")
+  [ -f "$o" ] || "$clang/x86_64-w64-mingw32-clang" -O2 -DZSTD_DISABLE_ASM -c "$f" -o "$o"
+done
+"$clang/x86_64-w64-mingw32-clang++" -std=c++20 -D_WIN32_WINNT=0x0A00 -O2 -s -static -municode -mwindows -DCONDEMNED_VC_MINOR="$minor" -I"$win/zstd-lib" \
+  src/windows/start.cpp src/windows/unpack.cpp "$win/icon.o" "${zstd_objects[@]}" -lcomctl32 -lole32 -luuid -o "$win/starter.exe"
 sed 's/$/\r/' tools/windows/kit/README.txt >"$app/README.txt"
 for f in "$sdk"/bin/*.dll; do
   case $(basename "$f") in *rd.dll | *xenos-null* ) continue ;; esac
@@ -32,7 +39,7 @@ for f in "$sdk"/bin/*.dll; do
 done
 cp "$sdk/bin/rexglue.exe" "$files/"; cp "$sdk"/bin/rexglue-*.txt "$app/licenses/"
 cp -r "$sdk/licenses" "$app/licenses/rexglue-sdk"
-cp LICENSE CREDITS.md "$app/licenses/"; cp src/fonts/OFL.txt "$app/licenses/Barlow-OFL.txt"
+cp LICENSE CREDITS.md "$app/licenses/"; cp src/fonts/OFL.txt "$app/licenses/Barlow-OFL.txt"; cp "$zstd/LICENSE" "$app/licenses/zstd.txt"
 
 # The compiler: only what makes a 64-bit library in C++.
 cp "$mingw/bin/clang-23.exe" "$kit/bin/clang++.exe"
@@ -65,9 +72,17 @@ fi
 if find "$app" -iname 'msvcp*' -o -iname 'vcruntime*' -o -iname '*.pdb' | grep .; then
   echo "package.sh: the files above are Microsoft's or symbols" >&2; exit 1
 fi
-rm -f "$win/StrangeMachine-windows-x64.zip"
-(cd "$win" && 7z a -bso0 -mx=7 StrangeMachine-windows-x64.zip StrangeMachine)
+# One file: the starter, the package and the trailer that src/windows/unpack.cpp describes.
+file=$win/StrangeMachine-windows-x64.exe; rm -f "$file"
+tar -C "$app" --format=ustar --sort=name --owner=0 --group=0 --numeric-owner --mtime=@0 -cf - . |
+  zstd -q -19 -T0 --check -o "$win/package.tar.zst" -f
+python3 - "$win/starter.exe" "$win/package.tar.zst" "$file" <<'P'
+import hashlib, sys
+starter, package = (open(p, 'rb').read() for p in sys.argv[1:3])
+name = hashlib.sha256(package).hexdigest()[:16].encode()
+open(sys.argv[3], 'wb').write(starter + package + b'STRANGE1' + len(package).to_bytes(8, 'little') + name)
+P
 touch "$win/no-game-code"
-echo "libraries needed from the system:" $(for f in "$app"/*.exe "$files"/*.exe "$files"/*.dll; do llvm-readobj --coff-imports "$f" | awk '/^  Name:/{print $2}'; done |
+echo "libraries needed from the system:" $(for f in "$file" "$files"/*.exe "$files"/*.dll; do llvm-readobj --coff-imports "$f" | awk '/^  Name:/{print $2}'; done |
   sort -uf | while read -r n; do [ -f "$files/$n" ] || echo "$n"; done | grep -viE '^api-ms-')
-du -sh "$app" "$kit"; ls -lh "$win/StrangeMachine-windows-x64.zip"
+du -sh "$app" "$kit"; ls -lh "$file"

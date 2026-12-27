@@ -13,7 +13,7 @@ git fetch -q
 [ "$(git rev-parse HEAD)" = "$(git rev-parse '@{upstream}')" ] || { echo "release.sh: push first" >&2; exit 1; }
 [ "$1" = "v$(sed -n 's/.*kVersion = "\(.*\)".*/\1/p' src/version.h)" ] ||
   { echo "release.sh: src/version.h has another version" >&2; exit 1; }
-files=(out/appimage/StrangeMachine-x86_64.AppImage out/win/StrangeMachine-windows-x64.zip)
+files=(out/appimage/StrangeMachine-x86_64.AppImage out/win/StrangeMachine-windows-x64.exe)
 for file in "${files[@]}"; do
   [ -f "$file" ] || { echo "release.sh: $file is missing, make the package first" >&2; exit 1; }
   # Releases have no game code. Each package.sh leaves this mark only for a package without it.
