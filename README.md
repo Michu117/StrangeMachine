@@ -5,7 +5,7 @@ static recompilation with the [ReXGlue SDK](https://github.com/rexglue/rexglue-s
 
 Work in progress. Targets: Linux x64 first, then Windows, then Android ARM64.
 
-You need your own copy of the Xbox 360 game (USA, Europe disc). **This repository has no
+You need your own copy of the Xbox 360 game, see [The disc you need](#the-disc-you-need). **This repository has no
 game data and no recompiled game code**: the C++ is generated from your disc when you build.
 The releases will have neither: they generate the game from your disc on your computer.
 
@@ -28,6 +28,30 @@ It needs a Vulkan driver and a system from 2024 or later, see
 version, listed in [docs/controls.md](docs/controls.md). An Xbox Series pad works too.
 
 From a build of your own: `tools/setup.sh`, then `tools/play.sh`.
+
+## The disc you need
+
+An image (`.iso`) of your own Xbox 360 disc. The files of the PC version do not work.
+
+| | |
+| --- | --- |
+| Game | Condemned: Criminal Origins, Xbox 360 |
+| Version | USA, Europe: one disc with English, French, German, Spanish and Italian |
+| Title ID | `534507D2` |
+| Size of the full image | 7,834,892,288 bytes (7.3 GiB) |
+| SHA-1 of the full image | `f24341436243e69868e598ac6bfe4b82aa1ce530` |
+| MD5 of the full image | `93d95c904114212cf4362163781a3c28` |
+| SHA-256 of `default.xex` | `9d2dbd7a709b68f587e59564819315f3955585b91a533ddae241cc832da59fcf` |
+
+- **What is checked:** only `default.xex`, the program on the disc. An image without the empty parts of the
+  disc has another size and hash, and should work if it is still a disc image, but only the full image was
+  tested.
+- **Other versions**, such as a Japanese disc, a demo or a modified `default.xex`, are refused: the port
+  is made for the exact addresses of this one.
+- **Not accepted:** `.7z`, `.rar` or `.zip` files (extract the `.iso` first), and GOD or XEX folders.
+- **Getting it:** make the image from a disc you own. This project does not provide it.
+
+To compare yours: `sha1sum your-image.iso`.
 
 ## Documentation
 

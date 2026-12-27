@@ -46,9 +46,9 @@ test_image() { # The system with its desktop, kept as condemned-test-NAME for th
 cpus=$(($(nproc) / $#)) first=0
 for image in "$@"; do
   name=$(basename "${image//:/-}"); mkdir -p "$out/$name"; rm -rf "$out/$name"/*.png "$out/$name/config"
-  test_image "$image" "$name" && podman run --rm --security-opt label=disable --shm-size=2g --network none --cpuset-cpus $first-$((first + cpus - 1)) --device /dev/dri \
+  test_image "$image" "$name" && podman run --rm --security-opt label=disable --shm-size=2g --network none --device /dev/dri \
     -v "$PWD/out/appimage/StrangeMachine-x86_64.AppImage:/app:ro" -v "$disc:/disc.iso:ro" \
-    -v "$out/inside.sh:/inside.sh:ro" -v "$out/$name:/out" "condemned-test-$name" bash /inside.sh >"$out/$name/result.txt" 2>&1 &
+    -v "$out/inside.sh:/inside.sh:ro" -v "$out/$name:/out" "condemned-test-$name" taskset -c $first-$((first + cpus - 1)) bash /inside.sh >"$out/$name/result.txt" 2>&1 &
   first=$((first + cpus))
 done
 wait
