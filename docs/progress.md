@@ -288,7 +288,7 @@ AppImage, then more than 45 FPS and field of view.
 
 ## Open issues
 
-None blocking. Memory grows slowly in long sessions, see [performance.md](performance.md).
+None blocking.
 
 ## Checked and closed
 

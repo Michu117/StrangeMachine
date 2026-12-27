@@ -75,12 +75,12 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
 ## Phase 6. Android ARM64
 - Test device: Samsung Galaxy A56, connected through `adb`
 - [ ] Use the SDK, NDK and `adb` from Android Studio (NDK with Clang 20 or newer)
-- [x] Check early on the A56: Android version, memory and the Vulkan features the SDK needs
+- [ ] Check early on the A56: Android version, memory and the Vulkan features the SDK needs
 - [ ] Build the SDK and the game for ARM64 and produce the APK
 - [ ] Test on the phone: the SDK only supports ARM64, so an x86 emulator does not work
 - [ ] Import the game data on the phone
 - [ ] Gamepad first, touch controls later
-- [x] Performance, memory, heat and the A56 Xclipse driver; other GPUs through testers
+- [ ] Performance, memory, heat and the A56 Xclipse driver; other GPUs through testers
 - [ ] Pause and resume when switching apps
 - **Done when:** the first level is playable on the Galaxy A56.
 
