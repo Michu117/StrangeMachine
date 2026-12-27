@@ -119,6 +119,7 @@ class Launcher final : public rex::ui::DialogBase {
   f32 key_offset_ = 0;           // Left of the column of keys being drawn.
   i32 waiting_action_ = -1;      // The action that gets the next key.
   i32 changed_action_ = -1;      // Gets the keyboard focus back.
+  bool was_working_ = false;
   bool focus_ = true;  // Move the keyboard focus to the first item of the page.
 };
 

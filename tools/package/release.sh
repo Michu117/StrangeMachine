@@ -18,6 +18,8 @@ git fetch -q
 [ "$(git rev-parse HEAD)" = "$(git rev-parse '@{upstream}')" ] || { echo "release.sh: push first" >&2; exit 1; }
 [ -z "$(find src CMakeLists.txt condemned_manifest.toml -newer $file)" ] ||
   { echo "release.sh: the sources are newer than the AppImage, run package.sh again" >&2; exit 1; }
+[ "$1" = "v$(sed -n 's/.*kVersion = "\(.*\)".*/\1/p' src/version.h)" ] ||
+  { echo "release.sh: src/version.h has another version" >&2; exit 1; }
 (cd out/appimage && sha256sum StrangeMachine-x86_64.AppImage >SHA256SUMS)
 gh release create "$1" $file out/appimage/SHA256SUMS --target "$(git rev-parse HEAD)" \
   --title "Strange Machine $1" --notes-file "$2" --prerelease

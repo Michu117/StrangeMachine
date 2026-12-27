@@ -1,11 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-  <rect width="256" height="256" rx="28" fill="#14160f"/>
-  <path d="M0 86H256M0 172H256M86 0V256M172 0V256" stroke="#2c3021" stroke-width="4"/>
-  <g transform="rotate(-4 128 128)">
-    <rect x="34" y="48" width="188" height="160" fill="#a51d13"/>
-    <rect x="43" y="57" width="170" height="142" fill="none" stroke="#f3ead2" stroke-width="4"/>
-    <path d="M161 98A46 46 0 1 0 161 158" fill="none" stroke="#f3ead2" stroke-width="22"/>
-    <g fill="#2a0703"><circle cx="51" cy="65" r="4"/><circle cx="205" cy="65" r="4"/>
-      <circle cx="51" cy="191" r="4"/><circle cx="205" cy="191" r="4"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Strange Machine</title>
+  <defs>
+    <radialGradient id="light" cx=".62" cy=".3" r=".85">
+      <stop offset="0" stop-color="#c62a18"/><stop offset=".55" stop-color="#a01e12"/><stop offset="1" stop-color="#6d130c"/>
+    </radialGradient>
+  </defs>
+  <g transform="rotate(-3 256 256)">
+    <rect x="36" y="36" width="440" height="440" rx="10" fill="url(#light)"/>
+    <rect x="54" y="54" width="404" height="404" rx="3" fill="none" stroke="#f1ead6" stroke-width="8"/>
+    <circle cx="76" cy="76" r="13" fill="#5c0f0a"/><circle cx="73" cy="72" r="5" fill="#c9b9a0"/><circle cx="76" cy="436" r="13" fill="#5c0f0a"/><circle cx="73" cy="432" r="5" fill="#c9b9a0"/><circle cx="436" cy="76" r="13" fill="#5c0f0a"/><circle cx="433" cy="72" r="5" fill="#c9b9a0"/><circle cx="436" cy="436" r="13" fill="#5c0f0a"/><circle cx="433" cy="432" r="5" fill="#c9b9a0"/>
+    <path d="M 232.0 130.3 L 234.4 85.4 L 277.6 85.4 L 280.0 130.3 A 128 128 0 0 1 318.4 144.3 L 318.4 144.3 L 332.8 133.0 L 337.0 149.3 L 355.6 143.8 L 353.2 159.5 L 355.2 175.1 A 128 128 0 0 1 375.7 210.5 L 375.7 210.5 L 420.3 205.1 L 427.8 247.6 L 384.0 257.8 A 128 128 0 0 1 376.9 298.1 L 376.9 298.1 L 414.6 322.7 L 393.0 360.0 L 352.9 339.6 A 128 128 0 0 1 321.5 365.9 L 321.5 365.9 L 334.6 409.0 L 294.1 423.7 L 276.5 382.4 A 128 128 0 0 1 235.5 382.4 L 235.5 382.4 L 217.9 423.7 L 177.4 409.0 L 190.5 365.9 A 128 128 0 0 1 159.1 339.6 L 159.1 339.6 L 119.0 360.0 L 97.4 322.7 L 135.1 298.1 A 128 128 0 0 1 128.0 257.8 L 128.0 257.8 L 84.2 247.6 L 91.7 205.1 L 136.3 210.5 A 128 128 0 0 1 156.8 175.1 L 156.8 175.1 L 129.8 139.1 L 162.8 111.4 L 193.6 144.3 A 128 128 0 0 1 232.0 130.3 Z" fill="#f1ead6"/>
+    <path d="M 158 256 Q 256 146 354 256 Q 256 366 158 256 Z" fill="#5c0f0a"/>
+    <circle cx="256" cy="256" r="47" fill="#f1ead6"/>
+    <path d="M 256 217 a 21 21 0 0 1 11 39 l 8 36 h -38 l 8 -36 a 21 21 0 0 1 11 -39 Z" fill="#5c0f0a"/>
   </g>
 </svg>

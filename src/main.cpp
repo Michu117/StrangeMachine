@@ -1,5 +1,8 @@
 // condemned - ReXGlue Recompiled Project
 
+#include <sys/utsname.h>
+
+#include <cstdlib>
 #include <filesystem>
 #include <string>
 #include <string_view>
@@ -25,6 +28,7 @@
 #include "menu_input.h"
 #include "menu_overlay.h"
 #include "mouse_look.h"
+#include "version.h"
 #include "wide_screen.h"
 
 class CondemnedApp : public rex::app::TitleApp {
@@ -107,6 +111,16 @@ class CondemnedApp : public rex::app::TitleApp {
         !result) {
       return result;
     }
+    // Players of the AppImage get a short log: warnings, errors, crashes and what LogSession writes.
+    // The files that the game looks for in vain are routine warnings of the kernel.
+    if (IsPackaged()) {
+      for (const auto& [name, value] : {std::pair{"log.level", "warn"},
+                                        std::pair{"log.categories.kernel", "error"}}) {
+        if (auto result = settings.SetText(rex::SettingLayer::kTitle, name, value); !result) {
+          return result;
+        }
+      }
+    }
     card_guard_ = launcher_settings_.graphics_card.Bind([this, &settings](const std::string& name) {
       condemned::ApplyGraphicsCard(settings, GetCommandLine(), name);
     });
@@ -133,6 +147,7 @@ class CondemnedApp : public rex::app::TitleApp {
     }
     resolution_ = launcher_settings_.resolution.Get();
     card_ = condemned::FindGraphicsCard(launcher_settings_.graphics_card.Get());
+    LogSession();
     const auto text = [](std::string_view name) {
       const auto setting = REX_SETTINGS().Find(name);
       return setting ? (*setting)->GetText() : std::string("unknown");
@@ -153,6 +168,21 @@ class CondemnedApp : public rex::app::TitleApp {
   }
 
  private:
+  static bool IsPackaged() { return std::getenv("CONDEMNED_KIT") != nullptr; }
+
+  // What a report of a problem needs first. A warning, so that the short log has it too.
+  void LogSession() {
+    utsname system{};
+    static_cast<void>(uname(&system));
+    const condemned::ResolutionScale scale =
+        condemned::kResolutions[static_cast<size_t>(resolution_ - 1)];
+    REXLOG_WARN("Strange Machine {}{}, {} {}, {}, {}x{}, {} FPS, field of view {}",
+                condemned::kVersion, condemned::IsSetupProgram() ? " setup" : "", system.sysname,
+                system.release, card_ ? card_->name : std::string("no Vulkan graphics card"),
+                1280 * scale.x, 720 * scale.y, launcher_settings_.frame_rate.Get(),
+                launcher_settings_.field_of_view.Get());
+  }
+
   // A second run in this process keeps the settings of the first, and setting a default then fails
   // for a setting that the command line holds. Start as the first run did: the choices of the
   // player are in the config file.

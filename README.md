@@ -1,5 +1,7 @@
 # Strange Machine
 
+<img src="tools/package/condemned.svg" alt="A red notice with a gear that has an eye and a broken tooth" width="160">
+
 Native port of the Xbox 360 version of *Condemned: Criminal Origins*, built by
 static recompilation with the [ReXGlue SDK](https://github.com/rexglue/rexglue-sdk).
 
@@ -28,6 +30,13 @@ It needs a Vulkan driver and a system from 2024 or later, see
 version, listed in [docs/controls.md](docs/controls.md). An Xbox Series pad works too.
 
 From a build of your own: `tools/setup.sh`, then `tools/play.sh`.
+
+### If something goes wrong
+
+Open an issue and attach `latest.log` from `~/.config/strange-machine/logs`, or `previous.log` if you have
+started the game again since. They are short: version, system, graphics card, warnings, errors and crashes.
+They can contain the names of your folders. When the installation fails, attach `install.log` and
+`build.log` instead. Start with `--log.level=info` for a full log.
 
 ## The disc you need
 

@@ -13,6 +13,7 @@ The package contains no game code. On the first start:
 | `toolkit.sh` | collects recompiler, compiler, headers, licences and our compiled code (317 MB uncompressed) |
 | `AppRun` | starts the finished game, or the setup program when there is none or the package is newer |
 | `build-game.sh` | makes the game on the player's computer |
+| `make_logo.py` | draws the logo, `condemned.svg`: a gear with an eye and a broken tooth on the red notice of the launcher |
 | `test.sh` | does the whole installation on clean systems |
 | `release.sh` | publishes, and refuses a package that `package.sh` did not mark as free of game code |
 
@@ -40,7 +41,7 @@ image once in the launcher.
 ## Where it keeps things
 
 The SDK recognises an AppImage and uses `~/.config/strange-machine` (`$XDG_CONFIG_HOME`): `game/` (3.4 GB from
-the disc), `program/` (the made game), `user/` (saves), `logs/` and `condemned.toml`. A new AppImage finds them again.
+the disc), `program/` (the made game), `user/` (saves), `logs/` (see [Logs](#logs)) and `condemned.toml`. A new AppImage finds them again.
 
 ## Needs
 
@@ -56,3 +57,10 @@ FUSE or an NVIDIA card, which these containers do not have.
 
 The game keeps the memory of the console in `/dev/shm`. Where that is tiny, as the 64 MB of a container,
 it stops with a bus error (exit 135).
+
+## Logs
+
+The AppImage keeps `latest.log` and `previous.log`, with warnings, errors and crashes only. `install.log` and
+`build.log` remain only after a failed installation. `AppRun` sets the files and `OnConfigure` in
+`src/main.cpp` the levels. The variable `CONDEMNED_KIT`, which `AppRun` sets, tells a package from a
+developer build, whose logs stay complete and numbered. `--log.level=info` gives a player the full log.

@@ -66,10 +66,15 @@ std::string GameBuild::GetError() const {
 void GameBuild::Stop() {
   stopped_ = true;
   if (const int process = process_; process > 0) {
-    kill(-process, SIGTERM);
+    // Not SIGTERM: the recompiler finishes its work first, and the window would wait for it.
+    kill(-process, SIGKILL);
   }
   if (thread_.joinable()) {
     thread_.join();
+  }
+  if (const char* program = std::getenv("CONDEMNED_PROGRAM")) {
+    std::error_code ec;
+    fs::remove_all(fs::path(program) / "build", ec);
   }
 }
 
@@ -94,7 +99,7 @@ bool GameBuild::Run(const fs::path& game) {
 
   const std::string script = std::string(kit) + "/build-game.sh";
   const std::string game_text = rex::string::PathToUTF8(game);
-  const std::string log = std::string(program) + "/build.log";
+  const std::string log = (std::filesystem::path(program).parent_path() / "logs/build.log").string();
   std::array<const char*, 7> arguments = {"bash",    script.c_str(),    kit,    libraries,
                                           game_text.c_str(), program, nullptr};
   std::array<int, 2> pipe_ends{};
@@ -122,7 +127,7 @@ bool GameBuild::Run(const fs::path& game) {
   if (spawned == 0) {
     process_ = process;
     if (stopped_) {
-      kill(-process, SIGTERM);  // Stop came before there was a process.
+      kill(-process, SIGKILL);  // Stop came before there was a process.
     }
     if (FILE* output = fdopen(pipe_ends[0], "r")) {
       std::array<char, 256> line{};

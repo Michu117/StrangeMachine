@@ -219,7 +219,15 @@ AppImage, then more than 45 FPS and field of view.
   builds on.
 - **Package:** the AppImage brings a compiler and makes the game from the player's disc. The build alone
   took 2 min 45 s with 18 jobs in a clean Debian 13 without network, and that game started in the lab.
-  The whole installation from the package is not tested yet.
+  The results of the whole installation are in `docs/packaging.md`.
+- **Public:** the repository is public since 2026-12-27, after a check of the whole history for private
+  data, game data and generated code.
+- **Logo:** original, drawn by `tools/package/make_logo.py`.
+- **Logs:** the package keeps two short logs, developer builds the full ones. A start of the game takes 15
+  lines instead of 111.
+- **Fixed before the release:** cancelling the work of the setup program froze the window until the
+  recompiler ended, because it does not stop for SIGTERM, and the Cancel button ignored keyboard and pad,
+  because the page never gave it the focus. The game copied the disc a second time after the setup.
 - **Tools:** the analysis scripts are now in the repository, see
   [reverse-engineering.md](reverse-engineering.md).
 

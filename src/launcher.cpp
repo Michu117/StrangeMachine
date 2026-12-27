@@ -177,6 +177,13 @@ bool Launcher::Draw(ImGuiIO& io) {
     return false;
   }
 
+  // Work that starts or ends changes the items of the page.
+  const bool working = install_.GetState() == GameInstall::State::kRunning ||
+                       build_.GetState() == GameBuild::State::kRunning;
+  if (working != std::exchange(was_working_, working)) {
+    focus_ = true;
+  }
+
   scale_ = std::max(std::min(io.DisplaySize.x / 1280.0f, io.DisplaySize.y / 720.0f), 0.5f);
   const f32 scale = scale_;
   const f32 margin = 40.0f * scale;
@@ -329,9 +336,8 @@ void Launcher::DrawBuild(f32 width) {
   ImGui::PopTextWrapPos();
   ImGui::Dummy({width, 4 * scale_});
   if (running) {
-    if (Item(Text::kCancel, width)) {
+    if (FirstItem first(focus_); Item(Text::kCancel, width)) {
       build_.Stop();
-      focus_ = true;
     }
     return;
   }
@@ -349,9 +355,8 @@ void Launcher::DrawInstall(f32 width) {
     const f32 progress = install_.GetProgress();
     ImGui::TextUnformatted(GetText(progress > 0 ? Text::kCopying : Text::kChecking));
     DrawProgress(progress, width);
-    if (Item(Text::kCancel, width)) {
+    if (FirstItem first(focus_); Item(Text::kCancel, width)) {
       install_.Stop();
-      focus_ = true;
     }
     return;
   }

@@ -3,12 +3,18 @@
 here=$(dirname "$(readlink -f "$0")")
 root=${XDG_CONFIG_HOME:-$HOME/.config}/strange-machine
 export CONDEMNED_KIT="$here/usr/lib/condemned" CONDEMNED_LIBRARIES="$here/usr/bin" CONDEMNED_PROGRAM="$root/program"
-mkdir -p "$root" || exit 1
+mkdir -p "$root/logs" || exit 1
+# Two logs: this session and the one before, for a player who starts the game again after a problem.
+log="$root/logs/latest.log"
+[ ! -s "$log" ] || mv -f "$log" "$root/logs/previous.log"
 # A new version of the package makes the game again: its own code is part of the program.
 if ! cmp -s "$CONDEMNED_KIT/version" "$CONDEMNED_PROGRAM/version" || [ ! -x "$CONDEMNED_PROGRAM/condemned" ] ||
   [ ! -f "$root/game/default.xex" ]; then
-  "$here/usr/bin/condemned-setup" --app.root="$root" "$@"
+  "$here/usr/bin/condemned-setup" --app.root="$root" --log.file_name="$root/logs/install.log" "$@"
   code=$?
   [ $code = 76 ] || exit $code
+  rm -f "$root/logs/install.log" "$root/logs/build.log"  # Of use only when it fails.
+  # The setup program has used the disc image of the first argument: the game must not copy it again.
+  case ${1:--} in -*) ;; *) shift ;; esac
 fi
-LD_LIBRARY_PATH="$here/usr/bin${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" exec "$CONDEMNED_PROGRAM/condemned" --app.root="$root" "$@"
+LD_LIBRARY_PATH="$here/usr/bin${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" exec "$CONDEMNED_PROGRAM/condemned" --app.root="$root" --log.file_name="$log" "$@"
