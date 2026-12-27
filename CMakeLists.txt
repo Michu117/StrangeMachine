@@ -16,7 +16,7 @@ endif ()
 rexglue_project(condemned OUTPUT_DIR generated/default)
 
 # Host sources. src/main.cpp stays on the executable.
-set(CONDEMNED_HOST_SOURCES src/condemned_hooks.cpp src/frame_log.cpp src/game_build.cpp src/game_install.cpp src/graphics_card.cpp src/game_config.cpp src/wide_screen.cpp src/key_bindings.cpp src/launcher.cpp src/launcher_art.cpp src/menu_input.cpp src/menu_overlay.cpp src/mouse_look.cpp src/pad_navigation.cpp src/save_fix.cpp src/text.cpp src/xui.cpp)
+set(CONDEMNED_HOST_SOURCES src/condemned_hooks.cpp src/frame_log.cpp src/game_build.cpp src/game_install.cpp src/graphics_card.cpp src/game_config.cpp src/wide_screen.cpp src/key_bindings.cpp src/launcher.cpp src/launcher_art.cpp src/menu_input.cpp src/menu_overlay.cpp src/mouse_look.cpp src/pad_navigation.cpp src/player_name.cpp src/save_fix.cpp src/text.cpp src/xui.cpp)
 
 option(CONDEMNED_LAB_COMMANDS "Send commands from CONDEMNED_COMMANDS to the level, for tests" OFF)
 if (CONDEMNED_LAB_COMMANDS)

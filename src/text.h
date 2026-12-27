@@ -23,6 +23,7 @@ enum class Text {
   kChecking,
   kCopying,
   kLanguage,
+  kPlayerName,
   kSensitivity,
   kCard,
   kNoCard,

@@ -28,6 +28,7 @@
 #include "menu_input.h"
 #include "menu_overlay.h"
 #include "mouse_look.h"
+#include "player_name.h"
 #include "version.h"
 #include "wide_screen.h"
 
@@ -242,6 +243,7 @@ class CondemnedApp : public rex::app::TitleApp {
         REX_SETTINGS().SetText(rex::SettingLayer::kTitle, "gpu.vblank_rate",
                                std::to_string(config.frame_rate > 60 ? config.frame_rate : 0)));
     condemned::SetScreenShape(GetScreenShape());
+    condemned::SetPlayerName(launcher_settings_.player_name.Get());
   }
 
   const condemned::ScreenShape& GetScreenShape() const {
