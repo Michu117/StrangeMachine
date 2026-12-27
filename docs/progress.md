@@ -14,6 +14,7 @@ Plan and phases: [roadmap.md](roadmap.md).
 | Compile the game | Done |
 | Boot to menu | Done |
 | First level playable | Done: chapter 1 finished by the project owner |
+| Full campaign playable | Done: finished by the project owner |
 
 ## Target executable
 
@@ -174,9 +175,11 @@ was stopped on purpose and dropped. Results and method: [performance.md](perform
 - Added `tools/check_save.py`, which checks the structure of a save. The saves of the
   project owner are good.
 
-**Left to close phase 3:** the last level, M08P01, played by the project owner, or
-the owner's decision to close without it. Not covered by lab tests: combat, forensic tools,
-later parts and endings of the levels. Ask the owner before starting phase 4.
+### Phase 3 closed (2026-12-27)
+
+The project owner finished the campaign: chapters 1 and 2 on the Intel GPU, the rest in one
+session of about three hours on the NVIDIA GPU, with no crash. They reported two problems, both
+fixed: crashes and bugs 3 and 4 below. Ask the owner before starting phase 4.
 
 ## Crashes
 
@@ -215,9 +218,40 @@ later parts and endings of the levels. Ask the owner before starting phase 4.
 - **Limit:** saves written broken before the fix cannot be repaired, since one object is lost.
   `tools/check_save.py FILE` finds them.
 
+### 3. The player cannot shoot in the last choice (fixed, bug of the port)
+
+- **Symptom:** in the final scene of M08P01 ("You've got 5 seconds") the left mouse button did
+  nothing, so only one of the two endings was possible with the mouse.
+- **Cause:** `src/menu_input.cpp` cleared the triggers while a mouse button was down outside
+  play, to keep clicks in a menu out of the game. "Outside play" means that the camera is not
+  updated, and in this scene the camera is fixed.
+- **Fix:** the triggers pass, except for a click that began outside play and is still held when
+  play starts. Menus only use keystrokes, which have their own filter.
+- **Checked:** with the mouse, the scene now gives the revenge ending and its achievement. A right
+  click in Options still does not change the difficulty.
+- **Dead ends:** "a menu has the focus" and "the menu has items" are both true in that scene.
+  Starting only the last part of the scene does not show the bug, since the camera moves there.
+
+### 4. Volumetric light in blocks on NVIDIA (worked around)
+
+- **Symptom:** in the kitchen of M07P01 the light from the window (`Outside_VolumetricSpot2`)
+  is a cloud of flickering white blocks. Reported with a photo by the project owner. It shows on
+  the RTX 3050 and not on the Iris Xe, in the same place.
+- **Cause:** probably the precision of the shadow depth of that light: the settings that fix it
+  change only how depth is stored and textures are read. Not traced further.
+- **Tried on the RTX 3050:** `texture_fetch=exact` alone leaves some blocks. Exact depth with
+  exact vertex math, exact texture and vertex math, and `direct_host_resolve=false` do not fix it.
+  `render_target_path=fsi` fixes it.
+- **Fix:** `texture_fetch=exact`, `depth_float24_round` and
+  `depth_float24_convert_in_pixel_shader` together. `tools/play.sh` sets them when
+  `--gpu.vulkan.device` names an NVIDIA card. Speed in M03P01 with no limit: 306 FPS before, 264
+  with this fix, 189 with `fsi`.
+- **Limit:** not automatic when the game is started without `tools/play.sh`. AMD and the Xclipse
+  GPU of the Android test device were not checked.
+
 ## Open issues
 
-None blocking.
+None blocking. Memory grows slowly in long sessions, see [performance.md](performance.md).
 
 ## Checked and closed
 

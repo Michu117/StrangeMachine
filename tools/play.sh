@@ -11,4 +11,17 @@ case ${1:-} in -h|--help) sed -n '2,7p' "$0"; exit 0 ;; esac
 exe=$PWD/out/build/linux-amd64/Release/condemned
 [ -x "$exe" ] || { echo "play.sh: build the game first with tools/setup.sh" >&2; exit 1; }
 mkdir -p user
-exec "$exe" --title.game_root="$PWD/game" --app.root="$PWD/user" --kernel.headless=true "$@"
+
+# On NVIDIA the shadows of volumetric lights break into blocks with the fast shader math, see
+# docs/progress.md. The exact math costs about 14 % there. Other settings on the command line win.
+exact=()
+device=
+for arg in "$@"; do
+  case $arg in --gpu.vulkan.device=*) device=${arg#*=} ;; esac
+done
+if [ -n "$device" ] && command -v vulkaninfo >/dev/null &&
+  vulkaninfo --summary 2>/dev/null | grep -A8 "^GPU$device:" | grep -qi 'vendorID *= *0x10de'; then
+  exact=(--gpu.xenos.texture_fetch=exact --gpu.xenos.depth_float24_round=true
+    --gpu.xenos.depth_float24_convert_in_pixel_shader=true)
+fi
+exec "$exe" --title.game_root="$PWD/game" --app.root="$PWD/user" --kernel.headless=true "${exact[@]}" "$@"

@@ -53,6 +53,7 @@ bool g_escape_down = false;
 bool g_escape_is_back = false;  // Chosen when Escape goes down, kept until the next press.
 bool g_back_held = false;       // The menu saw B go down for Escape and waits for it to go up.
 std::array<bool, 2> g_buttons{};
+bool g_click_from_menu = false;  // A mouse button went down outside play and is still down.
 
 // The pointer, on the canvas of the menus. It shows after the mouse moves in a menu
 // and hides when a key or a pad is used.
@@ -229,7 +230,14 @@ REX_DETOUR(sub_826BB5E0, u32, (u32 user, rex::memory::MappedPtr<rex::xam::X_INPU
       state->gamepad.buttons =
           static_cast<u16>((buttons & ~rex::hid::kPadStart) | rex::hid::kPadB);
     }
-    if (!condemned::IsPlaying() && input->IsAnyButtonDown()) {
+    // A click that starts in a menu must not fire when the menu closes. Until then the
+    // triggers have to pass: scenes with a fixed camera look like a menu to IsPlaying, and in
+    // the last choice of the game the player has to shoot. The menus only read keystrokes.
+    if (!input->IsAnyButtonDown()) {
+      condemned::g_click_from_menu = false;
+    } else if (!condemned::IsPlaying()) {
+      condemned::g_click_from_menu = true;
+    } else if (condemned::g_click_from_menu) {
       state->gamepad.left_trigger = 0;
       state->gamepad.right_trigger = 0;
     }

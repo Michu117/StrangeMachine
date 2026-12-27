@@ -17,8 +17,8 @@ show the game; the runs are `lv-LEVEL` and `rwa-001` (M02P01) in `out/lab`.
 | M045 | Played | Finished by the project owner on the NVIDIA GPU, no crash |
 | M05P01 | Played | Finished by the project owner on the NVIDIA GPU, no crash |
 | M06P01 | Played | Finished by the project owner on the NVIDIA GPU, no crash |
-| M07P01 | Played | Finished by the project owner on the NVIDIA GPU, no crash |
-| M08P01 | Loads | Scene in the barn, subtitles |
+| M07P01 | Played | Finished by the project owner on the NVIDIA GPU, no crash. Light in blocks in the kitchen, fixed in `tools/play.sh` |
+| M08P01 | Played | Finished by the project owner on the NVIDIA GPU, no crash. The last shot did not work with the mouse, fixed |
 
 No crash and no silent run. Starting a level directly skips what the game carries over
 from the level before, such as weapons, so problems with that would not show here.

@@ -32,8 +32,8 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
 - [ ] Compare with the original game (Xenia or console) when in doubt (not needed so far)
 - **Done when:** the first level can be finished with no crashes and working saves.
 
-## Phase 3. Full campaign and performance (in progress)
-- [ ] One entry per level in `docs/compatibility.md`: state and issues (all 10 load; 9 played)
+## Phase 3. Full campaign and performance (done)
+- [x] One entry per level in `docs/compatibility.md`: state and issues (all 10 played)
 - [x] Find a way to load levels directly, for faster testing (`tools/lab/level.sh`)
 - [x] Measure FPS, load times and memory on the Intel Iris Xe and the RTX 3050, see [performance.md](performance.md)
 - [x] Reduce shader compilation stutter: 0 to 2 hitches on a first visit, longest 0.34 s (combat not measured)
@@ -50,6 +50,8 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
 - [ ] Resolution, fullscreen, ultrawide, FOV and shadow quality
 - [ ] More than 45 FPS, checking physics, animations and scripts
 - [ ] Settings menu and configuration file
+- [ ] Choose the exact shader math by graphics card in the program, not in `tools/play.sh`
+- [ ] Find why memory grows 1 to 4 MB per minute in long sessions
 - [ ] Linux package (tar.gz or AppImage)
 - **Done when:** it can be installed, configured and played without a terminal.
 
