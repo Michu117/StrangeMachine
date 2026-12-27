@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <string>
 #include <utility>
 
@@ -17,34 +18,6 @@
 
 namespace condemned {
 namespace {
-
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wc23-extensions"
-constexpr unsigned char kFont[] = {
-#embed "fonts/Roboto-Medium.ttf"
-};
-#pragma clang diagnostic pop
-
-constexpr ImVec4 kBackground{0.035f, 0.035f, 0.04f, 1.0f};
-constexpr ImVec4 kPaper{0.80f, 0.76f, 0.66f, 1.0f};
-constexpr ImVec4 kMuted{0.52f, 0.50f, 0.45f, 1.0f};
-constexpr ImVec4 kControl{0.12f, 0.12f, 0.12f, 1.0f};
-constexpr ImVec4 kRed{0.55f, 0.10f, 0.08f, 1.0f};
-constexpr ImVec4 kRedBright{0.68f, 0.14f, 0.11f, 1.0f};
-constexpr ImVec4 kError{0.92f, 0.42f, 0.36f, 1.0f};
-
-// The languages on the disc, with their XLanguage IDs.
-struct Language {
-  const char* id;
-  const char* name;
-};
-constexpr std::array<Language, 5> kLanguages = {{
-    {"1", "English"},
-    {"4", "Fran\u00e7ais"},
-    {"3", "Deutsch"},
-    {"5", "Espa\u00f1ol"},
-    {"6", "Italiano"},
-}};
 
 // Keeps a choice of the player. The runtime layer also wins over the command line, and only
 // values of that layer and the config file are saved.
@@ -75,20 +48,13 @@ class FirstItem {
 
 }  // namespace
 
-ImFont* Launcher::AddFont(rex::ui::IUISystem& ui) {
-  ImFontConfig config;
-  config.FontDataOwnedByAtlas = false;
-  return ui.GetFonts().AddFontFromMemoryTTF(const_cast<unsigned char*>(kFont), sizeof(kFont),
-                                            20.0f, &config);
-}
-
-Launcher::Launcher(rex::ui::IUISystem& ui, ImFont* font, LauncherSettings& settings,
+Launcher::Launcher(rex::ui::IUISystem& ui, art::Fonts fonts, LauncherSettings& settings,
                    ControlSettings& controls, std::filesystem::path game_folder)
     : ui_(ui),
       settings_(settings),
       controls_(controls),
       game_folder_(std::move(game_folder)),
-      font_(font),
+      fonts_(fonts),
       page_(IsGameFolder(game_folder_) ? Page::kMain : Page::kInstall) {
   // ImGui reads this before it draws a frame, so it stays on while the launcher lives.
   ImGuiIO& io = ui_.GetImGuiIO();
@@ -109,7 +75,7 @@ Launcher::~Launcher() {
 
 void Launcher::Save() {
   if (auto saved = rex::app::SaveSettings(); !saved) {
-    ui_.ShowMessage(rex::MessageType::kError, "Cannot save the settings", saved.error().message);
+    ui_.ShowMessage(rex::MessageType::kError, GetText(Text::kSaveFailed), saved.error().message);
   }
 }
 
@@ -127,18 +93,52 @@ void Launcher::ChooseImage() {
   // Not from inside Draw: the dialog waits for the player.
   ui_.PostTask([this] {
     rex::ui::FileDialogConfig config;
-    config.title = "Choose your Condemned: Criminal Origins disc image";
-    config.filters = {{"Xbox 360 disc image", "iso"}, {"All files", "*"}};
+    config.title = GetText(Text::kChooseImage);
+    config.filters = {{GetText(Text::kDiscFilter), "iso"}, {GetText(Text::kAllFiles), "*"}};
     const auto chosen = ui_.ShowFileDialog(config);
     choosing_ = false;
     if (!chosen) {
-      ui_.ShowMessage(rex::MessageType::kError, "Cannot open the file dialog",
-                      chosen.error().message +
-                          "\n\nYou can also start the program with the path of the disc image.");
+      ui_.ShowMessage(rex::MessageType::kError, GetText(Text::kDialogFailed),
+                      chosen.error().message + "\n\n" + GetText(Text::kDialogFailedHelp));
     } else if (!chosen->empty() && !chosen->front().empty()) {  // zenity cancels with an empty path.
       Install(chosen->front());
     }
   });
+}
+
+art::Light Launcher::MoveLight(ImGuiIO& io, f32 scale) {
+  // The window gets the place of the mouse when it opens. That is not a move of the player.
+  const bool moved = age_ > 0.6f && (io.MouseDelta.x != 0 || io.MouseDelta.y != 0);
+  if (moved || ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+    by_mouse_ = true;
+  } else if (ImGui::IsKeyPressed(ImGuiKey_UpArrow) || ImGui::IsKeyPressed(ImGuiKey_DownArrow) ||
+             ImGui::IsKeyPressed(ImGuiKey_Tab) || ImGui::IsKeyPressed(ImGuiKey_Enter)) {
+    by_mouse_ = false;
+  }
+  // The keyboard points the light beside the selected item, so the wall shows too.
+  const ImVec2 rest{io.DisplaySize.x * 0.60f, io.DisplaySize.y * 0.42f};
+  const ImVec2 keyboard{rest.x, selected_y_ > 0 ? selected_y_ : rest.y};
+  const ImVec2 target = by_mouse_ && ImGui::IsMousePosValid() ? io.MousePos : keyboard;
+  if (age_ == 0) {
+    light_ = rest;
+  }
+  // The hand follows with a small delay, the same at every frame rate.
+  const f32 follow = 1 - std::exp(-io.DeltaTime * 11.0f);
+  light_.x += (target.x - light_.x) * follow;
+  light_.y += (target.y - light_.y) * follow;
+
+  // The flashlight takes a moment to light up when the program starts.
+  age_ += std::min(io.DeltaTime, 0.05f);
+  constexpr std::array<std::pair<f32, f32>, 6> kStart = {
+      {{0.12f, 0.0f}, {0.18f, 0.75f}, {0.30f, 0.10f}, {0.36f, 0.85f}, {0.44f, 0.35f}, {0.0f, 1.0f}}};
+  f32 power = 1.0f;
+  for (const auto& [until, value] : kStart) {
+    if (age_ < until) {
+      power = value;
+      break;
+    }
+  }
+  return {light_, 560.0f * scale, power};
 }
 
 bool Launcher::Draw(ImGuiIO& io) {
@@ -150,130 +150,198 @@ bool Launcher::Draw(ImGuiIO& io) {
     focus_ = true;
   }
 
-  const f32 scale = std::max(std::min(io.DisplaySize.x / 1280.0f, io.DisplaySize.y / 720.0f), 0.5f);
-  const f32 width = 640.0f * scale;
+  scale_ = std::max(std::min(io.DisplaySize.x / 1280.0f, io.DisplaySize.y / 720.0f), 0.5f);
+  const f32 scale = scale_;
+  const f32 margin = 40.0f * scale;
+  const f32 width = (page_ == Page::kSettings ? 700.0f : 460.0f) * scale;
+  const art::Light light = MoveLight(io, scale);
 
-  ImGui::PushFont(font_, 23.0f * scale);
-  const std::array<std::pair<ImGuiCol, ImVec4>, 16> colors = {{
-      {ImGuiCol_WindowBg, kBackground},
-      {ImGuiCol_Text, kPaper},
-      {ImGuiCol_Button, kControl},
-      {ImGuiCol_ButtonHovered, kRed},
-      {ImGuiCol_ButtonActive, kRedBright},
-      {ImGuiCol_FrameBg, kControl},
-      {ImGuiCol_FrameBgHovered, {0.18f, 0.17f, 0.17f, 1.0f}},
-      {ImGuiCol_FrameBgActive, {0.22f, 0.20f, 0.20f, 1.0f}},
-      {ImGuiCol_PopupBg, {0.08f, 0.08f, 0.08f, 1.0f}},
-      {ImGuiCol_Header, kRed},
-      {ImGuiCol_HeaderHovered, kRed},
-      {ImGuiCol_HeaderActive, kRedBright},
-      {ImGuiCol_SliderGrab, kRed},
-      {ImGuiCol_SliderGrabActive, kRedBright},
-      {ImGuiCol_CheckMark, kRedBright},
-      {ImGuiCol_PlotHistogram, kRed},
+  ImGui::PushFont(fonts_.medium, 25.0f * scale);
+  const std::array<std::pair<ImGuiCol, ImVec4>, 18> colors = {{
+      {ImGuiCol_WindowBg, {0, 0, 0, 1}},
+      {ImGuiCol_Text, art::kBone},
+      {ImGuiCol_Button, art::kNoticeDark},
+      {ImGuiCol_ButtonHovered, art::kNoticeDeep},
+      {ImGuiCol_ButtonActive, art::kNoticeDeep},
+      {ImGuiCol_FrameBg, art::kNoticeDark},
+      {ImGuiCol_FrameBgHovered, art::kNoticeDeep},
+      {ImGuiCol_FrameBgActive, art::kNoticeDeep},
+      {ImGuiCol_PopupBg, art::kNoticeDeep},
+      {ImGuiCol_Border, {0, 0, 0, 0}},
+      {ImGuiCol_Header, art::kNotice},
+      {ImGuiCol_HeaderHovered, art::kNotice},
+      {ImGuiCol_HeaderActive, art::kNotice},
+      {ImGuiCol_SliderGrab, art::kBone},
+      {ImGuiCol_SliderGrabActive, art::kBone},
+      {ImGuiCol_CheckMark, art::kBone},
+      {ImGuiCol_TextSelectedBg, art::kNotice},
+      {ImGuiCol_NavCursor, by_mouse_ ? ImVec4{0, 0, 0, 0} : art::kBone},
   }};
   for (const auto& [index, color] : colors) {
     ImGui::PushStyleColor(index, color);
   }
-  ImGui::PushStyleColor(ImGuiCol_NavCursor, kPaper);
   ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
   ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
-  ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 3.0f * scale);
+  ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
+  ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding, 0.0f);
+  ImGui::PushStyleVar(ImGuiStyleVar_GrabRounding, 0.0f);
   ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
-  ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(14.0f * scale, 10.0f * scale));
-  ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(10.0f * scale, 12.0f * scale));
+  ImGui::PushStyleVar(ImGuiStyleVar_GrabMinSize, 14.0f * scale);
+  ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(12.0f * scale, 7.0f * scale));
+  ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(10.0f * scale, 10.0f * scale));
 
   ImGui::SetNextWindowPos({0, 0});
   ImGui::SetNextWindowSize(io.DisplaySize);
   ImGui::Begin("Launcher", nullptr,
                ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove |
                    ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBringToFrontOnFocus);
-  ImGui::SetCursorPos({(io.DisplaySize.x - width) / 2, io.DisplaySize.y * 0.17f});
+  ImDrawList* list = ImGui::GetWindowDrawList();
+  wall_.Draw(list, io.DisplaySize, scale, light);
+
+  // The notice takes the height that its words had in the last frame.
+  const f32 left = (io.DisplaySize.x - 1280.0f * scale) / 2 + 96.0f * scale;
+  const f32 height = height_[static_cast<size_t>(page_)] * scale;
+  const f32 top = std::max((io.DisplaySize.y - height) / 2 - margin, 0.0f);
+  art::DrawNotice(list, {left, top}, {left + width + 2 * margin, top + height + 2 * margin}, scale,
+                  light);
+
+  ImGui::SetCursorPos({left + margin, top + margin});
   ImGui::BeginGroup();
-  ImGui::PushFont(font_, 58.0f * scale);
-  ImGui::TextUnformatted("CONDEMNED");
-  ImGui::PopFont();
-  ImGui::PushStyleColor(ImGuiCol_Text, kMuted);
+  // The name fills the narrow notice from side to side.
+  constexpr const char* kName = "CONDEMNED";
+  const f32 name_width = 460.0f * scale;
+  const f32 name_size =
+      100.0f * name_width / fonts_.bold->CalcTextSizeA(100.0f, 10000.0f, 0.0f, kName).x;
+  ImVec2 at = ImGui::GetCursorScreenPos();
+  list->AddText(fonts_.bold, name_size, {at.x, at.y - name_size * 0.16f},
+                ImGui::GetColorU32(art::kBone), kName);
+  ImGui::Dummy({width, name_size * 0.74f});
+  ImGui::PushFont(fonts_.medium, 30.0f * scale);
   ImGui::TextUnformatted("Criminal Origins");
-  ImGui::PopStyleColor();
-  ImGui::Dummy({width, 22.0f * scale});
+  ImGui::PopFont();
+  ImGui::Dummy({width, 10.0f * scale});
+  const Page drawn = page_;
   switch (page_) {
     case Page::kInstall: DrawInstall(width); break;
     case Page::kMain: DrawMain(width); break;
     case Page::kSettings: DrawSettings(width); break;
   }
   ImGui::EndGroup();
+  height_[static_cast<size_t>(drawn)] = ImGui::GetItemRectSize().y / scale;
   ImGui::End();
 
-  ImGui::PopStyleVar(6);
-  ImGui::PopStyleColor(static_cast<int>(colors.size()) + 1);
+  ImGui::PopStyleVar(9);
+  ImGui::PopStyleColor(static_cast<int>(colors.size()));
   ImGui::PopFont();
   return true;
 }
 
+bool Launcher::Item(Text text, f32 width) {
+  const f32 size = 40.0f * scale_;
+  const f32 height = 52.0f * scale_;
+  const ImVec2 at = ImGui::GetCursorScreenPos();
+  ImGui::PushID(static_cast<int>(text));
+  ImGui::PushStyleColor(ImGuiCol_NavCursor, IM_COL32(0, 0, 0, 0));  // The bar shows the choice.
+  const bool pressed = ImGui::InvisibleButton("item", {width, height}, ImGuiButtonFlags_EnableNav);
+  ImGui::PopStyleColor();
+  ImGui::PopID();
+  const bool selected = by_mouse_ ? ImGui::IsItemHovered() : ImGui::IsItemFocused();
+  if (ImGui::IsItemFocused()) {
+    selected_y_ = at.y + height / 2;
+  }
+  ImDrawList* list = ImGui::GetWindowDrawList();
+  if (selected) {
+    // Wider than the words, which stay in line with the name above.
+    list->AddRectFilled({at.x - 14 * scale_, at.y}, {at.x + width + 14 * scale_, at.y + height},
+                        ImGui::GetColorU32(art::kBone));
+  }
+  list->AddText(fonts_.bold, size, {at.x, at.y + (height - size) / 2 - scale_},
+                ImGui::GetColorU32(selected ? art::kNotice : art::kBone), GetText(text));
+  return pressed;
+}
+
 void Launcher::DrawInstall(f32 width) {
   const f32 wrap = ImGui::GetCursorPosX() + width;
-  ImGui::PushTextWrapPos(wrap);
   if (install_.GetState() == GameInstall::State::kRunning) {
     const f32 progress = install_.GetProgress();
-    ImGui::TextUnformatted(progress > 0 ? "Copying the game files..." : "Checking the disc...");
-    ImGui::ProgressBar(progress, {width, 0});
-    ImGui::PopTextWrapPos();
-    if (ImGui::Button("Cancel", {width, 0})) {
+    ImGui::TextUnformatted(GetText(progress > 0 ? Text::kCopying : Text::kChecking));
+    const ImVec2 at = ImGui::GetCursorScreenPos();
+    const f32 height = 22.0f * scale_;
+    ImDrawList* list = ImGui::GetWindowDrawList();
+    list->AddRectFilled(at, {at.x + width, at.y + height}, ImGui::GetColorU32(art::kNoticeDeep));
+    list->AddRectFilled(at, {at.x + width * progress, at.y + height},
+                        ImGui::GetColorU32(art::kBone));
+    ImGui::Dummy({width, height + 10 * scale_});
+    if (Item(Text::kCancel, width)) {
       install_.Stop();
       focus_ = true;
     }
     return;
   }
-  ImGui::TextUnformatted(
-      "Choose the disc image (ISO) of your own Xbox 360 copy, USA and Europe version. The game "
-      "files are copied once and take about 3.5 GB. The image is not needed after that.");
   if (install_.GetState() == GameInstall::State::kFailed) {
-    ImGui::PushStyleColor(ImGuiCol_Text, kError);
-    ImGui::TextUnformatted(install_.GetError().c_str());
-    ImGui::PopStyleColor();
+    // On a light block, so it is the first thing to read.
+    const std::string error = install_.GetError();
+    const f32 pad = 14.0f * scale_;
+    const ImVec2 at = ImGui::GetCursorScreenPos();
+    const f32 text_width = width - 2 * pad;
+    const ImVec2 size = ImGui::CalcTextSize(error.c_str(), nullptr, false, text_width);
+    ImDrawList* list = ImGui::GetWindowDrawList();
+    list->AddRectFilled(at, {at.x + width, at.y + size.y + 2 * pad},
+                        ImGui::GetColorU32(art::kBone));
+    list->AddText(ImGui::GetFont(), ImGui::GetFontSize(), {at.x + pad, at.y + pad},
+                  ImGui::GetColorU32(art::kInk), error.c_str(), nullptr, text_width);
+    ImGui::Dummy({width, size.y + 2 * pad});
   }
+  ImGui::PushTextWrapPos(wrap);
+  ImGui::TextUnformatted(GetText(Text::kChooseHelp));
   ImGui::PopTextWrapPos();
-  if (FirstItem first(focus_); ImGui::Button("Choose disc image", {width, 0})) {
+  ImGui::Dummy({width, 4 * scale_});
+  if (FirstItem first(focus_); Item(Text::kChooseImage, width)) {
     ChooseImage();
   }
-  if (ImGui::Button("Quit", {width, 0})) {
+  if (Item(Text::kQuit, width)) {
     rex::app::RequestShutdown(0);
   }
 }
 
 void Launcher::DrawMain(f32 width) {
-  if (FirstItem first(focus_); ImGui::Button("Play", {width, 0})) {
+  if (FirstItem first(focus_); Item(Text::kPlay, width)) {
     finished_ = true;
   }
-  if (ImGui::Button("Settings", {width, 0})) {
+  if (Item(Text::kSettings, width)) {
     page_ = Page::kSettings;
     focus_ = true;
   }
-  if (ImGui::Button("Quit", {width, 0})) {
+  if (Item(Text::kQuit, width)) {
     rex::app::RequestShutdown(0);
   }
 }
 
 void Launcher::DrawSettings(f32 width) {
-  const f32 column = width * 0.4f;  // From the left of the group.
-  const auto label = [&](const char* text) {
+  const f32 column = width * 0.42f;  // From the left of the group.
+  const auto label = [&](Text text) {
     ImGui::AlignTextToFramePadding();
-    ImGui::TextUnformatted(text);
+    ImGui::TextUnformatted(GetText(text));
     ImGui::SameLine(column);
-    ImGui::SetNextItemWidth(width * 0.6f);
+    ImGui::SetNextItemWidth(width - column);
+  };
+  const auto follow = [&] {
+    if (ImGui::IsItemFocused()) {
+      selected_y_ = (ImGui::GetItemRectMin().y + ImGui::GetItemRectMax().y) / 2;
+    }
   };
 
   if (auto found = REX_SETTINGS().Find("kernel.user_language"); found) {
     rex::SettingBase& language = **found;
     const std::string current = language.GetText();
-    const char* name = "Other";
-    for (const Language& entry : kLanguages) {
+    const char* name = GetLanguages().front().name;
+    for (const Language& entry : GetLanguages()) {
       name = current == entry.id ? entry.name : name;
     }
-    label("Game language");
-    if (ImGui::BeginCombo("##language", name)) {
-      for (const Language& entry : kLanguages) {
+    label(Text::kLanguage);
+    const bool open = ImGui::BeginCombo("##language", name);
+    if (open) {
+      for (const Language& entry : GetLanguages()) {
         if (ImGui::Selectable(entry.name, current == entry.id)) {
           static_cast<void>(language.SetText(rex::SettingLayer::kRuntime, entry.id));
         }
@@ -282,20 +350,23 @@ void Launcher::DrawSettings(f32 width) {
         }
       }
       ImGui::EndCombo();
+    } else {
+      follow();
     }
   }
 
   f32 sensitivity = static_cast<f32>(controls_.mouse_sensitivity.Get());
-  label("Mouse sensitivity");
+  label(Text::kSensitivity);
   if (ImGui::SliderFloat("##sensitivity", &sensitivity, 0.1f, 5.0f, "%.2f",
                          ImGuiSliderFlags_Logarithmic | ImGuiSliderFlags_AlwaysClamp)) {
     Choose(controls_.mouse_sensitivity, static_cast<f64>(sensitivity));
   }
+  follow();
 
   const std::string card = settings_.graphics_card.Get();
   const GraphicsCard* used = FindGraphicsCard(card);
-  label("Graphics card");
-  if (ImGui::BeginCombo("##card", used ? used->name.c_str() : "None found")) {
+  label(Text::kCard);
+  if (ImGui::BeginCombo("##card", used ? used->name.c_str() : GetText(Text::kNoCard))) {
     for (const GraphicsCard& entry : GetGraphicsCards()) {
       ImGui::PushID(entry.index);
       if (ImGui::Selectable(entry.name.c_str(), &entry == used)) {
@@ -307,34 +378,36 @@ void Launcher::DrawSettings(f32 width) {
       ImGui::PopID();
     }
     ImGui::EndCombo();
+  } else {
+    follow();
   }
 
   auto& fullscreen = ui_.GetSettings().fullscreen;
   bool full = fullscreen.Get();
-  label("Fullscreen");
+  label(Text::kFullscreen);
   if (ImGui::Checkbox("##fullscreen", &full)) {
     Choose(fullscreen, full);
   }
+  follow();
 
   bool show = settings_.show.Get();
-  label("Show this window first");
+  label(Text::kShowFirst);
   if (ImGui::Checkbox("##show", &show)) {
     Choose(settings_.show, show);
   }
+  follow();
   if (!show) {
-    ImGui::PushStyleColor(ImGuiCol_Text, kMuted);
     ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + width);
-    ImGui::TextUnformatted("The game will start directly. To see this window again, press Escape "
-                           "in its main menu and choose Launcher.");
+    ImGui::TextUnformatted(GetText(Text::kShowFirstHelp));
     ImGui::PopTextWrapPos();
-    ImGui::PopStyleColor();
   }
 
+  ImGui::Dummy({width, 4 * scale_});
   bool back = ImGui::IsKeyPressed(ImGuiKey_Escape, false) && !ImGui::IsAnyItemActive() &&
               !ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopup);
   {
     FirstItem first(focus_);
-    back |= ImGui::Button("Back", {width, 0});
+    back |= Item(Text::kBack, width);
   }
   if (back) {
     Save();

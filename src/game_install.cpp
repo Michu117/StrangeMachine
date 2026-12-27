@@ -29,10 +29,6 @@ constexpr size_t kChunkSize = 4 * 1024 * 1024;
 // Room to leave on the disk for saves and shader caches.
 constexpr u64 kSpareSpace = 512ull * 1024 * 1024;
 
-rex::Result<void> Error(std::string message) {
-  return rex::Err<void>(rex::ErrorCategory::kRuntime, std::move(message));
-}
-
 bool IsSafeName(std::string_view name) {
   return !name.empty() && name != "." && name != ".." &&
          name.find_first_of(std::string_view("/\\:\0", 4)) == std::string_view::npos;
@@ -40,31 +36,6 @@ bool IsSafeName(std::string_view name) {
 
 bool IsFolder(const rex::filesystem::ContainerNode& node) {
   return rex::HasFlags(node.info.attributes, rex::filesystem::FileAttributes::kDirectory);
-}
-
-rex::Result<void> CheckExecutable(const rex::filesystem::IContainerImage& image) {
-  const auto* node = image.Find("default.xex");
-  if (!node) {
-    return Error("This is not an Xbox 360 game disc: it has no default.xex.");
-  }
-  constexpr std::string_view kWrongVersion =
-      "This disc is not the supported version. Use Condemned: Criminal Origins for Xbox 360, "
-      "the USA and Europe disc.";
-  if (node->info.size != kExecutableSize) {
-    return Error(std::string(kWrongVersion));
-  }
-  std::vector<u8> data(kExecutableSize);
-  for (size_t offset = 0; offset < data.size();) {
-    const auto read = image.Read(*node, offset, std::span(data).subspan(offset));
-    if (!read || *read == 0) {
-      return Error("The disc image cannot be read. It may be damaged.");
-    }
-    offset += *read;
-  }
-  if (rex::HashXXH3(data) != kExecutableHash) {
-    return Error(std::string(kWrongVersion));
-  }
-  return rex::Ok();
 }
 
 }  // namespace
@@ -95,7 +66,7 @@ void GameInstall::Start(fs::path image, fs::path folder) {
         return;
       }
       std::scoped_lock lock(mutex_);
-      error_ = result.error().message;
+      error_ = result.error();
     }
     state_ = result ? State::kDone : State::kFailed;
   });
@@ -115,24 +86,44 @@ f32 GameInstall::GetProgress() const {
 
 std::string GameInstall::GetError() const {
   std::scoped_lock lock(mutex_);
-  return error_;
+  return std::vformat(GetText(error_.text), std::make_format_args(error_.first, error_.second));
 }
 
-rex::Result<void> GameInstall::Install(std::stop_token stop, const fs::path& image_path,
+GameInstall::Outcome GameInstall::CheckExecutable(const rex::filesystem::IContainerImage& image) {
+  const auto* node = image.Find("default.xex");
+  if (!node) {
+    return std::unexpected(Error{Text::kWrongDisc});
+  }
+  if (node->info.size != kExecutableSize) {
+    return std::unexpected(Error{Text::kWrongDisc});
+  }
+  std::vector<u8> data(kExecutableSize);
+  for (size_t offset = 0; offset < data.size();) {
+    const auto read = image.Read(*node, offset, std::span(data).subspan(offset));
+    if (!read || *read == 0) {
+      return std::unexpected(Error{Text::kDamaged});
+    }
+    offset += *read;
+  }
+  if (rex::HashXXH3(data) != kExecutableHash) {
+    return std::unexpected(Error{Text::kWrongDisc});
+  }
+  return {};
+}
+
+GameInstall::Outcome GameInstall::Install(std::stop_token stop, const fs::path& image_path,
                                        const fs::path& folder) {
   std::error_code ec;
   if (fs::exists(folder, ec) && !fs::is_empty(folder, ec)) {
-    return Error(std::format("The folder {} exists and is not a finished install. Move it away "
-                             "and try again.",
-                             rex::string::PathToUTF8(folder)));
+    return std::unexpected(Error{Text::kFolderInUse, rex::string::PathToUTF8(folder)});
   }
   rex::filesystem::IFileSystemFactory* files = REX_FILES();
   if (!files) {
-    return Error("The file system module is not running.");
+    return std::unexpected(Error{Text::kInternal});
   }
   auto opened = files->OpenContainer(image_path);
   if (!opened) {
-    return Error("This file is not an Xbox 360 disc image (ISO).");
+    return std::unexpected(Error{Text::kNotADisc});
   }
   const std::unique_ptr<rex::filesystem::IContainerImage> image = std::move(*opened);
   if (auto checked = CheckExecutable(*image); !checked) {
@@ -149,10 +140,9 @@ rex::Result<void> GameInstall::Install(std::stop_token stop, const fs::path& ima
   fs::create_directories(folder.parent_path(), ec);
   const auto space = fs::space(folder.parent_path(), ec);
   if (!ec && space.available < total + kSpareSpace) {
-    return Error(std::format("Not enough disk space. The game needs {:.1f} GB and {:.1f} GB are "
-                             "free.",
-                             static_cast<f64>(total + kSpareSpace) / 1e9,
-                             static_cast<f64>(space.available) / 1e9));
+    return std::unexpected(Error{Text::kNoSpace,
+                                 std::format("{:.1f}", static_cast<f64>(total + kSpareSpace) / 1e9),
+                                 std::format("{:.1f}", static_cast<f64>(space.available) / 1e9)});
   }
 
   fs::path partial = folder;
@@ -160,7 +150,7 @@ rex::Result<void> GameInstall::Install(std::stop_token stop, const fs::path& ima
   fs::remove_all(partial, ec);
   fs::create_directories(partial, ec);
   if (ec) {
-    return Error(std::format("Cannot write to {}.", rex::string::PathToUTF8(partial)));
+    return std::unexpected(Error{Text::kCannotWrite, rex::string::PathToUTF8(partial)});
   }
 
   std::vector<fs::path> paths(nodes.size());
@@ -169,27 +159,26 @@ rex::Result<void> GameInstall::Install(std::stop_token stop, const fs::path& ima
   for (size_t i = 1; i < nodes.size(); ++i) {
     const auto& node = nodes[i];
     if (!IsSafeName(node.info.name)) {
-      return Error("The disc image has a file with an unsafe name.");
+      return std::unexpected(Error{Text::kDamaged});
     }
     // A parent comes before its children.
     paths[i] = paths[node.parent] / rex::string::to_path(node.info.name);
     if (IsFolder(node)) {
       fs::create_directories(paths[i], ec);
       if (ec) {
-        return Error(std::format("Cannot write {}.", rex::string::PathToUTF8(paths[i])));
+        return std::unexpected(Error{Text::kCannotWrite, rex::string::PathToUTF8(paths[i])});
       }
       continue;
     }
     std::ofstream out(paths[i], std::ios::binary | std::ios::trunc);
     for (u64 offset = 0; offset < node.info.size;) {
       if (stop.stop_requested()) {
-        return Error("Canceled.");
+        return std::unexpected(Error{Text::kInternal})  /* Not shown. */;
       }
       const size_t size = static_cast<size_t>(std::min<u64>(kChunkSize, node.info.size - offset));
       const auto read = image->Read(node, offset, std::span(chunk).first(size));
       if (!read || *read == 0) {
-        return Error(std::format("Cannot read {} from the disc image. It may be damaged.",
-                                 image->GetNodePath(node)));
+        return std::unexpected(Error{Text::kDamaged});
       }
       out.write(reinterpret_cast<const char*>(chunk.data()), static_cast<std::streamsize>(*read));
       offset += *read;
@@ -197,17 +186,16 @@ rex::Result<void> GameInstall::Install(std::stop_token stop, const fs::path& ima
     }
     out.close();
     if (!out) {
-      return Error(std::format("Cannot write {}. The disk may be full.",
-                               rex::string::PathToUTF8(paths[i])));
+      return std::unexpected(Error{Text::kCannotWrite, rex::string::PathToUTF8(paths[i])});
     }
   }
 
   fs::remove(folder, ec);  // Only an empty folder can be here.
   fs::rename(partial, folder, ec);
   if (ec) {
-    return Error(std::format("Cannot create {}.", rex::string::PathToUTF8(folder)));
+    return std::unexpected(Error{Text::kCannotWrite, rex::string::PathToUTF8(folder)});
   }
-  return rex::Ok();
+  return {};
 }
 
 }  // namespace condemned

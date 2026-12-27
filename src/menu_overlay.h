@@ -9,6 +9,8 @@
 #include <rex/types.h>
 #include <rex/ui/ui_system.h>
 
+#include "launcher_art.h"
+
 namespace condemned {
 
 // The menus are laid out on a canvas of this size.
@@ -20,6 +22,9 @@ class MenuOverlay final : public rex::ui::DialogBase {
   // The function runs when the player asks for the launcher in the quit question.
   explicit MenuOverlay(std::function<void()> open_launcher)
       : open_launcher_(std::move(open_launcher)) {}
+
+  // UI thread, before the overlay is shown.
+  void SetFonts(art::Fonts fonts) { fonts_ = fonts; }
 
   // Any thread. Position on the menu canvas.
   void ShowPointer(f32 x, f32 y);
@@ -55,6 +60,7 @@ class MenuOverlay final : public rex::ui::DialogBase {
   bool quit_ready_ = false;  // The keys that opened the question were released.
   QuitChoice quit_choice_ = QuitChoice::kQuit;
   std::function<void()> open_launcher_;
+  art::Fonts fonts_;
 };
 
 }  // namespace condemned

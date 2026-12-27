@@ -105,7 +105,8 @@ class CondemnedApp : public rex::app::TitleApp {
     }
     condemned::OpenFrameLog(stats_.frame_log.Get());
     if (GetUI().HasWindow()) {
-      launcher_font_ = condemned::Launcher::AddFont(GetUI());
+      fonts_ = condemned::art::AddFonts(GetUI());
+      overlay_.SetFonts(fonts_);
     }
     card_ = condemned::FindGraphicsCard(launcher_settings_.graphics_card.Get());
     const auto text = [](std::string_view name) {
@@ -144,7 +145,7 @@ class CondemnedApp : public rex::app::TitleApp {
     if (!GetUI().HasWindow() || (!show && condemned::IsGameFolder(folder))) {
       return;
     }
-    condemned::Launcher launcher(GetUI(), launcher_font_, launcher_settings_, controls_, folder);
+    condemned::Launcher launcher(GetUI(), fonts_, launcher_settings_, controls_, folder);
     if (!GetArgs().empty()) {
       launcher.Install(rex::string::to_path(GetArgs().front()));
     }
@@ -184,7 +185,7 @@ class CondemnedApp : public rex::app::TitleApp {
   condemned::LauncherSettings launcher_settings_;
   condemned::StatsSettings stats_;
   rex::ScopeGuard card_guard_;
-  ImFont* launcher_font_ = nullptr;
+  condemned::art::Fonts fonts_;
   const condemned::GraphicsCard* card_ = nullptr;
   static inline bool play_now_ = false;  // Outlives the app when the systems start again.
   bool open_launcher_ = false;  // UI thread. The player asked for it in the quit question.

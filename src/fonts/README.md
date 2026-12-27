@@ -1,3 +1,3 @@
-`Roboto-Medium.ttf` by Christian Robertson, Apache License 2.0
-(https://fonts.google.com/specimen/Roboto, https://www.apache.org/licenses/LICENSE-2.0).
-Copied from Dear ImGui (`misc/fonts`). Built into the program for the launcher.
+Barlow Condensed by The Barlow Project Authors (https://github.com/jpt/barlow), SIL Open Font
+License 1.1, see `OFL.txt`. Copied from https://github.com/google/fonts. Built into the program for
+the launcher and the quit question.

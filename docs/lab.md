@@ -13,6 +13,7 @@ program can still read and write the user's files.
 
 ```
 tools/lab/lab.sh -t 40 -s 10,20,35 -k actions.txt -- ./program --args
+# -r 800x600 changes the size of the screen, 1280x720 by default.
 ```
 
 Each run writes `program.log`, `audio.wav`, `shot-*.png`, `lab.log` and

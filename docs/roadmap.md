@@ -51,6 +51,7 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
 - [ ] Resolution, fullscreen, ultrawide, FOV and shadow quality
 - [ ] More than 45 FPS, checking physics, animations and scripts
 - [x] Graphics card in the launcher, the dedicated one by default
+- [x] Launcher and quit question in the five languages of the disc, with their own look
 - [ ] Resolution in the launcher
 - [ ] Gamepad in the launcher
 - [x] Choose the exact shader math by graphics card in the program, not in `tools/play.sh`

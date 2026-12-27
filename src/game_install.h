@@ -3,13 +3,19 @@
 #pragma once
 
 #include <atomic>
+#include <expected>
 #include <filesystem>
 #include <mutex>
 #include <string>
 #include <thread>
 
-#include <rex/result.h>
 #include <rex/types.h>
+
+#include "text.h"
+
+namespace rex::filesystem {
+class IContainerImage;
+}
 
 namespace condemned {
 
@@ -31,17 +37,25 @@ class GameInstall {
 
   State GetState() const { return state_; }
   f32 GetProgress() const;
-  std::string GetError() const;
+  std::string GetError() const;  // In the language of the launcher.
 
  private:
-  rex::Result<void> Install(std::stop_token stop, const std::filesystem::path& image,
-                            const std::filesystem::path& folder);
+  struct Error {
+    Text text;
+    std::string first = {};
+    std::string second = {};
+  };
+  using Outcome = std::expected<void, Error>;
+
+  static Outcome CheckExecutable(const rex::filesystem::IContainerImage& image);
+  Outcome Install(std::stop_token stop, const std::filesystem::path& image,
+                  const std::filesystem::path& folder);
 
   std::atomic<State> state_{State::kIdle};
   std::atomic<u64> bytes_done_{0};
   std::atomic<u64> bytes_total_{0};
   mutable std::mutex mutex_;
-  std::string error_;
+  Error error_{Text::kInternal};
   std::jthread thread_;
 };
 

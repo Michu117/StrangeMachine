@@ -11,5 +11,6 @@ Project notes, not legal advice.
 - Condemned 2 Recomp: BSD-3-Clause. Keep its copyright notice if code is reused.
 - NocturneRecomp: MIT. Same rule.
 - OpenCE: AGPL-3.0. Do not copy its code here.
-- Roboto font in `src/fonts`: Apache-2.0, built into the program.
+- Barlow Condensed font in `src/fonts`: SIL Open Font License 1.1, built into the program. A binary
+  release must include `src/fonts/OFL.txt`.
 - Game data and generated C++: never in this repository.

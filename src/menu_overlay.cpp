@@ -8,16 +8,17 @@
 
 #include <rex/app/app.h>
 
+#include "text.h"
+
 namespace condemned {
 namespace {
 
 constexpr ImU32 kPaper = IM_COL32(196, 186, 160, 255);
 constexpr ImU32 kInk = IM_COL32(30, 26, 22, 255);
-constexpr ImU32 kRed = IM_COL32(150, 24, 20, 255);
 constexpr ImU32 kShade = IM_COL32(0, 0, 0, 170);
 
-void DrawCentered(ImDrawList* list, ImVec2 center, f32 size, ImU32 color, const char* text) {
-  ImFont* font = ImGui::GetFont();
+void DrawCentered(ImDrawList* list, ImFont* font, ImVec2 center, f32 size, ImU32 color,
+                  const char* text) {
   const ImVec2 extent = font->CalcTextSizeA(size, 10000.0f, 0.0f, text);
   list->AddText(font, size, {center.x - extent.x / 2, center.y - extent.y / 2}, color, text);
 }
@@ -72,14 +73,17 @@ void MenuOverlay::DrawQuit(ImGuiIO& io, f32 left, f32 top, f32 scale) {
   };
   ImDrawList* list = ImGui::GetForegroundDrawList();
   list->AddRectFilled({0, 0}, io.DisplaySize, kShade);
-  list->AddRectFilled(at(400, 270), at(880, 450), kPaper);
-  list->AddRect(at(400, 270), at(880, 450), kInk, 0, 0, 3 * scale);
-  DrawCentered(list, at(640, 320), 34 * scale, kInk, "Quit to desktop?");
+  const ImVec2 a = at(370, 252);
+  const ImVec2 b = at(910, 468);
+  art::DrawNotice(list, a, b, scale, {at(640, 330), 500 * scale});
+  const ImU32 bone = ImGui::GetColorU32(art::kBone);
+  const ImU32 red = ImGui::GetColorU32(art::kNotice);
+  DrawCentered(list, fonts_.bold, at(640, 318), 44 * scale, bone, GetText(Text::kQuitQuestion));
 
   bool accepted = false;
-  const auto button = [&](f32 x, const char* text, QuitChoice choice) {
-    const ImVec2 a = at(x, 370);
-    const ImVec2 b = at(x + 150, 425);
+  const auto button = [&](f32 x, Text text, QuitChoice choice) {
+    const ImVec2 a = at(x, 376);
+    const ImVec2 b = at(x + 152, 428);
     const bool hovered = inside(a, b);
     if (hovered && (io.MouseDelta.x != 0 || io.MouseDelta.y != 0)) {
       quit_choice_ = choice;
@@ -90,13 +94,14 @@ void MenuOverlay::DrawQuit(ImGuiIO& io, f32 left, f32 top, f32 scale) {
     }
     const bool selected = quit_choice_ == choice;
     if (selected) {
-      list->AddRect(a, b, kRed, 8 * scale, 0, 3 * scale);
+      list->AddRectFilled(a, b, bone);
     }
-    DrawCentered(list, at(x + 75, 397), 28 * scale, selected ? kRed : kInk, text);
+    DrawCentered(list, fonts_.bold, at(x + 76, 401), 32 * scale, selected ? red : bone,
+                 GetText(text));
   };
-  button(415, "Quit", QuitChoice::kQuit);
-  button(565, "Launcher", QuitChoice::kLauncher);
-  button(715, "Cancel", QuitChoice::kCancel);
+  button(402, Text::kQuit, QuitChoice::kQuit);
+  button(564, Text::kLauncher, QuitChoice::kLauncher);
+  button(726, Text::kCancel, QuitChoice::kCancel);
 
   if (!quit_ready_) {
     return;

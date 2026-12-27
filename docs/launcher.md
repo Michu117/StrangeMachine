@@ -16,6 +16,22 @@ Escape in the main menu of the game asks whether to quit, and its Launcher butto
 the game and comes back to this window. It works with the last option off too. The program does not
 restart its process for this, because the SDK cannot do that under gamescope.
 
+## Look
+
+A red condemnation notice nailed to a tiled wall in the dark. A flashlight follows the mouse, or
+rests beside the selected item when the keyboard is used. `src/launcher_art.cpp` draws all of it
+with code: no picture, and nothing from the game. The quit question in the game uses the same notice.
+The font is Barlow Condensed. The layout scales with the window and was checked from 640x480 to
+2560x1080.
+
+## Languages
+
+The texts are in `src/text.cpp`, one row for each text, in the five languages of the disc: English,
+French, German, Spanish and Italian. They follow the game language, which is English until the
+player changes it, and a change shows at once. A new text needs an entry in `Text` and a row at the
+same place; the build fails when the counts differ. Details of an error that come from the system
+stay in the language of the system.
+
 ## Install
 
 `src/game_install.cpp` opens the image with the SDK's container reader. It requires the size and

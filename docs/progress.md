@@ -197,6 +197,9 @@ AppImage, then more than 45 FPS and field of view.
 - **Graphics card:** done. The dedicated card is the default and the launcher can change it. Checked
   in the lab with both cards: default, command line, saved choice, and a change from NVIDIA to Intel
   followed by the game, the launcher and the game again.
+- **Look and languages of the launcher:** done. Checked in the lab: every page, both error blocks, a
+  full install identical to the first one, a language change while open, the quit question, starting
+  the game, and five screen sizes. The translations have not been read by native speakers.
 
 ## Crashes
 
