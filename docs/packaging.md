@@ -51,9 +51,20 @@ the disc), `program/` (the made game), `user/` (saves), `logs/` (see [Logs](#log
 
 ## Tested
 
-2026-12-27, the local package with the game inside, in clean containers on the Intel GPU: Debian 13,
-Fedora 42 and Ubuntu 24.04 show the launcher and reach the title screen of the game. Without sound, gamepad,
-FUSE or an NVIDIA card, which these containers do not have.
+2026-12-27, v0.4.0 (89 MB), from the disc image to the title screen in clean containers without compiler and
+network, on the Intel GPU:
+
+| System | Disc copied | Game ready | Second start |
+| --- | --- | --- | --- |
+| Debian 13 | 4 s | 7 min 38 s | title screen |
+| Fedora 42 | 4 s | 7 min 38 s | title screen |
+| Ubuntu 24.04 | 4 s | 8 min 57 s | title screen |
+
+The three ran at the same time, each with 6 of the 20 threads of an i7 laptop. The game alone, with 18 jobs,
+took 2 min 45 s. The last package differs from the one of the whole installation only in `AppRun`, and its
+second start was tested again. On the development system the AppImage mounts through FUSE, and the game starts
+from that mount with the RTX 3050. Also tested in the lab: cancel, retry, and a compiler that fails. The containers have no sound, gamepad
+or NVIDIA card.
 
 The game keeps the memory of the console in `/dev/shm`. Where that is tiny, as the 64 MB of a container,
 it stops with a bus error (exit 135).

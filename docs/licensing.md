@@ -16,7 +16,6 @@ Project notes, not legal advice.
 - Game data and generated C++: never in this repository.
 - Releases contain no recompiled game code either (decision of the owner, 2026-12-27). The AppImage
   brings the recompiler and a compiler, and makes the game from the player's disc on their computer.
-- An AppImage made by `tools/package/package.sh` today does contain that code. It is for local tests:
-  do not publish it.
-- A release with the recompiler must follow the GPL for the `rexglue` tool (a separate program), and
-  include the licences of LLVM and libstdc++.
+- `tools/package/package.sh` searches the finished package for generated code and fails when it finds any.
+- The AppImage brings the GPL `rexglue` tool as a separate program, and the licences of the SDK, the
+  compiler and its libraries. The release notes link to the source of the exact SDK version.
