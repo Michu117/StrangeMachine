@@ -81,8 +81,11 @@ After the installation, `vm.py save installed` with the machine stopped, and `vm
 no test needs another installation. `tools/windows/vm/test.sh` installs and starts the game there.
 
 It has no graphics card. Without one the program uses WARP, the software renderer of Direct3D 12, at about one
-picture per second. The game loads a level in small steps between pictures, so there a level takes many minutes.
-That looks like a hang and is not: the count of reads of the process keeps growing.
+picture per second.
+
+**No level was reached in this machine.** A new game stayed at the loading screen for more than seven minutes, until the
+test was stopped (2026-12-27). The process kept reading its files, slowly, so the software renderer is the likely
+cause, but this is not proven. With Proton and an RTX 3050 the same `.exe` and the same `game.dll` load the level.
 
 | Tested in Windows 11 (26200), 16 processors, 8 GB, v0.5.0 | Result |
 | --- | --- |
@@ -100,6 +103,6 @@ in shorter runs with 14 GB.
 
 ## To do
 
-- Try a real graphics card on a real Windows.
+- Try a real graphics card on a real Windows, above all that a level loads.
 - The precise shader math for NVIDIA was only checked with Vulkan on Linux.
 - The title of the window is still the one of the SDK.
