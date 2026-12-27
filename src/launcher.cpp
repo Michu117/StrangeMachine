@@ -390,24 +390,30 @@ void Launcher::DrawSettings(f32 width) {
   }
 
   // The game draws 1280x720. The driver can draw whole multiples of that.
-  const auto resolution_name = [](i32 scale) {
-    std::string name = std::to_string(1280 * scale) + " x " + std::to_string(720 * scale);
-    return scale == 1 ? name + " (" + GetText(Text::kOriginal) + ")" : name;
+  const auto resolution_name = [](i32 choice) {
+    const ResolutionScale scale = kResolutions[static_cast<size_t>(choice - 1)];
+    std::string name = std::to_string(1280 * scale.x) + " x " + std::to_string(720 * scale.y);
+    return choice == 1 ? name + " (" + GetText(Text::kOriginal) + ")" : name;
   };
   const i32 resolution = settings_.resolution.Get();
   label(Text::kResolution);
   if (ImGui::BeginCombo("##resolution", resolution_name(resolution).c_str())) {
-    for (i32 scale = 1; scale <= 3; ++scale) {
-      if (ImGui::Selectable(resolution_name(scale).c_str(), scale == resolution)) {
-        Choose(settings_.resolution, scale);
+    for (i32 choice = 1; choice <= static_cast<i32>(kResolutions.size()); ++choice) {
+      if (ImGui::Selectable(resolution_name(choice).c_str(), choice == resolution)) {
+        Choose(settings_.resolution, choice);
       }
-      if (scale == resolution) {
+      if (choice == resolution) {
         ImGui::SetItemDefaultFocus();
       }
     }
     ImGui::EndCombo();
   } else {
     follow();
+  }
+  if (resolution > 1) {
+    ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + width);
+    ImGui::TextUnformatted(GetText(Text::kResolutionHelp));
+    ImGui::PopTextWrapPos();
   }
 
   auto& fullscreen = ui_.GetSettings().fullscreen;

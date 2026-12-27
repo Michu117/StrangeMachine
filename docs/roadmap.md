@@ -52,7 +52,7 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
 - [ ] More than 45 FPS, checking physics, animations and scripts
 - [x] Graphics card in the launcher, the dedicated one by default
 - [x] Launcher and quit question in the five languages of the disc, with their own look
-- [x] Resolution in the launcher: 720p, 1440p and 4K
+- [x] Resolution in the launcher: 720p, double width, 1440p and 4K
 - [ ] Gamepad in the launcher
 - [x] Choose the exact shader math by graphics card in the program, not in `tools/play.sh`
 - [ ] Find why memory grows 1 to 4 MB per minute in long sessions

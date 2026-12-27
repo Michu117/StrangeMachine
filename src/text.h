@@ -28,6 +28,7 @@ enum class Text {
   kNoCard,
   kResolution,
   kOriginal,
+  kResolutionHelp,
   kControls,
   kDefaultKeys,
   kPressKey,

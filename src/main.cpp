@@ -97,12 +97,14 @@ class CondemnedApp : public rex::app::TitleApp {
     card_guard_ = launcher_settings_.graphics_card.Bind([this, &settings](const std::string& name) {
       condemned::ApplyGraphicsCard(settings, GetCommandLine(), name);
     });
-    resolution_guard_ = launcher_settings_.resolution.Bind([&settings](i32 scale) {
+    resolution_guard_ = launcher_settings_.resolution.Bind([&settings](i32 choice) {
       // Fails for a value from the command line, which wins, and while a driver runs.
-      for (const char* name : {"gpu.resolution_scale_x", "gpu.resolution_scale_y"}) {
-        static_cast<void>(
-            settings.SetText(rex::SettingLayer::kTitle, name, std::to_string(scale)));
-      }
+      const condemned::ResolutionScale scale =
+          condemned::kResolutions[static_cast<size_t>(choice - 1)];
+      static_cast<void>(settings.SetText(rex::SettingLayer::kTitle, "gpu.resolution_scale_x",
+                                         std::to_string(scale.x)));
+      static_cast<void>(settings.SetText(rex::SettingLayer::kTitle, "gpu.resolution_scale_y",
+                                         std::to_string(scale.y)));
     });
     return condemned::SetDefaultKeys(settings);
   }
@@ -122,8 +124,9 @@ class CondemnedApp : public rex::app::TitleApp {
       const auto setting = REX_SETTINGS().Find(name);
       return setting ? (*setting)->GetText() : std::string("unknown");
     };
-    REXLOG_INFO("Graphics device {}, resolution scale {}, texture fetch {}, depth rounding {} and {}",
+    REXLOG_INFO("Graphics device {}, resolution scale {}x{}, texture fetch {}, depth rounding {} and {}",
                 text("gpu.vulkan.device"), text("gpu.resolution_scale_x"),
+                text("gpu.resolution_scale_y"),
                 text("gpu.xenos.texture_fetch"),
                 text("gpu.xenos.depth_float24_round"),
                 text("gpu.xenos.depth_float24_convert_in_pixel_shader"));

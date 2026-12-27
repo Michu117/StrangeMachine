@@ -115,15 +115,20 @@ Its input is `out/lab/walk.txt`, moved to the measured part of each level:
 
 ## Higher resolutions
 
-M03P01 from the start of play, without the 45 FPS limit and with vsync off, window 1920x1080, on mains power.
-One run each, so small differences mean nothing.
+RTX 3050 Laptop, no 45 FPS limit, vsync off, window 1920x1080, mains power, exact shader math. Average
+FPS and the slowest 1 %, one run of 12 s for each value.
 
-| Card | Drawn at | Average FPS | Slowest 1 % | Video memory |
+| Level | 1280x720 | 2560x720 | 2560x1440 | 3840x2160 |
 | --- | --- | --- | --- | --- |
-| RTX 3050 Laptop | 1280x720 | 281 | 146 | 427 MB |
-| RTX 3050 Laptop | 2560x1440 | 107 | 59 | 722 MB |
-| RTX 3050 Laptop | 3840x2160 | 45 | 29 | 1282 MB |
-| Iris Xe | 2560x1440 | 31 | 20 | not measured |
+| M02P01, scene | 142 / 70 | 109 / 51 | 46 / 29 | not measured |
+| M08P01, scene | not repeated | 122 / 71 | 79 / 57 | not measured |
+| M03P01, play | 281 / 146 | not measured | 107 / 59 | 45 / 29 |
 
-2560x1440 leaves room above the limit of 45 on the RTX 3050. 3840x2160 falls below it, and so does the
-Iris Xe at 2560x1440. The other levels have not been measured at these sizes.
+- The game runs at 45, so a slowest 1 % below that shows as stutter. Only 2560x720 stays above it in
+  the heaviest level. M03P01 is the lightest level: an earlier version of this page used it alone and
+  wrongly found room to spare at 2560x1440, and playing there stuttered.
+- With the fast shader math, 2560x1440 gives 68 in M02P01 and 95 in M08P01, but the volumetric lights
+  break into blocks (bug 4 in [progress.md](progress.md)).
+- The Iris Xe gives 31 / 20 at 2560x1440 in M03P01.
+- The first start at a new resolution compiles the shaders again, which is slower and can stutter.
+- Fights are not measured.

@@ -203,6 +203,8 @@ AppImage, then more than 45 FPS and field of view.
 - **Keys and resolution in the launcher:** done. Checked in the lab: changing keys with the keyboard and
   the mouse, exchange, cancel, default keys, saving, a changed key in a level, and 2560x1440 chosen in
   the launcher. Three levels at double resolution showed no picture faults next to the original.
+- **Stutter at higher resolutions:** reported by the user. 2560x1440 is too much for the RTX 3050 in the
+  heavy levels. Added 2560x720, which holds the limit of 45, and a hint in the launcher.
 
 ## Crashes
 

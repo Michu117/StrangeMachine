@@ -54,9 +54,10 @@ of a card can change, and a card that is gone falls back to the dedicated one.
 
 ## Resolution
 
-The game always draws 1280x720. The driver can draw it at whole multiples, so the choices are
-1280x720, 2560x1440 and 3840x2160 (`launcher.resolution` 1 to 3), and the picture is then scaled to
-the window. The default is the original, because slower cards do not hold 45 FPS with more. Figures
+The game always draws 1280x720, also when the console reports 1920x1080. The driver can draw it at
+whole multiples of the width and the height, so the choices are 1280x720, 2560x720, 2560x1440 and
+3840x2160 (`launcher.resolution` 1 to 4), and the picture is then scaled to the window. Doubling only
+the width removes most of the jagged edges and costs much less than doubling both. The default is the original, because slower cards do not hold 45 FPS with more. Figures
 are in [performance.md](performance.md#higher-resolutions). A change needs a new start of the driver,
 like the graphics card. `--gpu.resolution_scale_x` and `_y` on the command line win.
 

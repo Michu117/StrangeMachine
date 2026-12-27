@@ -26,8 +26,18 @@ class LauncherSettings : public rex::SettingOwner {
   REX_SETTING(bool, show, true, "Show the launcher before the game");
   REX_SETTING(std::string, graphics_card, "",
               "Name of the graphics card, empty for the dedicated one");
-  REX_SETTING(i32, resolution, 1, "Resolution, as a multiple of 1280x720", rex::Range{1, 3});
+  REX_SETTING(i32, resolution, 1,
+              "Resolution: 1 is 1280x720, 2 is 2560x720, 3 is 2560x1440, 4 is 3840x2160",
+              rex::Range{1, 4});
 };
+
+// How many times the driver draws the width and the height of 1280x720.
+struct ResolutionScale {
+  i32 x;
+  i32 y;
+};
+// Doubling only the width removes most of the jagged edges for half the work of doubling both.
+inline constexpr std::array<ResolutionScale, 4> kResolutions = {{{1, 1}, {2, 1}, {2, 2}, {3, 3}}};
 
 class Launcher final : public rex::ui::DialogBase {
  public:
