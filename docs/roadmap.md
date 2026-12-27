@@ -59,8 +59,12 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
 - [x] Played by the user with a real Xbox Series pad, works well
 - [x] Choose the exact shader math by graphics card in the program, not in `tools/play.sh`
 - [x] Find why memory grows 1 to 4 MB per minute in long sessions
-- [ ] AppImage, built on an old enough system to run on other distributions, tested on a clean one.
-  Last, so that it is packed and tested once with everything in it
+- [ ] AppImage without game code: it generates and compiles the game from the player's disc. Built on an
+  old enough system to run on other distributions, tested on clean ones
+  - [x] Build in an Ubuntu 24.04 container and package it (with the game inside, for local tests)
+  - [ ] Bundle the recompiler, Clang, lld and the headers, and build the game without anything installed
+  - [ ] First start in the launcher: disc, progress of the build, errors, enough memory and disk
+  - [ ] Test on clean distributions and publish as a release
 - **Done when:** it can be installed, configured and played without a terminal.
 
 ## Phase 5. Windows x64
@@ -96,7 +100,7 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
 - [ ] Review the whole history: no game data, keys or local paths
 - [ ] README with screenshots, requirements, real status and build guide
 - [ ] Third-party notices: SDK, FFmpeg and libmspack (LGPL)
-- [ ] Decide whether to publish source only or executables too
+- [x] Executables are published without game code: the game is generated on the computer of the player
 - [ ] Contribution guide and issue templates
 - **Done when:** the repo is public and someone else can build it with their own ISO.
 
@@ -123,5 +127,5 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
 - The project will be public.
 
 ## Open questions
-- Publish source only, or executables and the APK too? Proposal: start with source only.
+- Android: how to generate the game from the disc there, since the phone has no compiler? Perhaps on a PC.
 - Is a gamepad available to test input?

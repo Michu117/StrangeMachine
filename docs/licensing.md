@@ -14,3 +14,9 @@ Project notes, not legal advice.
 - Barlow Condensed font in `src/fonts`: SIL Open Font License 1.1, built into the program. A binary
   release must include `src/fonts/OFL.txt`.
 - Game data and generated C++: never in this repository.
+- Releases contain no recompiled game code either (decision of the owner, 2026-12-27). The AppImage
+  brings the recompiler and a compiler, and makes the game from the player's disc on their computer.
+- An AppImage made by `tools/package/package.sh` today does contain that code. It is for local tests:
+  do not publish it.
+- A release with the recompiler must follow the GPL for the `rexglue` tool (a separate program), and
+  include the licences of LLVM and libstdc++.

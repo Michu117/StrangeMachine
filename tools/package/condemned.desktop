@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=CondemnedRecomp
+Comment=Native port of Condemned: Criminal Origins, needs your own Xbox 360 disc image
+Exec=condemned
+Icon=condemned
+Terminal=false
+Categories=Game;ActionGame;

@@ -1,0 +1,7 @@
+# The oldest system the released SDK supports, so that the game runs on it and on anything newer.
+FROM docker.io/library/ubuntu:24.04
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      clang-20 lld-20 g++-13 libstdc++-13-dev cmake ninja-build git file binutils ca-certificates pkg-config \
+      libx11-dev libxcb1-dev libx11-xcb-dev libwayland-dev libgtk-3-dev \
+    && ln -s /usr/bin/ld.lld-20 /usr/local/bin/ld.lld && ln -s /usr/bin/clang-20 /usr/local/bin/clang \
+    && ln -s /usr/bin/clang++-20 /usr/local/bin/clang++ && rm -rf /var/lib/apt/lists/*
