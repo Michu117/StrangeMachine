@@ -254,6 +254,11 @@ moves the list with presses of up and down. Checked in the lab with the mouse on
 From 11 to 43 FPS on the Galaxy A56: antialiasing became an option, the veils of light no longer copy the
 screen each time, and the interface thread sleeps. Details in [android.md](android.md).
 
+## Backup of the progress (2026-12-28)
+`tools/lab/backup-test.sh` tests it on a copy of real saves: write, read, restore on a new and on a used
+device, and refuse truncated, changed and hostile files. All pass. Fixed on the way: a restore that was
+cut short lost the progress at the next attempt. The file pickers of the launcher are not tested yet.
+
 ## Crashes
 
 ### 1. Null read at `0x1A4` during boot (fixed)

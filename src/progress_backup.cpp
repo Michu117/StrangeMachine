@@ -248,6 +248,16 @@ rex::Result<void> ProgressBackup::Restore(const fs::path& folder) const {
   const fs::path fresh = folder.parent_path() / "restore-new";
   const fs::path old = folder.parent_path() / "restore-old";
   std::error_code error;
+  // A restore that was cut short left the progress of this device here.
+  for (const auto& entry : fs::directory_iterator(old, error)) {
+    if (!fs::exists(folder / entry.path().filename())) {
+      fs::create_directories(folder, error);
+      fs::rename(entry.path(), folder / entry.path().filename(), error);
+      if (error) {
+        return Fail(error.message());
+      }
+    }
+  }
   fs::remove_all(fresh, error);
   fs::remove_all(old, error);
   for (const auto& [name, data] : entries_) {

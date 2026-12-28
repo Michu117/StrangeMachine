@@ -102,3 +102,10 @@ if (WIN32)
   rexglue_link_host_allocator(strange-machine)
   set_target_properties(strange-machine PROPERTIES OUTPUT_NAME strange-machine)
 endif ()
+
+# cmake --build ... --target condemned-backup-test, see tools/lab/backup-test.sh
+if (NOT ANDROID)
+  add_executable(condemned-backup-test EXCLUDE_FROM_ALL tools/lab/backup_test.cpp src/progress_backup.cpp)
+  target_include_directories(condemned-backup-test PRIVATE src)
+  rexglue_setup_host_library(condemned-backup-test)
+endif ()

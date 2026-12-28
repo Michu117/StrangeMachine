@@ -69,6 +69,12 @@ has the table of buttons; the launcher has a page to change their size, opacity,
   accepts when it is lifted.
 - A pad or a keyboard hides the touch controls, and a finger brings them back.
 
+Checked by touch on the phone with `tools/android/actions.sh` (a picture during each press):
+
+| Works | Not seen yet |
+| --- | --- |
+| walk, run, block, attack, kick, taser, flashlight, the directions of the finishing moves, pause | use, weapon swap, ammunition and forensic tools: they need an object, a firearm or evidence in front; a real finishing move; the final choice |
+
 ## Slow final fight (2026-12-28)
 The player saw the last fight run very slowly. Measured on the same saved game with `fight.sh`:
 
