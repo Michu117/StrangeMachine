@@ -28,6 +28,8 @@ enum class Text {
   kCard,
   kNoCard,
   kResolution,
+  kAntialiasing,
+  kLayeredEffects,
   kOriginal,
   kFrameRate,
   kStutterHelp,

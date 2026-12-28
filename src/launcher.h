@@ -13,6 +13,7 @@
 #include <rex/ui/ui_system.h>
 
 #include "game_config.h"
+#include "screen_copies.h"
 #include "game_build.h"
 #include "game_install.h"
 #include "launcher_art.h"
@@ -31,8 +32,12 @@ class LauncherSettings : public rex::SettingOwner {
   REX_SETTING(std::string, graphics_card, "",
               "Name of the graphics card, empty for the dedicated one");
   REX_SETTING(i32, resolution, 1,
-              "Resolution: 1 is 1280x720, 2 is 2560x720, 3 is 2560x1440, 4 is 3840x2160",
-              rex::Range{1, 4});
+              "Resolution: 1 is 1280x720, 2 is 2560x720, 3 is 2560x1440, 4 is 3840x2160, "
+              "5 is 1024x576, 6 is 896x504",
+              rex::Range{1, 6});
+  REX_SETTING(bool, antialiasing, kDefaultAntialiasing, "Smooth the edges, as the game does");
+  REX_SETTING(bool, layered_effects, kDefaultLayeredEffects,
+              "Veils of light and shadow bend the ones behind them, as the game does");
   REX_SETTING(i32, frame_rate, kOriginalFrameRate, "Frame rate limit of the game",
               rex::Range{30, 240});
   REX_SETTING(i32, field_of_view, kOriginalFieldOfView,
@@ -41,13 +46,23 @@ class LauncherSettings : public rex::SettingOwner {
               rex::Range{1, 3});
 };
 
-// How many times the driver draws the width and the height of 1280x720.
-struct ResolutionScale {
-  i32 x;
-  i32 y;
+// The size that the game draws, and how many times the driver draws its width and its height.
+struct Resolution {
+  i32 width;
+  i32 height;
+  i32 scale_x;
+  i32 scale_y;
 };
 // Doubling only the width removes most of the jagged edges for half the work of doubling both.
-inline constexpr std::array<ResolutionScale, 4> kResolutions = {{{1, 1}, {2, 1}, {2, 2}, {3, 3}}};
+inline constexpr std::array<Resolution, 6> kResolutions = {{{1280, 720, 1, 1},
+                                                            {1280, 720, 2, 1},
+                                                            {1280, 720, 2, 2},
+                                                            {1280, 720, 3, 3},
+                                                            {1024, 576, 1, 1},
+                                                            {896, 504, 1, 1}}};
+// The choices from the smallest to the largest. Their numbers are in the config files of players.
+// The two small ones are for tests: the menus and the borders of the picture still expect 1280x720.
+inline constexpr std::array<i32, 4> kResolutionOrder = {1, 2, 3, 4};
 
 class Launcher final : public rex::ui::DialogBase {
  public:

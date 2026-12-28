@@ -181,3 +181,24 @@ In levels, at 1280x720 with vsync, one run each:
 | M08P01, scene | 120 | 108.4 | 56.0 | 20 ms |
 
 The two M08P01 runs shared the graphics card, so 120 may do better alone.
+
+## Veils of light
+
+The last fight has 21 veils of light and shadow over the trees. A veil multiplies what is behind it by a
+color and bends it a little, and for that the game copies the whole screen before each one. The console
+did this almost for free. Here a copy moves the picture between several textures: with everything as in
+the original, compute work and copies were 20.4 of the 34.6 ms of a frame on the Intel card.
+
+With "Layered light effects" off, the first veil of a group keeps its copy, and the others multiply the
+picture in place through the blending of the card (`src/screen_copies.cpp`). The colors stay the same and
+only the bending of a veil by another is lost: pictures of both look almost equal. It applies only to that
+shader, which is recognised by its code. Copies per frame go from 24 to 4.
+
+`tools/lab/framecost` finds such costs. It is a Vulkan layer that times each pass, draw, compute job and
+copy of four frames:
+
+```
+tools/lab/framecost/run.sh NAME [APP_SETTINGS...]
+tools/lab/framecost/report.py out/lab/framecost/NAME.txt
+```
+The sum on the Intel card changes with its clock; compare the kinds of work, not only the total.

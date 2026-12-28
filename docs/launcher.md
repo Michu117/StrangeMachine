@@ -73,6 +73,12 @@ the width removes most of the jagged edges and costs much less than doubling bot
 are in [performance.md](performance.md#higher-resolutions). A change needs a new start of the driver,
 like the graphics card. `--gpu.resolution_scale_x` and `_y` on the command line win.
 
+## Smooth edges and layered light effects
+
+`launcher.antialiasing` is the antialiasing of the game, and `launcher.layered_effects` lets veils of
+light bend each other. Both cost much on slow cards. They are on, as in the original, except on Android.
+See [performance.md](performance.md#veils-of-light) and [android.md](android.md#slow-final-fight-2026-12-28).
+
 ## Frame rate
 
 The disc limits the game to 45 FPS with `MaxFPS` in `autoexec.cfg`. The choices are 45, 60, 90 and

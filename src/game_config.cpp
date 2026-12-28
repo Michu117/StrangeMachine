@@ -43,6 +43,9 @@ rex::Result<void> WriteGameConfig(const std::filesystem::path& game,
   if (config.field_of_view != kOriginalFieldOfView) {
     text += std::format("\r\n\"FovY\" \"{:.4f}\"", GetVertical(config.field_of_view));
   }
+  if (!config.antialiasing) {
+    text += "\r\n\"AntiAliasFSOverSample\" \"0\"";
+  }
   text += "\r\n";
 
   std::error_code ec;

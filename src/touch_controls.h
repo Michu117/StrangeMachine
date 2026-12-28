@@ -27,6 +27,8 @@ void OnFinger(u64 finger, Phase phase, f32 x, f32 y);
 // Passes the fingers of the screen to OnFinger until the guard goes away. Does nothing on systems
 // other than Android.
 rex::ScopeGuard Listen();
+// Call it before anything waits for events.
+void LetThreadSleep();
 
 // True while the screen is the player's input device.
 bool IsActive();

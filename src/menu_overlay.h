@@ -45,6 +45,9 @@ class MenuOverlay final : public rex::ui::DialogBase {
   bool IsPadAnswering() const { return quit_open_ && by_pad_; }
 
   // Width of the picture in the window, in pixels, and 0 before the first frame.
+  // The picture of the game brings its own paints, and this is drawn with each of them. Painting
+  // without a pause takes a whole core.
+  bool NeedsContinuousPaint() const override { return quit_open_; }
   f32 GetPictureWidth() const { return picture_width_; }
   // From a place on the screen, as shares of its size, to the canvas of the menus.
   f32 ToCanvasX(f32 share) const { return (share - left_share_) * canvas_width_; }

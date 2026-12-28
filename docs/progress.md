@@ -250,6 +250,10 @@ Clicking a saved game always loaded the first one of the list, on every platform
 own place, which setting the focus does not change, so two entries looked selected. The pointer now
 moves the list with presses of up and down. Checked in the lab with the mouse on a copy of the saves.
 
+## The last fight on the phone (2026-12-28)
+From 11 to 43 FPS on the Galaxy A56: antialiasing became an option, the veils of light no longer copy the
+screen each time, and the interface thread sleeps. Details in [android.md](android.md).
+
 ## Crashes
 
 ### 1. Null read at `0x1A4` during boot (fixed)

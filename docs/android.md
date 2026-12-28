@@ -70,11 +70,33 @@ has the table of buttons; the launcher has a page to change their size, opacity,
 - A pad or a keyboard hides the touch controls, and a finger brings them back.
 
 ## Slow final fight (2026-12-28)
-The player saw the last fight run very slowly. Read on the phone at that moment: thermal status 3
-(severe), skin 45.2 C, GPU 100 % busy at 450 MHz, one group of processor cores held at 1728 MHz, and shortly
-after a GPU limit of 102 MHz. The interface thread used a whole core: the picture was shown without
-waiting for the screen, so the touch controls were drawn as often as possible. The app now waits for
-the screen. **Not yet measured on the phone.** How slow the scene is on a cool phone is not known.
+The player saw the last fight run very slowly. Measured on the same saved game with `fight.sh`:
+
+| Smooth edges | Layered light effects | FPS | GPU cycles per frame | GPU clock |
+| --- | --- | --- | --- | --- |
+| on | on | 10.8 | not counted | 1100 MHz |
+| off | on | 21.3 | 58.0 million | 1235 MHz |
+| off | off | **42.8** | 30.4 million | 1300 MHz |
+
+The game limits itself to 45 FPS. Both options are off by default on Android and on, as in the original,
+on the computer. They are in the Graphics page on every platform.
+- **Heat.** A hot phone lowers its clocks: at the player's report the skin was at 45 C and the GPU at
+  450 MHz. Compare runs only at similar clocks, because the cycles per frame change with the clock too.
+- **Our own heat.** The interface thread used a whole core. SDL wakes the Android event loop each time
+  it leaves its poll sentinel, so its wait never sleeps. `LetThreadSleep()` turns the sentinel off at
+  the start: 100 % of a core became 3 %.
+- **Smooth edges** is the antialiasing of the game (`AntiAliasFSOverSample`).
+- **Layered light effects:** see [performance.md](performance.md#veils-of-light).
+- **Not useful:** `ScreenGlowEnable`, `VolumetricLight`, `performancelevel`, `EnvironmentalDetail`,
+  `gpu.xenos` readback and occlusion query options.
+- **Smaller pictures** (1024x576 and 896x504, `src/render_size.cpp`) cost about 28 % less, but leave bars
+  and misplaced menus. The launcher does not offer them until that is solved.
+
+| Tool | Use |
+| --- | --- |
+| `tools/android/fight.sh` | starts the last fight on a test profile, without sound, and measures it |
+| `tools/android/play_fps.py` | frames per second and GPU cycles per frame of a log |
+| `tools/android/turn.sh` | turns the camera and takes pictures |
 
 ## Test profile
 `tools/android/profile.sh [copy]` starts the app on a copy of the saves of the computer, never on the

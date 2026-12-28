@@ -23,6 +23,7 @@
 
 #if REX_PLATFORM_ANDROID
 #include <SDL3/SDL_events.h>
+#include <SDL3/SDL_hints.h>
 #endif
 
 namespace condemned::touch {
@@ -344,6 +345,14 @@ void OnFinger(u64 id, Phase phase, f32 x, f32 y) {
     }
     g_fingers.erase(found);
   }
+}
+
+void LetThreadSleep() {
+#if REX_PLATFORM_ANDROID
+  // SDL marks the end of a poll with an event of its own. On Android that event wakes the thread that
+  // is about to wait, which then never sleeps and takes a whole core.
+  SDL_SetHint(SDL_HINT_POLL_SENTINEL, "0");
+#endif
 }
 
 rex::ScopeGuard Listen() {

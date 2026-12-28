@@ -508,16 +508,17 @@ void Launcher::DrawGraphics(f32 width) {
     FollowItem();
   }
 
-  // The game draws 1280x720. The driver can draw whole multiples of that.
+  // The game draws 1280x720 or less. The driver can draw whole multiples of that.
   const auto resolution_name = [](i32 choice) {
-    const ResolutionScale scale = kResolutions[static_cast<size_t>(choice - 1)];
-    std::string name = std::to_string(1280 * scale.x) + " x " + std::to_string(720 * scale.y);
+    const Resolution size = kResolutions[static_cast<size_t>(choice - 1)];
+    std::string name = std::to_string(size.width * size.scale_x) + " x " +
+                       std::to_string(size.height * size.scale_y);
     return choice == 1 ? name + " (" + GetText(Text::kOriginal) + ")" : name;
   };
   const i32 resolution = settings_.resolution.Get();
   Label(Text::kResolution, width);
   if (ImGui::BeginCombo("##resolution", resolution_name(resolution).c_str())) {
-    for (i32 choice = 1; choice <= static_cast<i32>(kResolutions.size()); ++choice) {
+    for (const i32 choice : kResolutionOrder) {
       if (ImGui::Selectable(resolution_name(choice).c_str(), choice == resolution)) {
         Choose(settings_.resolution, choice);
       }
@@ -529,6 +530,20 @@ void Launcher::DrawGraphics(f32 width) {
   } else {
     FollowItem();
   }
+
+  bool smooth = settings_.antialiasing.Get();
+  Label(Text::kAntialiasing, width);
+  if (ImGui::Checkbox("##antialiasing", &smooth)) {
+    Choose(settings_.antialiasing, smooth);
+  }
+  FollowItem();
+
+  bool layered = settings_.layered_effects.Get();
+  Label(Text::kLayeredEffects, width);
+  if (ImGui::Checkbox("##layered", &layered)) {
+    Choose(settings_.layered_effects, layered);
+  }
+  FollowItem();
 
   const auto rate_name = [](i32 rate) {
     std::string name = std::to_string(rate) + " FPS";
@@ -591,7 +606,7 @@ void Launcher::DrawGraphics(f32 width) {
   }
   FollowItem();
 
-  if (resolution > 1 || frame_rate > kOriginalFrameRate) {
+  if ((resolution > 1 && resolution < 5) || frame_rate > kOriginalFrameRate) {
     Help(Text::kStutterHelp, width);
   }
   if (shape > 1) {
