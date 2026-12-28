@@ -35,10 +35,13 @@ paths, such as `Z:\\home\\...`.
 | Launcher, Graphics page | opens, keyboard works |
 | Player name | typed in the launcher, saved, and shown in the main menu of the game, also with accents |
 | Crashes | none, in runs of up to 60 seconds |
-
 | The `.exe` of v0.5.0 | unpacks itself, makes the game, opens the launcher again |
 | New game and first save, with the `game.dll` made in the Windows machine | works |
 | Continue with a save from Linux | works |
+
+The owner installed the released `.exe` of v0.5.0 with Lutris on the same computer (2026-12-27): everything worked. The logs
+show two sessions of a few minutes on the RTX 3050 with Direct3D 12, without a crash, and a saved game. In a virtual
+machine the owner's attempt did not load, like ours below.
 
 Not tested: gamepads, frame rate, other levels, the precise shader math for NVIDIA with Direct3D 12.
 
