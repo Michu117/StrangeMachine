@@ -208,6 +208,32 @@ void Menu::DragSlider(u32 handle, f32 x) {
   }
 }
 
+int Menu::GetListSteps(u32 list, u32 target) {
+  const u32 focus = GetObject(focus_, Read(kClassElement));
+  if (!focus || Read(focus + kParent) != list) {
+    return 0;
+  }
+  const f32 from = GetCenterY(focus);
+  const f32 to = GetCenterY(target);
+  int steps = 0;
+  Walk(list, 0, [&](u32 element, u32, bool item) {
+    if (!item || Read(element + kParent) != list) {
+      return;
+    }
+    const f32 y = GetCenterY(element);
+    steps += y > from + 1 && y < to + 1 ? 1 : y < from - 1 && y > to - 1 ? -1 : 0;
+  });
+  return steps;
+}
+
+bool Menu::HasOneItem() {
+  int count = 0;
+  if (scene_) {
+    Walk(scene_, 0, [&](u32, u32, bool item) { count += item; });
+  }
+  return count == 1;
+}
+
 Item Menu::GetItemAt(f32 x, f32 y) {
   Item best;
   f32 best_distance = 0.0f;
@@ -235,6 +261,8 @@ Item Menu::GetItemAt(f32 x, f32 y) {
     best_distance = distance;
     best.handle = handle;
     best.center_x = GetCenterX(choice ? parent : element);
+    best.in_list = !choice && parent && Is(handle, kClassListItem);
+    best.steps = best.in_list ? GetListSteps(parent, element) : 0;
     best.kind = slider ? ItemKind::kSlider : choice ? ItemKind::kChoice : ItemKind::kPlain;
   });
   return best;

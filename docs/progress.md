@@ -245,6 +245,11 @@ AppImage, then more than 45 FPS and field of view.
   and the user had the same name, and Windows took one for the other. `vm.py save` now keeps the
   installed state, so that no test needs another installation.
 
+## Menus with lists (2026-12-28)
+Clicking a saved game always loaded the first one of the list, on every platform: the list keeps its
+own place, which setting the focus does not change, so two entries looked selected. The pointer now
+moves the list with presses of up and down. Checked in the lab with the mouse on a copy of the saves.
+
 ## Crashes
 
 ### 1. Null read at `0x1A4` during boot (fixed)

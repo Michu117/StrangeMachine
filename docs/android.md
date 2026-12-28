@@ -58,3 +58,24 @@ The SDK needs an NDK with Clang 20 or newer (NDK 29), the platform `android-34`,
 | `tools/android/phone.sh` | installs, starts and removes the test app, copies the files of the disc, takes pictures and logs |
 | `tools/android/register_table.py` | rewrites one generated file that Clang for ARM64 compiles in many minutes; the build runs it |
 | `tools/android/vulkan.py` | compares the graphics driver of a phone with the needs of the SDK |
+
+## Touch controls
+Buttons are named after the actions of the game, with icons drawn by our own code. `src/touch_controls.cpp`
+has the table of buttons; the launcher has a page to change their size, opacity, camera speed and places.
+- Running is a switch in the game that lasts until the player stands still. The stick runs when it is
+  pulled far out; coming back ends the run with a stop of 120 ms.
+- The pause menu opens from a keystroke, not from the state of the pad.
+- In menus there are buttons for directions, accept and back. A finger marks the entry it touches and
+  accepts when it is lifted.
+- A pad or a keyboard hides the touch controls, and a finger brings them back.
+
+## Slow final fight (2026-12-28)
+The player saw the last fight run very slowly. Read on the phone at that moment: thermal status 3
+(severe), skin 45.2 C, GPU 100 % busy at 450 MHz, one group of processor cores held at 1728 MHz, and shortly
+after a GPU limit of 102 MHz. The interface thread used a whole core: the picture was shown without
+waiting for the screen, so the touch controls were drawn as often as possible. The app now waits for
+the screen. **Not yet measured on the phone.** How slow the scene is on a cool phone is not known.
+
+## Test profile
+`tools/android/profile.sh [copy]` starts the app on a copy of the saves of the computer, never on the
+progress of the player.

@@ -93,10 +93,13 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
 - [ ] Import the game data on the phone
 - [ ] Make the game on the phone, so that the released app has no game code
 - [ ] Uninstalling removes everything; export and import of the player's saves and settings
-- [ ] Gamepad first, touch controls later
+- [ ] Touch controls named after the actions of the game, and gamepads
 - [ ] Performance, memory, heat and the A56 Xclipse driver; other GPUs through testers
 - [ ] Pause and resume when switching apps
 - **Done when:** the first level is playable on the Galaxy A56.
+
+Until the AppImage, the exe and the final APK are all ready, every version is a pre-release. The first
+official release has the three of them.
 
 ## Phase 7. Original code (gradual, from phase 3)
 - [ ] Function map: names found through strings and comparison with the PC version

@@ -9,6 +9,7 @@
 
 #include <rex/app/app.h>
 #include <rex/app/title_app.h>
+#include <rex/platform.h>
 #include <rex/filesystem/mount.h>
 #include <rex/kernel/title_paths.h>
 #include <rex/logging/log_category.h>
@@ -29,6 +30,7 @@
 #include "package.h"
 #include "player_name.h"
 #include "system_name.h"
+#include "touch_controls.h"
 #include "version.h"
 #include "wide_screen.h"
 
@@ -101,6 +103,15 @@ class CondemnedApp : public rex::app::TitleApp {
       return result;
     }
     // The console's own dialogs, such as the choice of a storage device, answer themselves.
+    if constexpr (REX_PLATFORM_ANDROID) {
+      // Wait for the screen. Else the touch controls are drawn as often as the phone can, which takes
+      // a whole core and part of the GPU, heats the phone and slows the game down.
+      for (const char* mode : {"gpu.vulkan.allow_present_mode_mailbox",
+                               "gpu.vulkan.allow_present_mode_immediate",
+                               "gpu.vulkan.allow_present_mode_fifo_relaxed"}) {
+        static_cast<void>(settings.SetText(rex::SettingLayer::kTitle, mode, "false"));
+      }
+    }
     if (auto result = settings.SetText(rex::SettingLayer::kTitle, "kernel.headless", "true");
         !result) {
       return result;
@@ -260,6 +271,7 @@ class CondemnedApp : public rex::app::TitleApp {
 
   void DetachControls() {
     condemned::AttachMenuInput(nullptr, nullptr);
+    touch_guard_ = {};
     overlay_guard_ = {};
     overlay_.Reset();
     condemned::AttachMouseLook(nullptr, nullptr);
@@ -275,6 +287,8 @@ class CondemnedApp : public rex::app::TitleApp {
     condemned::AttachMouseLook(&GetInput(), &controls_);
     if (GetUI().HasWindow()) {
       overlay_guard_ = GetUI().AddDialog(overlay_);
+      condemned::touch::SetLayout(controls_.touch_layout.Get());
+      touch_guard_ = condemned::touch::Listen();
       condemned::AttachMenuInput(&GetUI(), &overlay_);
     }
   }
@@ -292,6 +306,7 @@ class CondemnedApp : public rex::app::TitleApp {
   bool open_launcher_ = false;  // UI thread. The player asked for it in the quit question.
   condemned::MenuOverlay overlay_{[this] { open_launcher_ = true; }};
   rex::ScopeGuard overlay_guard_;
+  rex::ScopeGuard touch_guard_;
 };
 
 static int CondemnedMain(CondemnedApp& app, const rex::CLIArgList& args) {

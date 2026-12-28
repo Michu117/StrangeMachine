@@ -19,6 +19,10 @@ struct Item {
   u32 handle = 0;
   ItemKind kind = ItemKind::kPlain;
   f32 center_x = 0.0f;
+  // An entry of a list. The list keeps its own place, which the focus does not change, so the entry
+  // must be reached with this many presses of down, or of up when negative.
+  bool in_list = false;
+  int steps = 0;
 };
 
 // The menu that has the focus. Use it on the thread that runs the menus only.
@@ -32,6 +36,9 @@ class Menu {
 
   // True when the menu has something to point at.
   bool HasItems() const { return has_items_; }
+
+  // True for a screen with one item only, such as the title.
+  bool HasOneItem();
 
   // The selectable item under a position on the canvas. The handle is 0 when there is none.
   Item GetItemAt(f32 x, f32 y);
@@ -51,6 +58,7 @@ class Menu {
  private:
   template <typename Visitor>
   void Walk(u32 element, int depth, const Visitor& visit);
+  int GetListSteps(u32 list, u32 target);
   u32 Read(u32 address) const;
   f32 ReadFloat(u32 address) const;
   bool Is(u32 handle, u32 class_address) const;

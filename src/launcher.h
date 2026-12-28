@@ -67,7 +67,7 @@ class Launcher final : public rex::ui::DialogBase {
   bool WantsExclusiveInput() const override { return false; }
 
  private:
-  enum class Page { kInstall, kMain, kGraphics, kSettings, kControls, kBuild };
+  enum class Page { kInstall, kMain, kGraphics, kSettings, kControls, kBuild, kTouch, kRestore };
 
   void DrawInstall(f32 width);
   void DrawBuild(f32 width);
@@ -83,6 +83,12 @@ class Launcher final : public rex::ui::DialogBase {
   void Help(Text text, f32 width);
   void EndRows(f32 width);
   void DrawControls(f32 width);
+  void DrawTouch(f32 width);
+  // Full screen, without the notice.
+  void DrawArrange(ImGuiIO& io, f32 scale);
+  void DrawRestore(f32 width);
+  void BackUp();
+  void ChooseBackup();
   void DrawKey(size_t action, f32 width);
   // Gives the pressed key to the action that waits for one.
   void TakeKey();
@@ -106,7 +112,7 @@ class Launcher final : public rex::ui::DialogBase {
   f32 scale_ = 1.0f;
   // Height of the words on each page, from the last frame, for a scale of 1. The first values are
   // close, so that a page does not jump when it opens.
-  std::array<f32, 6> height_{400.0f, 460.0f, 470.0f, 330.0f, 560.0f, 400.0f};
+  std::array<f32, 8> height_{400.0f, 460.0f, 470.0f, 430.0f, 560.0f, 400.0f, 400.0f, 330.0f};
   ImVec2 light_{0, 0};
   f32 age_ = 0;                  // Seconds since the window opened.
   f32 selected_y_ = 0;           // Middle of the item that has the keyboard.
@@ -116,6 +122,8 @@ class Launcher final : public rex::ui::DialogBase {
   // A list was open or a slider held in the last frame: Escape and B leave that, not the page.
   bool was_busy_ = false;
   bool choosing_ = false;
+  bool arranging_ = false;       // The player moves the touch buttons.
+  std::filesystem::path backup_;  // Waits for the answer to the question.
   bool finished_ = false;
   f32 key_offset_ = 0;           // Left of the column of keys being drawn.
   i32 waiting_action_ = -1;      // The action that gets the next key.

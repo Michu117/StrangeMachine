@@ -11,6 +11,8 @@
 #include <imgui.h>
 
 #include <rex/app/app.h>
+#include <rex/path_settings.h>
+#include <rex/platform.h>
 #include <rex/string/text.h>
 
 #include "graphics_card.h"
@@ -18,6 +20,8 @@
 #include "mouse_look.h"
 #include "pad_navigation.h"
 #include "player_name.h"
+#include "progress_backup.h"
+#include "touch_controls.h"
 #include "wide_screen.h"
 
 namespace condemned {
@@ -97,7 +101,8 @@ Launcher::Launcher(rex::ui::IUISystem& ui, rex::hid::IInputSystem& input, art::F
 }
 
 Launcher::~Launcher() {
-  if (page_ == Page::kGraphics || page_ == Page::kSettings || page_ == Page::kControls) {
+  if (page_ == Page::kGraphics || page_ == Page::kSettings || page_ == Page::kControls ||
+      page_ == Page::kTouch) {
     Save();  // The player closed the window from one of these pages.
   }
   ui_.GetImGuiIO().ConfigNavEscapeClearFocusItem = true;
@@ -203,7 +208,8 @@ bool Launcher::Draw(ImGuiIO& io) {
   scale_ = std::max(std::min(io.DisplaySize.x / 1280.0f, io.DisplaySize.y / 720.0f), 0.5f);
   const f32 scale = scale_;
   const f32 margin = 40.0f * scale;
-  constexpr std::array<f32, 6> kWidths = {460.0f, 460.0f, 700.0f, 700.0f, 1000.0f, 460.0f};
+  constexpr std::array<f32, 8> kWidths = {460.0f, 460.0f, 700.0f,  700.0f,
+                                          1000.0f, 460.0f, 700.0f, 560.0f};
   const f32 width = kWidths[static_cast<size_t>(page_)] * scale;
   const art::Light light = MoveLight(io, scale);
 
@@ -249,6 +255,23 @@ bool Launcher::Draw(ImGuiIO& io) {
   ImDrawList* list = ImGui::GetWindowDrawList();
   wall_.Draw(list, io.DisplaySize, scale, light);
 
+  if (page_ == Page::kTouch) {
+    const f32 size = static_cast<f32>(controls_.touch_size.Get());
+    const f32 opacity = static_cast<f32>(controls_.touch_opacity.Get());
+    if (arranging_) {
+      if (touch::Arrange(io, list, size, opacity)) {
+        Choose(controls_.touch_layout, touch::GetLayout());
+      }
+      DrawArrange(io, scale);
+      ImGui::End();
+      ImGui::PopStyleVar(9);
+      ImGui::PopStyleColor(static_cast<int>(colors.size()));
+      ImGui::PopFont();
+      return true;
+    }
+    touch::Preview(list, io.DisplaySize, size, opacity);
+  }
+
   // The notice takes the height that its words had in the last frame.
   const f32 left = (io.DisplaySize.x - 1280.0f * scale) / 2 + 96.0f * scale;
   const f32 height = height_[static_cast<size_t>(page_)] * scale;
@@ -279,6 +302,8 @@ bool Launcher::Draw(ImGuiIO& io) {
     case Page::kSettings: DrawSettings(width); break;
     case Page::kControls: DrawControls(width); break;
     case Page::kBuild: DrawBuild(width); break;
+    case Page::kTouch: DrawTouch(width); break;
+    case Page::kRestore: DrawRestore(width); break;
   }
   ImGui::EndGroup();
   height_[static_cast<size_t>(drawn)] = ImGui::GetItemRectSize().y / scale;
@@ -399,6 +424,11 @@ void Launcher::DrawMain(f32 width) {
     page_ = Page::kGraphics;
     focus_ = true;
   }
+  if (REX_PLATFORM_ANDROID && Item(Text::kTouch, width)) {
+    touch::SetLayout(controls_.touch_layout.Get());
+    page_ = Page::kTouch;
+    focus_ = true;
+  }
   if (Item(Text::kControls, width)) {
     page_ = Page::kControls;
     focus_ = true;
@@ -416,7 +446,9 @@ void Launcher::DrawMain(f32 width) {
 constexpr f32 kSliderShare = 0.36f;
 
 void Launcher::BeginRows() {
-  ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(12.0f * scale_, 5.0f * scale_));
+  // A finger needs higher rows than a mouse.
+  const f32 padding = REX_PLATFORM_ANDROID ? 9.0f : 5.0f;
+  ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(12.0f * scale_, padding * scale_));
   ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(10.0f * scale_, 7.0f * scale_));
 }
 
@@ -628,7 +660,151 @@ void Launcher::DrawSettings(f32 width) {
   if (!show) {
     Help(Text::kShowFirstHelp, width);
   }
+  if (Item(Text::kBackUp, width)) {
+    BackUp();
+  }
+  if (Item(Text::kRestore, width)) {
+    ChooseBackup();
+  }
   EndRows(width);
+}
+
+void Launcher::DrawTouch(f32 width) {
+  BeginRows();
+  const auto slider = [&](Text text, const char* id, auto& setting, f32 low, f32 high) {
+    f32 value = static_cast<f32>(setting.Get());
+    Label(text, width);
+    ImGui::SetNextItemWidth(width * kSliderShare);
+    if (ImGui::SliderFloat(id, &value, low, high, "",
+                           ImGuiSliderFlags_AlwaysClamp | ImGuiSliderFlags_NoInput)) {
+      Choose(setting, static_cast<f64>(value));
+    }
+    FollowItem();
+    ImGui::SameLine();
+    ImGui::Text("%.0f %%", value * 100);
+  };
+  slider(Text::kButtonSize, "##size", controls_.touch_size, 0.6f, 1.4f);
+  slider(Text::kButtonOpacity, "##opacity", controls_.touch_opacity, 0.1f, 1.0f);
+  slider(Text::kTouchSpeed, "##speed", controls_.touch_sensitivity, 0.1f, 5.0f);
+  if (Item(Text::kArrange, width)) {
+    arranging_ = true;
+  }
+  EndRows(width);
+}
+
+void Launcher::DrawArrange(ImGuiIO& io, f32 scale) {
+  const f32 width = 420.0f * scale;
+  const f32 left = (io.DisplaySize.x - width) / 2;
+  const f32 top = io.DisplaySize.y * 0.36f;
+  art::DrawNotice(ImGui::GetWindowDrawList(), {left - 34 * scale, top - 30 * scale},
+                  {left + width + 34 * scale, top + 176 * scale}, scale,
+                  {{io.DisplaySize.x / 2, top}, 560.0f * scale, 1.0f});
+  ImGui::SetCursorPos({left, top});
+  ImGui::BeginGroup();
+  Help(Text::kArrangeHelp, width);
+  if (Item(Text::kDone, width) || IsBackPressed()) {
+    arranging_ = false;
+    focus_ = true;
+  }
+  if (Item(Text::kDefaultPlaces, width)) {
+    touch::SetLayout("");
+    Choose(controls_.touch_layout, std::string());
+  }
+  ImGui::EndGroup();
+}
+
+void Launcher::BackUp() {
+  if (choosing_) {
+    return;
+  }
+  Save();
+  choosing_ = true;
+  // Not from inside Draw: the dialog waits for the player.
+  ui_.PostTask([this] {
+    const auto fail = [this](const std::string& reason) {
+      ui_.ShowMessage(rex::MessageType::kError, GetText(Text::kBackupFailed), reason);
+    };
+    const auto backup = ProgressBackup::Collect(REX_PATHS().user_root.Get());
+    if (!backup) {
+      fail(backup.error().message);
+    } else if (!backup->HasProgress()) {
+      ui_.ShowMessage(rex::MessageType::kInfo, GetText(Text::kBackUp),
+                      GetText(Text::kNothingToBackUp));
+    } else {
+      rex::ui::FileDialogConfig config;
+      config.mode = rex::ui::FileDialogConfig::Mode::kSaveFile;
+      config.title = GetText(Text::kBackUp);
+      config.filters = {{"ZIP", "zip"}};
+      config.default_location = "StrangeMachine-progress.zip";
+      const auto chosen = ui_.ShowFileDialog(config);
+      if (!chosen) {
+        fail(chosen.error().message);
+      } else if (!chosen->empty() && !chosen->front().empty()) {
+        if (const auto written = backup->Write(chosen->front()); !written) {
+          fail(written.error().message);
+        } else {
+          ui_.ShowMessage(rex::MessageType::kInfo, GetText(Text::kBackedUp),
+                          GetText(Text::kBackedUpHelp));
+        }
+      }
+    }
+    choosing_ = false;
+  });
+}
+
+void Launcher::ChooseBackup() {
+  if (choosing_) {
+    return;
+  }
+  Save();
+  choosing_ = true;
+  ui_.PostTask([this] {
+    rex::ui::FileDialogConfig config;
+    config.title = GetText(Text::kRestore);
+    config.filters = {{"ZIP", "zip"}, {GetText(Text::kAllFiles), "*"}};
+    const auto chosen = ui_.ShowFileDialog(config);
+    if (!chosen) {
+      ui_.ShowMessage(rex::MessageType::kError, GetText(Text::kDialogFailed), chosen.error().message);
+    } else if (!chosen->empty() && !chosen->front().empty()) {
+      if (ProgressBackup::Read(chosen->front())) {
+        backup_ = chosen->front();
+        page_ = Page::kRestore;
+        focus_ = true;
+      } else {
+        ui_.ShowMessage(rex::MessageType::kError, GetText(Text::kRestore),
+                        GetText(Text::kNotABackup));
+      }
+    }
+    choosing_ = false;
+  });
+}
+
+void Launcher::DrawRestore(f32 width) {
+  Help(Text::kRestoreQuestion, width);
+  ImGui::Dummy({width, 4 * scale_});
+  bool leave = IsBackPressed();
+  if (FirstItem first(focus_); Item(Text::kCancel, width)) {
+    leave = true;
+  }
+  if (Item(Text::kReplace, width)) {
+    leave = true;
+    ui_.PostTask([this, file = backup_] {
+      const auto backup = ProgressBackup::Read(file);
+      const auto restored = backup ? backup->Restore(REX_PATHS().user_root.Get())
+                                   : rex::Result<void>(std::unexpected(backup.error()));
+      if (!restored) {
+        ui_.ShowMessage(rex::MessageType::kError, GetText(Text::kBackupFailed),
+                        restored.error().message);
+        return;
+      }
+      Save();
+      ui_.ShowMessage(rex::MessageType::kInfo, GetText(Text::kRestored), "");
+    });
+  }
+  if (leave) {
+    page_ = Page::kSettings;
+    focus_ = true;
+  }
 }
 
 void Launcher::SetNavigation(bool on) {

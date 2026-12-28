@@ -12,6 +12,7 @@
 
 #include <rex/ppc/hook.h>
 
+#include "touch_controls.h"
 #include "generated/default/condemned_funcs.h"
 
 namespace condemned {
@@ -49,6 +50,16 @@ void BeginCameraUpdate() {
     return;
   }
   const auto motion = input->TakeMotion();
+  const auto [touch_yaw, touch_pitch] = touch::TakeLook();
+  if (touch::IsActive()) {
+    // The motion of the mouse is that of the first finger, whatever it does.
+    if (!stale) {
+      const f32 speed = static_cast<f32>(settings->touch_sensitivity.Get());
+      t_yaw = touch_yaw * speed;
+      t_pitch = touch_pitch * speed;
+    }
+    return;
+  }
   if (stale || !settings->mouse_look.Get()) {
     return;
   }
@@ -66,6 +77,10 @@ void AttachMouseLook(rex::hid::IInputSystem* input, const ControlSettings* setti
 
 rex::hid::IInputSystem* AttachedInput() {
   return g_input.load(std::memory_order_acquire);
+}
+
+const ControlSettings* AttachedSettings() {
+  return g_settings.load(std::memory_order_acquire);
 }
 
 bool IsPlaying() {

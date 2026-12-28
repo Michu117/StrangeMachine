@@ -46,6 +46,9 @@ class MenuOverlay final : public rex::ui::DialogBase {
 
   // Width of the picture in the window, in pixels, and 0 before the first frame.
   f32 GetPictureWidth() const { return picture_width_; }
+  // From a place on the screen, as shares of its size, to the canvas of the menus.
+  f32 ToCanvasX(f32 share) const { return (share - left_share_) * canvas_width_; }
+  f32 ToCanvasY(f32 share) const { return (share - top_share_) * canvas_height_; }
 
   bool Draw(ImGuiIO& io) override;
   bool WantsExclusiveInput() const override { return quit_open_ && !by_pad_; }
@@ -60,6 +63,10 @@ class MenuOverlay final : public rex::ui::DialogBase {
   std::atomic<f32> x_{0.0f};
   std::atomic<f32> y_{0.0f};
   std::atomic<f32> picture_width_{0.0f};
+  std::atomic<f32> left_share_{0.0f};
+  std::atomic<f32> top_share_{0.0f};
+  std::atomic<f32> canvas_width_{0.0f};  // Of the whole screen.
+  std::atomic<f32> canvas_height_{0.0f};
   std::atomic<bool> quit_open_{false};
   std::atomic<bool> by_pad_{false};
 
