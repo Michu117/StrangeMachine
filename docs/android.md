@@ -45,6 +45,22 @@ versions 14 to 16 need testers. An ARM64 emulator image does not run usefully on
    (`src/game_module.h`). Not proven yet: a compiler inside the app, and its time and heat.
 3. Gamepad first, touch controls later. Export and import. Pause when the player leaves the app.
 
+## Saved games for tests
+
+`tools/android/add-saves.sh` adds the saved games of the computer to the list on the phone and replaces none.
+`tools/lab/save-tour.sh NAME...` opens a save in the silent lab and takes pictures. What they are good for (the time is
+the one in the list of the game):
+
+| Save | Starts with |
+| --- | --- |
+| 12/27/2026 2:44:09, station platforms | "Climb Onto Train": use |
+| 12/27/2026 3:08:55, tunnels | rifle in hand, nobody near |
+| 12/27/2026 3:40:20, department store | pipe |
+| 12/27/2026 4:24:39, library | pistol in hand, somebody attacks at once |
+| 12/27/2026 4:47:30, school | sledgehammer and taser |
+| 12/27/2026 5:33:31, last chapters | long firearm and taser |
+| 12/27/2026 5:38:04, last chapters | the last fight |
+
 ## The app for players
 
 **State, 2026-12-28: written and it compiles, never run on a phone.** The game on our phone is still the test app.
