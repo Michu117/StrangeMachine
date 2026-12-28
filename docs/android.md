@@ -63,7 +63,10 @@ the one in the list of the game):
 
 ## The app for players
 
-**State, 2026-12-28: written and it compiles, never run on a phone.** The game on our phone is still the test app.
+**State, 2026-12-28: the package is built, never installed or run on a phone.** The game on our phone is still the test
+app. `out/android/StrangeMachine-android-arm64.apk` has 47 MB, 159 MB unpacked, of which the compiler is 80 MB. Checked on
+the computer only: it is signed (debug key, and readable with adb because of `DEBUG=1`), has no code of the game, and all libraries are in it
+or in Android.
 
 1. The launcher copies the disc image that the player picks, as on the other systems.
 2. The phone makes `libgame.so` from `default.xex` (`src/game_build_android.cpp`), and the program loads it
@@ -91,6 +94,10 @@ Open questions, in the order to answer them:
 2. How long does it take, how warm does the phone get, and does it go on when the player leaves the app?
 3. A key to sign releases. Android updates an app only with the same key, so losing it means that every player has to
    uninstall. The apps so far have the debug key of the development computer.
+
+The compiler took about 25 minutes to build, part of it in a power saving mode. `llvm-tblgen`, a helper that
+runs on the computer, crashed once with `free(): invalid pointer`. The cause is unknown; running the script again went on from
+there and finished.
 
 To continue: `tools/android/build-compiler.sh` (once), `tools/android/kit-test.sh all` (makes the library on the
 computer with the files and options of the phone), `DEBUG=1 tools/android/package.sh`, and

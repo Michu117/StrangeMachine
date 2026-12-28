@@ -261,7 +261,8 @@ cut short lost the progress at the next attempt. The file pickers of the launche
 
 ## Making the game on the phone (2026-12-28)
 The app without game code, the generation on the phone and its package are written, see
-[android.md](android.md#the-app-for-players). Not run on a phone yet. The recompiler needs only the names of our hooks,
+[android.md](android.md#the-app-for-players). The package is built and not run on a phone yet: that is the next step, with
+the phone connected and charging. The player also has a list of touch actions to try, with a saved game for each. The recompiler needs only the names of our hooks,
 not our sources: with them it writes the same functions. The list of hooks in `src/game_module.h` had missed those of the
 last days, which would have broken the next packages for Windows and Linux. `src/setup_stub.cpp` now uses that list too.
 
