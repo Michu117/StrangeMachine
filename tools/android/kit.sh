@@ -53,6 +53,7 @@ F
 echo '{ global: condemned_game_module; local: *; };' >"$kit/exports"
 cat >"$kit/link" <<'F'
 -shared
+--no-undefined
 -EL
 -z now
 -z relro

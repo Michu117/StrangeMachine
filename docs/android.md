@@ -66,6 +66,9 @@ How it is put together:
 - On the computer a large file needs up to 270 MB of memory in the compiler, and `condemned_init.cpp` 740 MB. The
   phone starts one compiler for each 500 MB of free memory, and leaves one processor free.
 
+`tools/android/kit-test.sh all` made the whole library on the computer on 2026-12-28: 47 MB, every function it needs is
+in the SDK or Android. It took 41 minutes of processor time in a power saving mode of the laptop, so it says little about the time on a phone.
+
 Open questions, in the order to answer them:
 
 1. Does Android run the compiler from inside the app, and load the result?
