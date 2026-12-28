@@ -45,6 +45,39 @@ versions 14 to 16 need testers. An ARM64 emulator image does not run usefully on
    (`src/game_module.h`). Not proven yet: a compiler inside the app, and its time and heat.
 3. Gamepad first, touch controls later. Export and import. Pause when the player leaves the app.
 
+## The app for players
+
+**State, 2026-12-28: written and it compiles, never run on a phone.** The game on our phone is still the test app.
+
+1. The launcher copies the disc image that the player picks, as on the other systems.
+2. The phone makes `libgame.so` from `default.xex` (`src/game_build_android.cpp`), and the program loads it
+   (`src/game_module_host.cpp`, shared with Windows).
+3. The systems start again in the same process, now with the game.
+
+How it is put together:
+
+- Android runs programs only from the folder where it installs the libraries of an app. Clang with LLD
+  (`libllvm.so`), the recompiler (`librexglue.so`, 4.4 MB) and a tar archive with headers (`libkit.so`, 55 MB) are
+  therefore "libraries" of the app.
+- The finished game goes to the private folder of the app. The shared storage cannot hold a library that runs.
+  Android deletes both folders with the app.
+- The version in the archive covers only what the game depends on: compiler, SDK, headers and the list of our hooks.
+  An update of anything else does not make the game again.
+- On the computer a large file needs up to 270 MB of memory in the compiler, and `condemned_init.cpp` 740 MB. The
+  phone starts one compiler for each 500 MB of free memory, and leaves one processor free.
+
+Open questions, in the order to answer them:
+
+1. Does Android run the compiler from inside the app, and load the result?
+2. How long does it take, how warm does the phone get, and does it go on when the player leaves the app?
+3. A key to sign releases. Android updates an app only with the same key, so losing it means that every player has to
+   uninstall. The apps so far have the debug key of the development computer.
+
+To continue: `tools/android/build-compiler.sh` (once), `tools/android/kit-test.sh all` (makes the library on the
+computer with the files and options of the phone), `DEBUG=1 tools/android/package.sh`, and
+`tools/android/phone.sh install out/android/StrangeMachine-android-arm64.apk`. This replaces the test app and keeps its
+data. The game cannot be played until the phone has made it.
+
 ## Tools
 
 The SDK needs an NDK with Clang 20 or newer (NDK 29), the platform `android-34`, build tools, `zip`, and a JDK 17 or

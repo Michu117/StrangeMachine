@@ -194,6 +194,16 @@ constexpr Row kTexts[] = {
      "ordenador estará muy ocupado.",
      "Succede una sola volta e richiede da 3 a 20 minuti, secondo il processore. Nel frattempo il "
      "computer sarà molto occupato."},
+    {"This happens once and can take a good while. Connect the charger and keep this app open. The phone will "
+     "get warm.",
+     "Cela n'arrive qu'une fois et peut durer un bon moment. Branchez le chargeur et gardez cette application "
+     "ouverte. Le téléphone va chauffer.",
+     "Das geschieht nur einmal und kann eine ganze Weile dauern. Schließe das Ladegerät an und lass diese App "
+     "geöffnet. Das Handy wird warm.",
+     "Esto ocurre una sola vez y puede tardar un buen rato. Conecta el cargador y deja esta aplicación abierta. "
+     "El teléfono se calentará.",
+     "Succede una sola volta e può richiedere parecchio tempo. Collega il caricabatterie e lascia aperta questa "
+     "app. Il telefono si scalderà."},
     {"Make the game", "Créer le jeu", "Spiel erstellen", "Crear el juego", "Crea il gioco"},
     {"The game could not be made. Close other programs to free memory and try again. The details are "
      "in {0}.",

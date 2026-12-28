@@ -4,6 +4,7 @@
 
 #include <filesystem>
 #include <optional>
+#include <string>
 
 #include <rex/cli.h>
 
@@ -17,7 +18,11 @@ struct Package {
 };
 
 // On Linux the start script of the AppImage tells where they are. On Windows they are beside the program.
+// On Android the kit is one file in the app, which the work unpacks, and the program is in the private folder.
 std::optional<Package> GetPackage();
+
+// What the finished game depends on. A game of another version is made again. Empty without a package.
+std::string GetPackageVersion();
 
 // The command line for the app. On Windows it adds what the start script does on Linux: the folder of the
 // player and the names of the logs.

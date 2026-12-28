@@ -11,7 +11,12 @@ CONDEMNED_REPLACED_FUNCTIONS(CONDEMNED_DECLARE)
 CONDEMNED_CALLED_FUNCTIONS(CONDEMNED_DECLARE)
 
 // The program fills in the replacements before the game runs.
-extern "C" __declspec(dllexport) constinit condemned::GameModule condemned_game_module{
+#if defined(_WIN32)
+#define CONDEMNED_EXPORT __declspec(dllexport)
+#else
+#define CONDEMNED_EXPORT __attribute__((visibility("default"), used))
+#endif
+extern "C" CONDEMNED_EXPORT constinit condemned::GameModule condemned_game_module{
     .image_size = sizeof(rex::ppc::PPCImage),
     .image = &kPPCImageConfig,
 #define CONDEMNED_VALUE(name) .original_##name = __imp__##name, .replacement_##name = nullptr,
@@ -29,6 +34,7 @@ extern "C" __declspec(dllexport) constinit condemned::GameModule condemned_game_
   }
 CONDEMNED_REPLACED_FUNCTIONS(CONDEMNED_REPLACE)
 
+#if defined(_WIN32)
 // The program makes the module object itself. The generated function that would is never called.
 #define CONDEMNED_UNUSED(name, symbol) extern "C" { [[gnu::used]] void* name __asm__(symbol) = nullptr; }
 CONDEMNED_UNUSED(g_unused_constructor,
@@ -38,3 +44,4 @@ CONDEMNED_UNUSED(g_unused_destructor, "__imp__ZN3rex6kernel16RecompiledModuleD1E
 CONDEMNED_UNUSED(g_unused_section,
                  "__imp__ZN3rex8platform16FindImageSectionEPKvNSt3__117basic_string_viewIcNS3_11char_"
                  "traitsIcEEEE")
+#endif

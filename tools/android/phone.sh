@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Install, start and remove the test app on the phone. It changes no setting of the phone.
 #
-#   tools/android/phone.sh install            install or update the app, its data stays
+#   tools/android/phone.sh install [APK]      install or update the test app or another APK of ours, its data stays
 #   tools/android/phone.sh game FOLDER        copy the files of the disc into the folder of the app
 #   tools/android/phone.sh start [ARG...]     start it, with arguments of the program
 #   tools/android/phone.sh stop
@@ -20,7 +20,7 @@ in_front() {
     { echo "phone.sh: our app is not in front" >&2; exit 1; }
 }
 case "${1:-}" in
-  install) adb install --user 0 -r out/android/build/condemned-test/Release/condemned-test.apk ;;
+  install) adb install --user 0 -r "${2:-out/android/build/condemned-test/Release/condemned-test.apk}" ;;
   game)
     adb shell mkdir -p "$files/condemned/game"
     adb push --sync "$2/." "$files/condemned/game/"

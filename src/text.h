@@ -86,6 +86,7 @@ enum class Text {
   // Making the game from the disc. {0} is a file.
   kBuilding,
   kBuildHelp,
+  kBuildHelpPhone,
   kMakeGame,
   kBuildFailed,
   kTouch,

@@ -27,6 +27,10 @@ if (WIN32)
   list(APPEND CONDEMNED_HOST_SOURCES src/game_build_windows.cpp src/package_windows.cpp src/windows_process.cpp)
 endif ()
 
+if (ANDROID)
+  list(APPEND CONDEMNED_HOST_SOURCES src/game_build_android.cpp src/package_android.cpp)
+endif ()
+
 option(CONDEMNED_LAB_COMMANDS "Send commands from CONDEMNED_COMMANDS to the level, for tests" OFF)
 if (CONDEMNED_LAB_COMMANDS)
   list(APPEND CONDEMNED_HOST_SOURCES src/lab_commands.cpp)
@@ -76,6 +80,16 @@ endif ()
 if (ANDROID)
   rexglue_add_android_apk(condemned-test TARGET condemned PACKAGE io.github.michu117.strangemachine
                           LABEL "Strange Machine")
+endif ()
+
+# The program for players. It has no code of the game, which it makes on the phone as a library. tools/android/package.sh
+# makes the app.
+if (ANDROID)
+  add_library(strange-machine SHARED EXCLUDE_FROM_ALL src/main.cpp src/game_module_host.cpp)
+  target_include_directories(strange-machine PRIVATE "${CMAKE_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/src"
+                                                     "${CMAKE_SOURCE_DIR}/generated/default")
+  target_link_libraries(strange-machine PRIVATE condemned_common rex::sdk)
+  rexglue_apply_target_settings(strange-machine)
 endif ()
 
 # The launcher without the game, for a package that makes the game from the player's disc.

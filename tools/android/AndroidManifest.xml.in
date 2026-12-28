@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app for players, see package.sh. The activity comes from the ReXGlue SDK. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.michu117.strangemachine">
+    <uses-feature android:name="android.hardware.vulkan.version" android:version="0x401000" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <uses-feature android:name="android.hardware.gamepad" android:required="false" />
+    <!-- extractNativeLibs: the compiler is a program among the libraries, and must be a file to run. -->
+    <application
+        android:label="Strange Machine"
+        android:icon="@mipmap/icon"
+        android:appCategory="game"
+        android:allowBackup="false"
+        android:debuggable="@debuggable@"
+        android:extractNativeLibs="true"
+        android:theme="@android:style/Theme.NoTitleBar.Fullscreen">
+        <activity
+            android:name="dev.rexglue.app.ReXActivity"
+            android:exported="true"
+            android:launchMode="singleInstance"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="layoutDirection|locale|orientation|uiMode|screenLayout|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="dev.rexglue.libraries" android:value="libstrange-machine.so,libSDL3.so,librexbase.so" />
+        </activity>
+    </application>
+</manifest>

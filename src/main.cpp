@@ -42,7 +42,13 @@ class CondemnedApp : public rex::app::TitleApp {
   // Shows the launcher, then runs the game, until the player quits from either.
   void RunAll() {
     if (condemned::IsSetupProgram()) {
-      if (RunLauncher(true); !rex::app::IsShutdownRequested()) {
+      RunLauncher(true);
+      if (rex::app::IsShutdownRequested()) {
+        return;
+      }
+      if constexpr (REX_PLATFORM_ANDROID) {
+        rex::app::RequestReload();  // Starts again in this process, now with the game library.
+      } else {
         rex::app::RequestShutdown(condemned::kGameReadyExitCode);
       }
       return;

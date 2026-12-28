@@ -373,7 +373,7 @@ void Launcher::DrawBuild(f32 width) {
     DrawError(build_.GetError(), width);
   }
   ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + width);
-  ImGui::TextUnformatted(GetText(Text::kBuildHelp));
+  ImGui::TextUnformatted(GetText(REX_PLATFORM_ANDROID ? Text::kBuildHelpPhone : Text::kBuildHelp));
   ImGui::PopTextWrapPos();
   ImGui::Dummy({width, 4 * scale_});
   if (running) {

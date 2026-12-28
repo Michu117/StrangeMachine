@@ -259,6 +259,12 @@ screen each time, and the interface thread sleeps. Details in [android.md](andro
 device, and refuse truncated, changed and hostile files. All pass. Fixed on the way: a restore that was
 cut short lost the progress at the next attempt. The file pickers of the launcher are not tested yet.
 
+## Making the game on the phone (2026-12-28)
+The app without game code, the generation on the phone and its package are written, see
+[android.md](android.md#the-app-for-players). Not run on a phone yet. The recompiler needs only the names of our hooks,
+not our sources: with them it writes the same functions. The list of hooks in `src/game_module.h` had missed those of the
+last days, which would have broken the next packages for Windows and Linux. `src/setup_stub.cpp` now uses that list too.
+
 ## Crashes
 
 ### 1. Null read at `0x1A4` during boot (fixed)

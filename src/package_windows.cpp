@@ -7,6 +7,8 @@
 
 #if REX_PLATFORM_WIN32
 
+#include <fstream>
+#include <iterator>
 #include <string>
 #include <system_error>
 #include <vector>
@@ -59,6 +61,12 @@ std::optional<Package> GetPackage() {
     return Package{folder / "kit", folder, player / "program", player / "logs"};
   }();
   return package;
+}
+
+std::string GetPackageVersion() {
+  const auto package = GetPackage();
+  std::ifstream in(package ? package->kit / "version" : fs::path(), std::ios::binary);
+  return {std::istreambuf_iterator<char>(in), {}};
 }
 
 rex::CLIArgList PrepareRun(const rex::CLIArgList& arguments) {
