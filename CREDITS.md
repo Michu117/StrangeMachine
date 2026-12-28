@@ -32,6 +32,9 @@ their files, and needs your own copy of the disc.
 - **[OpenCE](https://github.com/OpenCommunityEdition/OpenCE)**: the kind of result this project aims
   for. No code was used.
 
+- **[RaymanOriginsRecomp](https://github.com/XDanfr/RaymanOriginsRecomp)**: the idea of touch buttons named after the actions of
+  the game. GPL-3.0. No code or icon was used.
+
 ## Libraries and other parts
 
 | Part | Used for | Licence |
@@ -41,7 +44,7 @@ their files, and needs your own copy of the disc.
 | [FFmpeg](https://ffmpeg.org) | sound decoding | LGPL |
 | [libmspack](https://www.cabextract.org.uk/libmspack/) by Stuart Caie | game file decompression | LGPL |
 | [Barlow Condensed](https://github.com/jpt/barlow) by the Barlow Project Authors | launcher font | OFL 1.1 |
-| [LLVM, Clang and lld](https://llvm.org) | compile the game on the player's computer | Apache 2.0 with LLVM exceptions |
+| [LLVM, Clang and lld](https://llvm.org) | compile the game on the player's computer or phone | Apache 2.0 with LLVM exceptions |
 | libstdc++ and libgcc of [GCC](https://gcc.gnu.org), [glibc](https://www.gnu.org/software/libc/) | headers and start files for that compiler | GPL with runtime exception, LGPL |
 | [AppImage](https://appimage.org) | the Linux package | MIT |
 | [LLVM-MinGW](https://github.com/mstorsjo/llvm-mingw) by Martin Storsjö, with LLVM and mingw-w64 | makes the game on the player's Windows computer | Apache-2.0 with LLVM exceptions; mingw-w64: ZPL and others, in the package |

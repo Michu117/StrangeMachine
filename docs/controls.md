@@ -51,6 +51,21 @@ From a game: Escape, Quit game, then Escape on the main menu.
 - `src/menu_input.cpp` drops the presses of a mouse button in a menu, whatever action it has, so a
   click does not accept twice.
 
+## Touch (Android)
+
+One button for each action, with an icon, instead of the buttons of a pad (`src/touch_controls.cpp`):
+
+| Place | Buttons |
+| --- | --- |
+| Left | stick to walk, pulled far out to run; a button to run |
+| Right half | drag to look |
+| Right | attack, block, kick, taser, use, flashlight, finishing moves (opens four directions) |
+| Top right | weapon swap, ammunition, forensic tools, pause |
+
+Menus take a tap on the entry, and have buttons for directions, accept and back. The page Touch controls of the
+launcher changes size, opacity, camera speed and places. A pad or a keyboard hides the buttons, and a finger brings them back.
+Details and what is tried: [android.md](android.md#touch-controls).
+
 ## Settings
 
 - `controls.mouse_sensitivity` (default 1.0, 0.05 to 20)

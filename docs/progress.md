@@ -18,6 +18,9 @@ Plan and phases: [roadmap.md](roadmap.md).
 | Launcher with disc install | Done, see [launcher.md](launcher.md) |
 | Package for Linux | Done, see [packaging.md](packaging.md) |
 | Package for Windows | Done, see [windows.md](windows.md). Not tried on a real graphics card under Windows |
+| Test app for Android | Playable on the Galaxy A56, see [android.md](android.md) |
+| Touch controls | Done; some actions are not tried yet |
+| Package for Android | Built, not run on a phone yet |
 
 ## Target executable
 
@@ -334,9 +337,16 @@ last days, which would have broken the next packages for Windows and Linux. `src
 - **Limit:** AMD and the Xclipse
   GPU of the Android test device were not checked.
 
+### Android: crash while the game files were copied (open)
+- **Symptom:** the app closed on the Galaxy A56 on 2026-12-28 at 10:46:47, while `adb` was still copying the files of the disc.
+- **Log:** a thread of the game wrote to memory that is not mapped, inside the program library.
+- **Cause:** not traced. Probably an incomplete file, since the app reads the folder as soon as `default.xex` is there.
+  The app for players is not exposed to that: the launcher gives the folder its name only when the copy is complete.
+- **Since then:** not seen again.
+
 ## Open issues
 
-None blocking.
+- The crash above. Nothing else is known to block; the tasks are in [roadmap.md](roadmap.md).
 
 ## Checked and closed
 

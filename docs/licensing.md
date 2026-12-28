@@ -22,3 +22,7 @@ Project notes, not legal advice.
 - Microsoft: our Windows program is built with the headers and libraries of the Visual Studio Build Tools, under
   their licence. The package has no file of Microsoft. The player gets the Visual C++ libraries from Microsoft,
   and the game is made with LLVM-MinGW, which is free, see [windows.md](windows.md).
+- Android: the app for players brings Clang and LLD (Apache-2.0 with LLVM exceptions), the GPL `rexglue` tool as a separate
+  program, and headers of the NDK. **It does not carry their licence texts yet: that must be solved before a release.**
+  `tools/android/package.sh` searches it for generated code too. The test app has the game inside and is never published.
+- RaymanOriginsRecomp: GPL-3.0. Only the idea of touch buttons for actions; none of its code or icons.

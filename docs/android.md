@@ -1,6 +1,12 @@
 # Android
 
-**State, 2026-12-28: started.** Test device: Samsung Galaxy A56, the daily phone of the owner.
+Test device: Samsung Galaxy A56, the daily phone of the owner.
+
+**State, 2026-12-28:**
+
+- **Test app**, with the game inside: playable, with touch controls. Only for our phone.
+- **App for players**, which makes the game on the phone: built, [not run on a phone yet](#the-app-for-players).
+- What is left is in [roadmap.md](roadmap.md).
 
 ## Rules for the phone
 
@@ -32,18 +38,13 @@ versions 14 to 16 need testers. An ARM64 emulator image does not run usefully on
 
 ## Results on the Galaxy A56
 
-| Tested, 2026-12-28 | Result |
+| Tested with the test app, 2026-12-28 | Result |
 | --- | --- |
 | The generated game compiles for ARM64 | yes, without a change in the code; app of 84 MB |
-| The launcher | opens, full screen in 2340x1080; Vulkan and sound (AAudio) start |
-
-## Plan
-
-1. A test app with the compiled game inside, for this phone only, to learn if the port is possible and how fast it is.
-2. The app for players has no game code, like the other packages (see [licensing.md](licensing.md)). It copies the disc
-   and makes the game on the phone as a library. The Windows program is already split this way
-   (`src/game_module.h`). Not proven yet: a compiler inside the app, and its time and heat.
-3. Gamepad first, touch controls later. Export and import. Pause when the player leaves the app.
+| The launcher | full screen in 2340x1080; Vulkan and sound (AAudio) start |
+| Menus, levels, saves | work; the owner plays on it |
+| The last fight, the heaviest scene known | [43 FPS](#slow-final-fight-2026-12-28), with two effects off |
+| Every other level, long sessions, a gamepad, switching apps | not tested |
 
 ## Saved games for tests
 
@@ -117,6 +118,13 @@ The SDK needs an NDK with Clang 20 or newer (NDK 29), the platform `android-34`,
 | `tools/android/phone.sh` | installs, starts and removes the test app, copies the files of the disc, takes pictures and logs |
 | `tools/android/register_table.py` | rewrites one generated file that Clang for ARM64 compiles in many minutes; the build runs it |
 | `tools/android/vulkan.py` | compares the graphics driver of a phone with the needs of the SDK |
+| `tools/android/build-compiler.sh` | builds Clang and LLD for the phone, once. Leaves 9.5 GB in `out/android/llvm` |
+| `tools/android/kit.sh` | collects the headers and options that make the game on the phone |
+| `tools/android/kit-test.sh` | makes the game library on the computer as the phone does |
+| `tools/android/package.sh` | builds the app for players |
+| `tools/android/actions.sh` | presses touch buttons in a running level and takes pictures |
+| `tools/android/add-saves.sh`, `profile.sh` | saved games for tests, see above and below |
+| `tools/android/fight.sh`, `play_fps.py`, `turn.sh` | measure the [last fight](#slow-final-fight-2026-12-28) |
 
 ## Touch controls
 Buttons are named after the actions of the game, with icons drawn by our own code. `src/touch_controls.cpp`
@@ -157,11 +165,8 @@ on the computer. They are in the Graphics page on every platform.
 - **Smaller pictures** (1024x576 and 896x504, `src/render_size.cpp`) cost about 28 % less, but leave bars
   and misplaced menus. The launcher does not offer them until that is solved.
 
-| Tool | Use |
-| --- | --- |
-| `tools/android/fight.sh` | starts the last fight on a test profile, without sound, and measures it |
-| `tools/android/play_fps.py` | frames per second and GPU cycles per frame of a log |
-| `tools/android/turn.sh` | turns the camera and takes pictures |
+`tools/android/fight.sh` starts the last fight on a test profile, without sound, and measures it. `play_fps.py` reads the
+frames per second and GPU cycles per frame of a log, and `turn.sh` turns the camera and takes pictures.
 
 ## Test profile
 `tools/android/profile.sh [copy]` starts the app on a copy of the saves of the computer, never on the

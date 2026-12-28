@@ -27,6 +27,7 @@ On Windows it is `%LOCALAPPDATA%\strange-machine`, see [Windows](#windows). Both
 
 - **Can I delete the disc image?** The port does not need it again. Keep a copy anyway.
 - **Do I still need the AppImage?** Yes, it holds the libraries. It can be moved and renamed.
+- **How do I keep a copy of my saves?** "Back up progress" in Settings writes them to one file, in versions after v0.5.0.
 - **How do I update?** Download the new AppImage and open it. It makes the game again when its own code
   changed, without the disc image, and keeps saves and settings.
 - **How do I uninstall?** Delete the AppImage and the folder. Copy `user/` first to keep the saves.
@@ -49,5 +50,17 @@ On Windows it is `%LOCALAPPDATA%\strange-machine`, see [Windows](#windows). Both
 - **Uninstall:** delete the `.exe` and the folder. Copy `user\` first to keep the saves. The Visual C++ libraries of
   Microsoft are a program of their own in Windows, which other programs may use.
 - **Another place:** set the variable `STRANGE_MACHINE_DATA` to the whole path of a folder, on every start.
+
+## Android
+
+No release has the app yet, see [android.md](android.md). It keeps the same things in two folders, and **uninstalling the
+app deletes both**, with the saves:
+
+| Folder | What |
+| --- | --- |
+| shared storage, `Android/data/io.github.michu117.strangemachine/files/condemned` | `game/`, `user/`, `logs/` and `condemned.toml` |
+| private folder of the app | `program/`, the game made on the phone |
+
+Use "Back up progress" in Settings before uninstalling, and choose a place outside the app, such as Downloads.
 
 A developer build started with `tools/play.sh` uses `user/` and `game/` in the repository instead.

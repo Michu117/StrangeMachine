@@ -49,3 +49,13 @@ example `tools/lab/level.sh test-1 M05P01 48 12,24,36`. The script lists the lev
 `tools/lab/memory.py PID` (or `wait` for the next game) prints the memory of a running game by kind
 every few seconds, and `tools/lab/tour.sh NAME PROFILE ROUNDS CHAPTER...` loads chapters through the
 menus while it records. Both explain themselves at the top of the file.
+
+## Saved games and backup
+
+`tools/lab/save-tour.sh NAME...` opens saved games on copies and takes pictures. Start a few at the same time to save time.
+`tools/lab/backup-test.sh` tests the backup of the progress, also on copies.
+
+## Cost of a frame
+
+`tools/lab/framecost/run.sh` puts a small Vulkan layer under the game that times every step of the graphics card, and
+`tools/lab/framecost/report.py` sums it up. It found the cost of the [veils of light](performance.md#veils-of-light).

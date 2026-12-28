@@ -5,13 +5,15 @@ no other toolkit and is the same program on every platform.
 
 - **First start:** asks for the disc image (ISO), checks it and copies the game files to
   `{app.root}/game` (3.4 GB). The image is not needed after that.
-- **Later starts:** Play, Controls, Settings and Quit.
+- **Later starts:** Play, Graphics, Touch controls (Android), Controls, Settings and Quit.
 - **Controls:** the key of each action, see [controls.md](controls.md#changing-keys).
-- **Settings:** player name, game language, mouse sensitivity, graphics card, resolution, frame rate, fullscreen, and whether this window shows. They
-  are saved to `{app.root}/condemned.toml` when the page or the window closes. Only options that the game does not
+- **Graphics:** graphics card, resolution, frame rate, field of view, screen shape, smooth edges, layered
+  light effects and fullscreen.
+- **Settings:** player name, game language, mouse sensitivity, backup of the progress, and whether this window shows.
+- All choices are saved to `{app.root}/condemned.toml` when the page or the window closes. Only options that the game does not
   offer in its own menus belong here.
 
-Keyboard, mouse and both together work. A gamepad does not work here yet.
+Keyboard, mouse, gamepad and, on Android, touch work.
 
 Escape in the main menu of the game asks whether to quit, and its Launcher button unloads
 the game and comes back to this window. It works with the last option off too. The program does not
@@ -44,6 +46,17 @@ for it in one place, `XamUserGetName`, and `src/player_name.cpp` gives it `launc
 - Saves belong to the user ID of the SDK, so another name keeps them.
 - The name is not written to the log.
 - A gamepad can choose the field, but a name needs a keyboard.
+
+## Backup of the progress
+
+"Back up progress" and "Restore progress" in Settings write and read one file (`src/progress_backup.cpp`), to keep it or to take
+it to another device, also between Linux, Windows and Android.
+
+- The file is a plain ZIP with the saved games, the achievements and the settings that mean the same on every device.
+  Graphics settings, the disc and the game are not in it.
+- Restoring asks first, because it **replaces** the progress of the device. The file is checked completely before
+  anything changes, and the old progress goes only when all the new files are there.
+- Tested with `tools/lab/backup-test.sh` on Linux. The file pickers are not tested yet on any platform.
 
 ## Install
 
