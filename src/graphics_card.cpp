@@ -60,7 +60,12 @@ std::vector<GraphicsCard> ListCards() {
 std::vector<GraphicsCard> ListCards() {
   std::vector<GraphicsCard> cards;
   rex::platform::DynamicLibrary library;
-  if (!library.Load("libvulkan.so.1")) {
+#if REX_PLATFORM_ANDROID
+  constexpr const char* kLoader = "libvulkan.so";
+#else
+  constexpr const char* kLoader = "libvulkan.so.1";
+#endif
+  if (!library.Load(kLoader)) {
     return cards;
   }
   const auto get = reinterpret_cast<PFN_vkGetInstanceProcAddr>(

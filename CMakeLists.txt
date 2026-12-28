@@ -44,7 +44,9 @@ find_path(VULKAN_HEADERS_DIR vulkan/vulkan.h REQUIRED
   HINTS "${CMAKE_SOURCE_DIR}/refs/rexglue-sdk/thirdparty/Vulkan-Headers/include")
 target_include_directories(condemned_common SYSTEM PRIVATE "${VULKAN_HEADERS_DIR}")
 
-if (WIN32)
+if (ANDROID)
+  add_library(condemned SHARED src/main.cpp)  # The activity of the app loads it.
+elseif (WIN32)
   add_executable(condemned WIN32 src/main.cpp)
 else ()
   add_executable(condemned src/main.cpp)
@@ -52,6 +54,26 @@ endif ()
 
 rexglue_setup_target(condemned)
 target_link_libraries(condemned PRIVATE condemned_common)
+
+# Clang for ARM64 needs many minutes for the generated registration, see tools/android/register_table.py.
+if (ANDROID)
+  find_package(Python3 REQUIRED COMPONENTS Interpreter)
+  set(CONDEMNED_REGISTER "${CMAKE_SOURCE_DIR}/generated/default/condemned_register.cpp")
+  set(CONDEMNED_TABLE "${CMAKE_BINARY_DIR}/condemned_register_table.cpp")
+  add_custom_command(OUTPUT "${CONDEMNED_TABLE}"
+    COMMAND Python3::Interpreter "${CMAKE_SOURCE_DIR}/tools/android/register_table.py" "${CONDEMNED_REGISTER}"
+            "${CONDEMNED_TABLE}"
+    DEPENDS "${CONDEMNED_REGISTER}" "${CMAKE_SOURCE_DIR}/tools/android/register_table.py" VERBATIM)
+  set_source_files_properties("${CONDEMNED_REGISTER}" PROPERTIES HEADER_FILE_ONLY ON)
+  target_sources(condemned_recompiled PRIVATE "${CONDEMNED_TABLE}")
+  target_include_directories(condemned_recompiled PRIVATE "${CMAKE_SOURCE_DIR}/generated/default")
+endif ()
+
+# An app with the compiled game inside, only for tests on our own phone and never for a release.
+if (ANDROID)
+  rexglue_add_android_apk(condemned-test TARGET condemned PACKAGE io.github.michu117.strangemachine
+                          LABEL "Strange Machine")
+endif ()
 
 # The launcher without the game, for a package that makes the game from the player's disc.
 if (CMAKE_SYSTEM_NAME STREQUAL "Linux")

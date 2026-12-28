@@ -84,13 +84,15 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
 - [ ] Automated GitHub builds of our own code only, without game data
 - **Done when:** results match Linux on Windows with a real GPU (VM with the RTX 3050, or an outside tester).
 
-## Phase 6. Android ARM64
+## Phase 6. Android ARM64 (in progress, see [android.md](android.md))
 - Test device: Samsung Galaxy A56, connected through `adb`
 - [ ] Use the SDK, NDK and `adb` from Android Studio (NDK with Clang 20 or newer)
-- [ ] Check early on the A56: Android version, memory and the Vulkan features the SDK needs
+- [x] Check early on the A56: Android version, memory and the Vulkan features the SDK needs
 - [ ] Build the SDK and the game for ARM64 and produce the APK
 - [ ] Test on the phone: the SDK only supports ARM64, so an x86 emulator does not work
 - [ ] Import the game data on the phone
+- [ ] Make the game on the phone, so that the released app has no game code
+- [ ] Uninstalling removes everything; export and import of the player's saves and settings
 - [ ] Gamepad first, touch controls later
 - [ ] Performance, memory, heat and the A56 Xclipse driver; other GPUs through testers
 - [ ] Pause and resume when switching apps
