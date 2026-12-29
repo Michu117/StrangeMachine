@@ -65,10 +65,20 @@ the one in the list of the game):
 
 ## The app for players
 
-**State, 2026-12-28: the package is built, never installed or run on a phone.** The game on our phone is still the test
-app. `out/android/StrangeMachine-android-arm64.apk` has 47 MB, 159 MB unpacked, of which the compiler is 80 MB. Checked on
-the computer only: it is signed (debug key, and readable with adb because of `DEBUG=1`), has no code of the game, and all libraries are in it
-or in Android.
+**State, 2026-12-28: it works. The Galaxy A56 made the game from the files of the disc, and plays it.** The package
+`out/android/StrangeMachine-android-arm64.apk` has 47 MB, 159 MB unpacked, of which the compiler is 80 MB, and no code of the game.
+
+| Making the game on the A56, on USB power | |
+|---|---|
+| Time | 10 minutes: 33 s for the recompiler, the rest for 204 files |
+| Compilers at the same time | 7, together up to 1.3 GB; at least 4.4 GB of memory stayed free |
+| Battery temperature | 34.3 to 36.2 C; Android reported moderate heat (status 2) from minute 5 |
+| Result | `libgame.so`, 47 MB, in the private folder |
+| Speed of the last fight | 42.4 FPS, the same as the test app (42.5) |
+| Installing a newer app | kept the game, nothing was made again |
+
+`tools/android/watch-making.sh` prints these numbers while the phone works. The first try failed at once with status 127: our code asked to reset
+every signal for the new process, and `SIGKILL` and `SIGSTOP` cannot be changed. A phone with less memory runs fewer compilers and takes longer.
 
 1. The launcher copies the disc image that the player picks, as on the other systems.
 2. The phone makes `libgame.so` from `default.xex` (`src/game_build_android.cpp`), and the program loads it
@@ -92,8 +102,8 @@ in the SDK or Android. It took 41 minutes of processor time in a power saving mo
 
 Open questions, in the order to answer them:
 
-1. Does Android run the compiler from inside the app, and load the result?
-2. How long does it take, how warm does the phone get, and does it go on when the player leaves the app?
+1. Does it go on when the player leaves the app, or turns the screen off?
+2. How long do slower phones take?
 3. A key to sign releases. Android updates an app only with the same key, so losing it means that every player has to
    uninstall. The apps so far have the debug key of the development computer.
 
@@ -104,7 +114,7 @@ there and finished.
 To continue: `tools/android/build-compiler.sh` (once), `tools/android/kit-test.sh all` (makes the library on the
 computer with the files and options of the phone), `DEBUG=1 tools/android/package.sh`, and
 `tools/android/phone.sh install out/android/StrangeMachine-android-arm64.apk`. This replaces the test app and keeps its
-data. The game cannot be played until the phone has made it.
+data. The first time, the game cannot be played until the phone has made it.
 
 ## Tools
 

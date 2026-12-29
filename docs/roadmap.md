@@ -107,9 +107,11 @@ Controls and progress:
 App for players, without game code:
 - [x] A Clang that runs on the phone, and the game library made on the computer in the same way
 - [x] Package with icon and version, checked on the computer
-- [ ] **Next:** install it on the phone, copy the disc image and make the game there; measure time, memory and heat
+- [x] The phone makes the game: 10 minutes on the A56, at most 36 C, and it plays as fast as the test app
+- [x] An update of the app keeps the game
+- [ ] Copy the disc from the image that the player picks
 - [ ] What happens when the player leaves the app while the game is made
-- [ ] Licence texts inside the app, as in the other packages
+- [x] Licence texts inside the app, as in the other packages
 - [ ] A key to sign releases, kept by the owner
 - [ ] Uninstalling removes everything, checked on the phone
 
@@ -166,7 +168,7 @@ official release has the three of them.
 - **XEX built with a 2005 XDK:** it may use features the SDK has rarely been tested with.
 - **Graphics:** the least predictable part; an SDK bug may need a patch.
 - **Legal:** no game data or generated C++ in the repo, and no recompiled code in a release. The test app for Android has it inside and is never published.
-- **Making the game on a phone:** not proven yet. Without it there is no app for players in this form.
+- **Making the game on a phone:** works on the A56. Phones with little memory or an older processor are not tried.
 - **Licenses:** ideas from OpenCE are fine; its code is not, because it is AGPL-3.0.
 
 ## Decided
@@ -177,5 +179,5 @@ official release has the three of them.
 - Every new function and fix goes to the three platforms.
 
 ## Open questions
-- How long does a phone take to make the game, and is that acceptable on slower ones?
+- How long do slower phones take to make the game? The A56 takes 10 minutes.
 - Who can test Windows with its own graphics card, and other phones?

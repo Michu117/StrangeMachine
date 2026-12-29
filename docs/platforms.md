@@ -10,7 +10,7 @@ State of the branch `port/android` on 2026-12-28:
 | Function | Linux | Windows | Android |
 |---|---|---|---|
 | Copy the disc from an ISO | yes | yes | built |
-| Make the game on the player's device | yes | yes | in test |
+| Make the game on the player's device | yes | yes | yes |
 | Launcher in five languages, player name | yes | yes | yes, name not tried |
 | Resolution, frame rate, field of view, screen shape | yes | lab, not all | built, frame rate lab |
 | 30 FPS choice | built | built | lab |
