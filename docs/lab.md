@@ -63,6 +63,17 @@ the rim of each one is. They measured the [white rim](progress.md#crashes).
 `tools/lab/framecost/run.sh` puts a small Vulkan layer under the game that times every step of the graphics card, and
 `tools/lab/framecost/report.py` sums it up. It found the cost of the [veils of light](performance.md#veils-of-light).
 
+## Recording video
+
+`tools/lab/record.sh NAME SAVE START LENGTH [ACTIONS]` records picture and sound at 1920x1080 and 60 FPS from a copy of a saved game,
+or from `new` for New Game. The recordings show the game: they stay in `out/` and are never committed.
+
+To find the way through a scene, play it step by step: start the recording with `LAB_LIVE=SECOND`, which stops the game at that second,
+and send every step with `tools/lab/live.sh`, which prints a picture after it. `tools/lab/thaw.py` cuts the stops out, but the result
+is only good for looking: in the first fight recorded this way 35 % of the pictures at 30 FPS were repeated, and the sound was broken
+at every step. For a video, turn the steps into one list with `tools/lab/realtime.py` and record it again without stops: 1 %.
+`tools/lab/smooth.py` measures it.
+
 ## Clicks in tests
 
 `xdotool click 1` presses and releases at once, and the menus can miss it. Write `42 mousedown 1` and `42.1 mouseup 1`. In the game the
