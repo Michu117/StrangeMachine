@@ -112,13 +112,12 @@ App for players, without game code:
 - [x] The whole first installation on the phone: copy the disc image, make the game, load a saved game
 - [x] The game stops while the app is not on the screen
 - [ ] Pick the disc image with the file picker of Android (by the owner: it shows personal files)
-- [ ] What happens when the player leaves the app while the game is made
+- [x] What happens when the player leaves the app while the game is made: it goes on, very slowly
 - [x] Licence texts inside the app, as in the other packages
-- [ ] A key to sign releases, kept by the owner
+- [x] A key to sign releases, kept by the owner outside the repository
 - [ ] Uninstalling removes everything, checked on the phone
 
 Quality:
-- [ ] Pause and resume when switching apps, with sound
 - [x] No white rim in the last fight without smooth edges
 - [ ] Voices in chapter 1 with our own stereo mix: the owner listens again
 - [ ] Half an hour of play: heat and frame rate; the other levels

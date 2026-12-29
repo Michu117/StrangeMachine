@@ -13,7 +13,7 @@ case ${1:-} in -h|--help) sed -n '2,10p' "$0"; exit 0 ;; esac
 win=$PWD/out/win sdk=$PWD/out/win/sdk/win-amd64
 mingw=$(ls -d "$win"/mingw/win/llvm-mingw-*-ucrt-x86_64 | sort -V | tail -1)
 app=$win/StrangeMachine files=$win/StrangeMachine/files kit=$win/StrangeMachine/files/kit
-rm -f "$win/no-game-code"
+rm -f "$win/no-game-code"; sources=$(tools/package/sources.sh windows)
 cmake --build "$win/build" --config Release --parallel "${JOBS:-8}" --target strange-machine
 rm -rf "$app"; mkdir -p "$kit"/{bin,lib-sdk} "$app/licenses/compiler"
 
@@ -82,7 +82,7 @@ starter, package = (open(p, 'rb').read() for p in sys.argv[1:3])
 name = hashlib.sha256(package).hexdigest()[:16].encode()
 open(sys.argv[3], 'wb').write(starter + package + b'STRANGE1' + len(package).to_bytes(8, 'little') + name)
 P
-touch "$win/no-game-code"
+echo "$sources" >"$win/no-game-code"  # For release.sh.
 echo "libraries needed from the system:" $(for f in "$file" "$files"/*.exe "$files"/*.dll; do llvm-readobj --coff-imports "$f" | awk '/^  Name:/{print $2}'; done |
   sort -uf | while read -r n; do [ -f "$files/$n" ] || echo "$n"; done | grep -viE '^api-ms-')
 du -sh "$app" "$kit"; ls -lh "$file"

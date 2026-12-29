@@ -13,7 +13,7 @@ case ${1:-} in -h|--help) sed -n '2,9p' "$0"; exit 0 ;; esac
 root=$PWD out=$PWD/out/appimage
 [ -f generated/default/condemned_register.cpp ] || ls generated/default/*.cpp >/dev/null 2>&1 ||
   { echo "package.sh: run tools/setup.sh first" >&2; exit 1; }
-mkdir -p "$out"; rm -f "$out/no-game-code"
+mkdir -p "$out"; rm -f "$out/no-game-code"; sources=$(tools/package/sources.sh linux)
 
 fetch() { # url sha256 file
   [ -f "$3" ] || { curl -fsSL "$1" -o "$3.part" && mv "$3.part" "$3"; }
@@ -61,7 +61,7 @@ cp src/fonts/OFL.txt "$app/usr/share/licenses/condemned/Barlow-OFL.txt"
 cp -r "$sdk/licenses" "$app/usr/share/licenses/condemned/rexglue-sdk"
 (cd "$out" && ARCH=x86_64 ./appimagetool --appimage-extract-and-run --runtime-file runtime \
   AppDir StrangeMachine-x86_64.AppImage)
-touch "$out/no-game-code"
+echo "$sources" >"$out/no-game-code"  # For release.sh.
 echo "newest system symbols needed:" $(objdump -T "$app"/usr/bin/* | grep -oE 'GLIBC(XX)?_[0-9.]+' | sort -Vu |
   awk -F_ '{l[$1]=$2} END {for (k in l) print k, l[k]}')
 ls -lh "$out/StrangeMachine-x86_64.AppImage"

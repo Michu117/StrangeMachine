@@ -13,6 +13,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 strip=$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip
 tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1) platform=$ANDROID_HOME/platforms/android-34/android.jar
 out=$PWD/out/android app=$PWD/out/android/app apk=$PWD/out/android/StrangeMachine-android-arm64.apk
+rm -f "$out/no-game-code"; sources=$(tools/package/sources.sh android)
 cmake -S . -B "$out/build" >/dev/null
 nice cmake --build "$out/build" --config Release --target strange-machine rexglue_android_dex --parallel "${JOBS:-14}" | tail -1
 nice cmake --build "$out/sdk-build" --config Release --target rexglue --parallel "${JOBS:-14}" | tail -1
@@ -51,3 +52,5 @@ if [ -n "${KEYSTORE:-}" ]; then key=(--ks "$KEYSTORE" --ks-pass "file:$KEYSTORE_
 else key=(--ks "$HOME/.android/debug.keystore" --ks-pass pass:android --ks-key-alias androiddebugkey); fi
 "$tools/apksigner" sign "${key[@]}" --out "$apk" "$app/aligned.apk"
 rm -f "$app"/*.apk; ls -lh "$apk"
+# For release.sh, which takes only what players can use: signed with the real key and closed to adb.
+[ -z "${KEYSTORE:-}" ] || [ -n "${DEBUG:-}" ] || echo "$sources" >"$out/no-game-code"

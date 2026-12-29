@@ -114,8 +114,11 @@ Open questions, in the order to answer them:
 
 1. Does the file picker give the disc image as well as a path does? The copy itself is tried, see below.
 2. How long do slower phones take?
-3. A key to sign releases. Android updates an app only with the same key, so losing it means that every player has to
-   uninstall. The apps so far have the debug key of the development computer.
+
+**The key.** Releases are signed with a key that only the owner has, outside this repository. Android updates an app only with the
+same key: losing it means that every player has to uninstall. The apps before v1.0.0 had the debug key of the development computer, so
+the owner's phone needs one uninstall too. To make a release:
+`KEYSTORE=FOLDER/strange-machine.p12 KEYSTORE_PASSWORD=FOLDER/password.txt tools/android/package.sh`.
 
 The compiler took about 25 minutes to build, part of it in a power saving mode. `llvm-tblgen`, a helper that
 runs on the computer, crashed once with `free(): invalid pointer`. The cause is unknown; running the script again went on from
