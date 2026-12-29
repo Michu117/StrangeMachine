@@ -12,7 +12,7 @@
 
 #include "text.h"
 
-#if defined(__linux__)
+#if defined(__linux__) && !defined(__ANDROID__)
 #include <fcntl.h>
 #include <signal.h>
 #include <spawn.h>
@@ -74,7 +74,7 @@ bool GameBuild::HasSpace(const fs::path& program) {
   return true;
 }
 
-#if defined(__linux__)
+#if defined(__linux__) && !defined(__ANDROID__)
 
 std::optional<Package> GetPackage() {
   // The start script of the package sets these.
@@ -85,6 +85,10 @@ std::optional<Package> GetPackage() {
     return std::nullopt;
   }
   return Package{kit, libraries, program, fs::path(program).parent_path() / "logs"};
+}
+
+std::string GetPackageVersion() {
+  return {};  // The start script compares the versions.
 }
 
 rex::CLIArgList PrepareRun(const rex::CLIArgList& arguments) {

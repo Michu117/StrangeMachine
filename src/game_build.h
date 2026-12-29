@@ -12,6 +12,7 @@
 #include <mutex>
 #include <string>
 #include <thread>
+#include <vector>
 
 #include <rex/types.h>
 
@@ -53,6 +54,11 @@ class GameBuild {
   bool Make(const Package& package, const std::filesystem::path& game, const std::filesystem::path& work,
             void* output, void* job);
   void* job_ = nullptr;  // Holds the programs that work. Under mutex_.
+#elif defined(__ANDROID__)
+  bool Make(const Package& package, const std::filesystem::path& game, const std::filesystem::path& work,
+            const std::filesystem::path& log);
+  bool RunAll(const std::vector<std::vector<std::string>>& commands, const std::filesystem::path& work,
+              const std::filesystem::path& libraries, const std::filesystem::path& log, f32 begin, f32 end);
 #else
   std::atomic<int> process_{0};  // The leader of the process group of the script.
 #endif

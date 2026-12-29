@@ -5,11 +5,11 @@
 Native port of the Xbox 360 version of *Condemned: Criminal Origins*, built by
 static recompilation with the [ReXGlue SDK](https://github.com/rexglue/rexglue-sdk).
 
-Work in progress. Runs on Linux and Windows, 64-bit. Android ARM64 comes next.
+Runs on Linux and Windows, 64-bit, and on Android 14 or newer. The whole game can be played.
 
 You need your own copy of the Xbox 360 game, see [The disc you need](#the-disc-you-need). **This repository has no
 game data and no recompiled game code**: the C++ is generated from your disc when you build.
-The releases will have neither: they generate the game from your disc on your computer.
+The releases have neither: they generate the game from your disc on your computer or phone.
 
 ## Approach
 
@@ -45,10 +45,22 @@ From a build of your own: `tools/setup.sh`, then `tools/play.sh`.
 It needs 64-bit Windows 10 or 11 and a graphics card with Direct3D 12. Everything is kept in
 `%LOCALAPPDATA%\strange-machine`: [where the files are](docs/files.md#windows). How it is built and tested: [docs/windows.md](docs/windows.md).
 
+## Playing on Android
+
+1. Copy your disc image to the phone, for example to Downloads.
+2. Download `StrangeMachine-android-arm64.apk` from the
+   [releases](https://github.com/Michu117/StrangeMachine/releases) and open it. Android asks you to allow the installation.
+3. Choose your disc image once. Connect the charger and keep the app open: a Galaxy A56 makes the game in 10 minutes.
+   Then you can delete the disc image from the phone.
+
+It needs Android 14 or newer, a 64-bit ARM processor and about 6 GB besides the disc image. Touch buttons, a pad or a keyboard work.
+If the phone gets warm or slow, choose 30 FPS and turn off the two light options in Graphics. **Uninstalling
+deletes everything, also the saves**: use "Back up progress" in Settings first. More: [files](docs/files.md#android), [Android](docs/android.md).
+
 ## If something goes wrong
 
 Open an issue and attach `latest.log` from the folder `logs`, which is in `~/.config/strange-machine` on Linux
-and in `%LOCALAPPDATA%\strange-machine` on Windows, or `previous.log` if you have started the game again since. They are short: version, system, graphics card, warnings, errors and crashes.
+in `%LOCALAPPDATA%\strange-machine` on Windows, and in `Android/data/io.github.michu117.strangemachine/files/condemned` on Android (read it from a computer), or `previous.log` if you have started the game again since. They are short: version, system, graphics card, warnings, errors and crashes.
 They can contain the names of your folders. When the installation fails, attach `install.log` and
 `build.log` instead. Start with `--log.level=info` for a full log.
 
@@ -85,7 +97,10 @@ To compare yours: `sha1sum your-image.iso`.
 - [Contributing](CONTRIBUTING.md): branches and pull requests
 - [Where the files are](docs/files.md): for players
 - [AppImage and releases](docs/packaging.md)
+- [Launcher](docs/launcher.md)
 - [Controls](docs/controls.md)
+- [Windows](docs/windows.md) and [Android](docs/android.md)
+- [Reverse engineering tools](docs/reverse-engineering.md)
 - [Development lab](docs/lab.md)
 - [Condemned 2 Recomp comparison](docs/condemned2-comparison.md)
 - [Licensing notes](docs/licensing.md)

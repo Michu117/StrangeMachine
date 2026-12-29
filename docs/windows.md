@@ -1,6 +1,6 @@
 # Windows
 
-**State, 2026-12-27: released in v0.5.0.** Built on Linux. Tested with Proton on an RTX 3050, and in a virtual
+**State, 2026-12-28: released in v1.0.0.** Built on Linux. Tested with Proton on an RTX 3050, and v0.5.0 also in a virtual
 Windows 11 without a graphics card. Not tried yet on a real Windows computer with its own card.
 
 ## Build on Linux

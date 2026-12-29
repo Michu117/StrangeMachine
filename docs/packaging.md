@@ -15,7 +15,8 @@ The package contains no game code. On the first start:
 | `build-game.sh` | makes the game on the player's computer |
 | `make_logo.py` | draws the logo, `condemned.svg`: a gear with an eye and a broken tooth on the red notice of the launcher |
 | `test.sh` | does the whole installation on clean systems |
-| `release.sh` | publishes, and refuses a package that `package.sh` did not mark as free of game code |
+| `release.sh` | publishes the three packages, and refuses one that has game code or was made of other sources |
+| `sources.sh` | prints a hash of the sources of a package, which `release.sh` compares |
 
 The setup program is the launcher itself, linked with `src/setup_stub.cpp` in place of the game
 (`src/game_build.h`). It ends with code 76 when the game is ready, and `AppRun` then starts it.

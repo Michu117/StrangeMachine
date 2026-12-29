@@ -12,6 +12,7 @@
 #include <rex/app/app.h>
 
 #include "text.h"
+#include "touch_controls.h"
 
 namespace condemned {
 namespace {
@@ -40,8 +41,16 @@ bool MenuOverlay::Draw(ImGuiIO& io) {
   const f32 left = (io.DisplaySize.x - kCanvasWidth * scale) / 2;
   const f32 top = (io.DisplaySize.y - kCanvasHeight * scale) / 2;
   picture_width_ = kCanvasWidth * scale * io.DisplayFramebufferScale.x;
+  left_share_ = left / io.DisplaySize.x;
+  top_share_ = top / io.DisplaySize.y;
+  canvas_width_ = io.DisplaySize.x / scale;
+  canvas_height_ = io.DisplaySize.y / scale;
   if (quit_open_) {
     DrawQuit(io, left, top, scale);
+  } else if (const ControlSettings* settings = AttachedSettings(); touch::IsActive() && settings) {
+    touch::Draw(ImGui::GetForegroundDrawList(), io.DisplaySize,
+                static_cast<f32>(settings->touch_size.Get()),
+                static_cast<f32>(settings->touch_opacity.Get()));
   } else if (pointer_visible_) {
     DrawPointer(left + x_ * scale, top + y_ * scale, scale);
   }

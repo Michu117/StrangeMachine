@@ -1,5 +1,5 @@
-// The side of the program for Windows players, see game_module.h. It stands in for the generated code:
-// it loads the game library when the player's computer has made it, and is the setup program until then.
+// The side of the program for players on Windows and Android, see game_module.h. It stands in for the generated code:
+// it loads the game library when the player's computer or phone has made it, and is the setup program until then.
 
 #include "game_module.h"
 
@@ -7,10 +7,15 @@
 #include <iterator>
 #include <string>
 
-#include <windows.h>
-
 #include <rex/kernel/recompiled_module.h>
+#include <rex/platform.h>
 #include <rex/platform/dynlib.h>
+
+#if REX_PLATFORM_WIN32
+#include <windows.h>
+#else
+#include <dlfcn.h>
+#endif
 
 #include "generated/default/condemned_funcs.h"
 #include "package.h"
@@ -18,7 +23,20 @@
 namespace condemned {
 namespace {
 
+#if REX_PLATFORM_WIN32
+constexpr const char* kLibrary = "game.dll";
 HMODULE g_library = nullptr;
+
+HMODULE Open(const std::filesystem::path& file) { return LoadLibraryW(file.c_str()); }
+void* Find(const char* name) { return reinterpret_cast<void*>(GetProcAddress(g_library, name)); }
+#else
+constexpr const char* kLibrary = "libgame.so";
+void* g_library = nullptr;
+
+void* Open(const std::filesystem::path& file) { return dlopen(file.c_str(), RTLD_NOW | RTLD_LOCAL); }
+void* Find(const char* name) { return dlsym(g_library, name); }
+#endif
+
 GameModule* g_game = nullptr;
 
 constexpr PPCFuncMapping kNoFunctions[] = {{0, nullptr}};
@@ -41,17 +59,15 @@ void Load() {
     return;
   }
   // A new version of the package makes the game again: the library belongs to one version of our code.
-  const std::string version = ReadText(package->kit / "version");
-  std::error_code ec;
-  if (version.empty() || version != ReadText(package->program / "version") ||
-      !std::filesystem::exists(package->program.parent_path() / "game" / "default.xex", ec)) {
+  const std::string version = GetPackageVersion();
+  if (version.empty() || version != ReadText(package->program / "version")) {
     return;
   }
-  g_library = LoadLibraryW((package->program / "game.dll").c_str());
+  g_library = Open(package->program / kLibrary);
   if (!g_library) {
     return;
   }
-  auto* game = reinterpret_cast<GameModule*>(GetProcAddress(g_library, kGameModuleSymbol));
+  auto* game = static_cast<GameModule*>(Find(kGameModuleSymbol));
   if (!game || game->image_size != sizeof(rex::ppc::PPCImage)) {
     return;
   }
@@ -62,13 +78,11 @@ void Load() {
 }
 
 rex::ppc::PPCImage GetImage() {
-  Load();
-  if (!g_game) {
-    return kNoImage;
-  }
   rex::ppc::PPCImage image = *g_game->image;
+#if REX_PLATFORM_WIN32
   // Not the function of the library: the two compilers have different standard libraries.
   image.recompiled_code = [] { return rex::platform::FindImageSection(g_library, "rexguest"); };
+#endif
   return image;
 }
 
@@ -80,6 +94,14 @@ extern "C" bool condemned_is_setup_program() {
 }
 
 rex::kernel::RecompiledModule& GetRecompiledModule() {
+  // Android starts the systems again in the same process after the game is made.
+  if (!condemned::g_game) {
+    condemned::Load();
+  }
+  if (!condemned::g_game) {
+    static rex::kernel::RecompiledModule nothing("condemned", condemned::kNoImage);
+    return nothing;
+  }
   static rex::kernel::RecompiledModule module("condemned", condemned::GetImage());
   return module;
 }

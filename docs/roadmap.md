@@ -84,17 +84,59 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
 - [ ] Automated GitHub builds of our own code only, without game data
 - **Done when:** results match Linux on Windows with a real GPU (VM with the RTX 3050, or an outside tester).
 
-## Phase 6. Android ARM64
-- Test device: Samsung Galaxy A56, connected through `adb`
-- [ ] Use the SDK, NDK and `adb` from Android Studio (NDK with Clang 20 or newer)
-- [ ] Check early on the A56: Android version, memory and the Vulkan features the SDK needs
-- [ ] Build the SDK and the game for ARM64 and produce the APK
-- [ ] Test on the phone: the SDK only supports ARM64, so an x86 emulator does not work
-- [ ] Import the game data on the phone
-- [ ] Gamepad first, touch controls later
-- [ ] Performance, memory, heat and the A56 Xclipse driver; other GPUs through testers
-- [ ] Pause and resume when switching apps
-- **Done when:** the first level is playable on the Galaxy A56.
+## Phase 6. Android ARM64 (in progress, see [android.md](android.md))
+Test device: Samsung Galaxy A56, connected through `adb`. Android 14 or newer.
+
+Test app, with the game inside, for our own phone only:
+- [x] Tools: NDK 29, JDK 17, and a script for each step in `tools/android`
+- [x] Check early on the A56: Android version, memory and the Vulkan features the SDK needs
+- [x] Build the SDK and the game for ARM64 and produce an APK
+- [x] Runs on the phone: launcher, menus, levels, saves and sound; played by the owner
+- [x] The last fight: from 11 to 43 FPS on the A56, with options for its two heaviest effects
+- [x] The interface no longer keeps a whole core busy
+
+Controls and progress:
+- [x] Touch controls named after the actions of the game, with our own icons, also in menus and the pause
+- [x] Every action tried by the owner: use, weapon swap, ammunition, forensic tools, finishing moves, the final choice
+- [x] Running lasts as long as the stick is pulled out
+- [x] In a scene with a fixed camera, a touch brings the buttons for three seconds
+- [ ] Size, opacity, camera speed and places of the buttons: written, not all tried on the phone
+- [x] Gamepad on the phone: an Xbox Series pad over Bluetooth, tried by the owner
+- [ ] Back up and restore the progress: tested on the computer without the window, the file pickers are not
+
+App for players, without game code:
+- [x] A Clang that runs on the phone, and the game library made on the computer in the same way
+- [x] Package with icon and version, checked on the computer
+- [x] The phone makes the game: 10 minutes on the A56, at most 36 C, and it plays as fast as the test app
+- [x] An update of the app keeps the game
+- [x] The whole first installation on the phone: copy the disc image, make the game, load a saved game
+- [x] The game stops while the app is not on the screen
+- [ ] Pick the disc image with the file picker of Android (by the owner: it shows personal files)
+- [x] What happens when the player leaves the app while the game is made: it goes on, very slowly
+- [x] Licence texts inside the app, as in the other packages
+- [x] A key to sign releases, kept by the owner outside the repository
+- [ ] Uninstalling removes everything, checked on the phone
+
+Quality:
+- [x] No white rim in the last fight without smooth edges
+- [ ] Voices in chapter 1 with our own stereo mix: the owner listens again
+- [ ] Half an hour of play: heat and frame rate; the other levels
+- [ ] Smaller pictures for slower phones: they leave bars and misplaced menus, hidden until solved
+- [ ] The look of normal levels without smooth edges
+- [ ] The launcher draws only about 10 times per second
+- [ ] The crash of 2026-12-28 while files were copied, see [progress.md](progress.md#crashes)
+- [ ] Other phones and Android 14 to 16, through testers
+- **Done when:** the first level is playable on the Galaxy A56 with the app for players.
+
+## First official release (after phases 5 and 6)
+- [x] Shared changes since v0.5.0 compile for Linux, Windows and Android
+- [x] New AppImage and `.exe` with them. Each made the game from the disc image and loaded the second save of the list with one click
+- [x] The final APK, with our own key. Its contents were tried on the A56 with the test key
+- [ ] Same functions on the three, tried with the packages themselves: every row of [platforms.md](platforms.md) says yes or lab
+- [x] Release with the three packages together: v1.0.0, published by decision of the owner with the row above still open
+
+Until the AppImage, the exe and the final APK are all ready, every version is a pre-release. The first
+official release has the three of them.
 
 ## Phase 7. Original code (gradual, from phase 3)
 - [ ] Function map: names found through strings and comparison with the PC version
@@ -105,11 +147,12 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
 - **Each module is done when:** it behaves like the original in the tests.
 
 ## Going public (after phase 1, or when the owner decides)
-- [ ] Review the whole history: no game data, keys or local paths
+- [x] Review the whole history: no game data, keys or local paths (2026-12-27, before the repo became public)
 - [ ] README with screenshots, requirements, real status and build guide
 - [ ] Third-party notices: SDK, FFmpeg and libmspack (LGPL)
 - [x] Executables are published without game code: the game is generated on the computer of the player
-- [ ] Contribution guide and issue templates
+- [x] Contribution guide
+- [ ] Issue templates
 - **Done when:** the repo is public and someone else can build it with their own ISO.
 
 ## Working rules
@@ -125,15 +168,17 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
 - **Young SDK:** pinned to v0.16.0; upgrade only between phases, then repeat the tests.
 - **XEX built with a 2005 XDK:** it may use features the SDK has rarely been tested with.
 - **Graphics:** the least predictable part; an SDK bug may need a patch.
-- **Legal:** no game data or generated C++ in the repo. Executables and APKs would contain code derived from the game, so that is decided before publishing any.
+- **Legal:** no game data or generated C++ in the repo, and no recompiled code in a release. The test app for Android has it inside and is never published.
+- **Making the game on a phone:** works on the A56. Phones with little memory or an older processor are not tried.
 - **Licenses:** ideas from OpenCE are fine; its code is not, because it is AGPL-3.0.
 
 ## Decided
 - PC improvements (phase 4) come before Windows (phase 5).
 - Android is tested on a Samsung Galaxy A56.
 - Windows is tested in a VM, since only Linux is available.
-- The project will be public.
+- The project is public since 2026-12-27.
+- Every new function and fix goes to the three platforms.
 
 ## Open questions
-- Android: how to generate the game from the disc there, since the phone has no compiler? Perhaps on a PC.
-- Is a gamepad available to test input?
+- How long do slower phones take to make the game? The A56 takes 10 minutes.
+- Who can test Windows with its own graphics card, and other phones?

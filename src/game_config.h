@@ -16,6 +16,7 @@ constexpr i32 kOriginalFieldOfView = 96;
 struct GameConfig {
   i32 frame_rate = kOriginalFrameRate;
   i32 field_of_view = kOriginalFieldOfView;
+  bool antialiasing = true;
 
   bool operator==(const GameConfig&) const = default;
 };

@@ -9,6 +9,7 @@
 
 #include <rex/app/app.h>
 #include <rex/app/title_app.h>
+#include <rex/platform.h>
 #include <rex/filesystem/mount.h>
 #include <rex/kernel/title_paths.h>
 #include <rex/logging/log_category.h>
@@ -16,6 +17,7 @@
 #include <rex/settings_registry.h>
 #include <rex/string/text.h>
 
+#include "away.h"
 #include "generated/default/condemned_init.h"
 #include "frame_log.h"
 #include "game_build.h"
@@ -28,7 +30,10 @@
 #include "mouse_look.h"
 #include "package.h"
 #include "player_name.h"
+#include "render_size.h"
+#include "screen_effect.h"
 #include "system_name.h"
+#include "touch_controls.h"
 #include "version.h"
 #include "wide_screen.h"
 
@@ -39,7 +44,13 @@ class CondemnedApp : public rex::app::TitleApp {
   // Shows the launcher, then runs the game, until the player quits from either.
   void RunAll() {
     if (condemned::IsSetupProgram()) {
-      if (RunLauncher(true); !rex::app::IsShutdownRequested()) {
+      RunLauncher(true);
+      if (rex::app::IsShutdownRequested()) {
+        return;
+      }
+      if constexpr (REX_PLATFORM_ANDROID) {
+        rex::app::RequestReload();  // Starts again in this process, now with the game library.
+      } else {
         rex::app::RequestShutdown(condemned::kGameReadyExitCode);
       }
       return;
@@ -101,6 +112,19 @@ class CondemnedApp : public rex::app::TitleApp {
       return result;
     }
     // The console's own dialogs, such as the choice of a storage device, answer themselves.
+    condemned::touch::LetThreadSleep();
+    if constexpr (REX_PLATFORM_ANDROID) {
+      // Wait for the screen. Else the touch controls are drawn as often as the phone can, which takes
+      // a whole core and part of the GPU, heats the phone and slows the game down.
+      for (const char* mode : {"gpu.vulkan.allow_present_mode_mailbox",
+                               "gpu.vulkan.allow_present_mode_immediate",
+                               "gpu.vulkan.allow_present_mode_fifo_relaxed"}) {
+        static_cast<void>(settings.SetText(rex::SettingLayer::kTitle, mode, "false"));
+      }
+      // A phone accepts six channels and mixes them down itself, and there voices, which are on the
+      // center channel, can get lost. Our own mix keeps them.
+      static_cast<void>(settings.SetText(rex::SettingLayer::kTitle, "apu.force_stereo", "true"));
+    }
     if (auto result = settings.SetText(rex::SettingLayer::kTitle, "kernel.headless", "true");
         !result) {
       return result;
@@ -127,12 +151,12 @@ class CondemnedApp : public rex::app::TitleApp {
     });
     resolution_guard_ = launcher_settings_.resolution.Bind([&settings](i32 choice) {
       // Fails for a value from the command line, which wins, and while a driver runs.
-      const condemned::ResolutionScale scale =
+      const condemned::Resolution size =
           condemned::kResolutions[static_cast<size_t>(choice - 1)];
       static_cast<void>(settings.SetText(rex::SettingLayer::kTitle, "gpu.resolution_scale_x",
-                                         std::to_string(scale.x)));
+                                         std::to_string(size.scale_x)));
       static_cast<void>(settings.SetText(rex::SettingLayer::kTitle, "gpu.resolution_scale_y",
-                                         std::to_string(scale.y)));
+                                         std::to_string(size.scale_y)));
     });
     return condemned::SetDefaultKeys(settings);
   }
@@ -173,12 +197,12 @@ class CondemnedApp : public rex::app::TitleApp {
 
   // What a report of a problem needs first. A warning, so that the short log has it too.
   void LogSession() {
-    const condemned::ResolutionScale scale =
+    const condemned::Resolution size =
         condemned::kResolutions[static_cast<size_t>(resolution_ - 1)];
     REXLOG_WARN("Strange Machine {}{}, {}, {}, {}x{}, {} FPS, field of view {}",
                 condemned::kVersion, condemned::IsSetupProgram() ? " setup" : "", condemned::GetSystemName(),
                 card_ ? card_->name : std::string("no graphics card"),
-                1280 * scale.x, 720 * scale.y, launcher_settings_.frame_rate.Get(),
+                size.width * size.scale_x, size.height * size.scale_y, launcher_settings_.frame_rate.Get(),
                 launcher_settings_.field_of_view.Get());
   }
 
@@ -222,7 +246,13 @@ class CondemnedApp : public rex::app::TitleApp {
   // Everything that the game takes when it starts.
   void ApplyGameConfig() {
     const condemned::GameConfig config{launcher_settings_.frame_rate.Get(),
-                                       launcher_settings_.field_of_view.Get()};
+                                       launcher_settings_.field_of_view.Get(),
+                                       launcher_settings_.antialiasing.Get()};
+    const condemned::Resolution size =
+        condemned::kResolutions[static_cast<size_t>(launcher_settings_.resolution.Get() - 1)];
+    condemned::SetRenderSize(size.width, size.height);
+    condemned::SetSmoothEdges(launcher_settings_.antialiasing.Get());
+    condemned::SetLayeredEffects(launcher_settings_.layered_effects.Get());
     std::vector<rex::filesystem::MountSource> overlays;
     if (config != condemned::GameConfig{}) {
       const std::filesystem::path folder = REX_PATHS().user_root.Get() / "overlay";
@@ -260,6 +290,8 @@ class CondemnedApp : public rex::app::TitleApp {
 
   void DetachControls() {
     condemned::AttachMenuInput(nullptr, nullptr);
+    away_guard_ = {};
+    touch_guard_ = {};
     overlay_guard_ = {};
     overlay_.Reset();
     condemned::AttachMouseLook(nullptr, nullptr);
@@ -275,6 +307,11 @@ class CondemnedApp : public rex::app::TitleApp {
     condemned::AttachMouseLook(&GetInput(), &controls_);
     if (GetUI().HasWindow()) {
       overlay_guard_ = GetUI().AddDialog(overlay_);
+      condemned::touch::SetLayout(controls_.touch_layout.Get());
+      touch_guard_ = condemned::touch::Listen();
+      away_guard_ = condemned::away::Listen([this](bool paused) {
+        GetTitleRuntime().SetAudioPaused(paused);
+      });
       condemned::AttachMenuInput(&GetUI(), &overlay_);
     }
   }
@@ -284,6 +321,7 @@ class CondemnedApp : public rex::app::TitleApp {
   condemned::StatsSettings stats_;
   rex::ScopeGuard card_guard_;
   rex::ScopeGuard resolution_guard_;
+  rex::ScopeGuard away_guard_;
   bool presents_wide_ = false;
   i32 resolution_ = 1;  // The one the driver started with.
   condemned::art::Fonts fonts_;
@@ -292,6 +330,7 @@ class CondemnedApp : public rex::app::TitleApp {
   bool open_launcher_ = false;  // UI thread. The player asked for it in the quit question.
   condemned::MenuOverlay overlay_{[this] { open_launcher_ = true; }};
   rex::ScopeGuard overlay_guard_;
+  rex::ScopeGuard touch_guard_;
 };
 
 static int CondemnedMain(CondemnedApp& app, const rex::CLIArgList& args) {

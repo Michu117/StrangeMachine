@@ -18,6 +18,9 @@ Plan and phases: [roadmap.md](roadmap.md).
 | Launcher with disc install | Done, see [launcher.md](launcher.md) |
 | Package for Linux | Done, see [packaging.md](packaging.md) |
 | Package for Windows | Done, see [windows.md](windows.md). Not tried on a real graphics card under Windows |
+| Test app for Android | Playable on the Galaxy A56, see [android.md](android.md) |
+| Touch controls | Done; some actions are not tried yet |
+| Package for Android | Built, not run on a phone yet |
 
 ## Target executable
 
@@ -245,6 +248,36 @@ AppImage, then more than 45 FPS and field of view.
   and the user had the same name, and Windows took one for the other. `vm.py save` now keeps the
   installed state, so that no test needs another installation.
 
+## Menus with lists (2026-12-28)
+Clicking a saved game always loaded the first one of the list, on every platform: the list keeps its
+own place, which setting the focus does not change, so two entries looked selected. The pointer now
+moves the list with presses of up and down. Checked in the lab with the mouse on a copy of the saves.
+
+## The last fight on the phone (2026-12-28)
+From 11 to 43 FPS on the Galaxy A56: antialiasing became an option, the veils of light no longer copy the
+screen each time, and the interface thread sleeps. Details in [android.md](android.md).
+
+## Backup of the progress (2026-12-28)
+`tools/lab/backup-test.sh` tests it on a copy of real saves: write, read, restore on a new and on a used
+device, and refuse truncated, changed and hostile files. All pass. Fixed on the way: a restore that was
+cut short lost the progress at the next attempt. The file pickers of the launcher are not tested yet.
+
+## Making the game on the phone (2026-12-28)
+The app without game code, the generation on the phone and its package are written, see
+[android.md](android.md#the-app-for-players). The package is built and not run on a phone yet: that is the next step, with
+the phone connected and charging. The player also has a list of touch actions to try, with a saved game for each. The recompiler needs only the names of our hooks,
+not our sources: with them it writes the same functions. The list of hooks in `src/game_module.h` had missed those of the
+last days, which would have broken the next packages for Windows and Linux. `src/setup_stub.cpp` now uses that list too.
+
+### v1.0.0, the first official release (2026-12-28)
+- Three packages from the same sources: AppImage, `.exe` and APK. `release.sh` compares a hash of the sources of each.
+- **Linux:** installed from the disc image in clean Debian 13, Fedora 42 and Ubuntu 24.04, up to the title screen. The four installations
+  ran at the same time on a laptop in power saving mode, so they took 17 to 19 minutes.
+- **Windows:** the `.exe` with Proton: unpacked, copied the disc, made the game in 9 minutes, new game with sound, and loaded a save.
+- **Android:** see [android.md](android.md). The package with the final key cannot replace the test app on the owner's phone without
+  uninstalling it, so the same contents were tried with the test key.
+- **Open:** a real Windows computer with its own graphics card, AMD cards, other phones, the file picker on Android, and the voices of chapter 1.
+
 ## Crashes
 
 ### 1. Null read at `0x1A4` during boot (fixed)
@@ -313,9 +346,36 @@ AppImage, then more than 45 FPS and field of view.
 - **Limit:** AMD and the Xclipse
   GPU of the Android test device were not checked.
 
+### Faults reported from the phone, 2026-12-28 (fixed)
+
+These did not close the game. The owner played the first chapters and the last fight on the Galaxy A56.
+
+- **White rim in the last fight.** When the camera turns, the rim of the picture went white. The flash is the game's own: it
+  shows with the original settings too, in grey. The fight sets the screen effect to `DarkEffect_Sharpen` 5000 and
+  `BleachBypass` 3. Its shader takes the brightest pixel around each one, multiplies and squares. Without "Smooth edges"
+  there are more lone bright pixels, so the rim saturates. Mean brightness of the rim in the lab at its strongest: about 230
+  without smooth edges, 120 to 165 with them.
+  - **Fix:** `src/screen_effect.cpp` replaces the setter of material numbers (`sub_822747F8`) and passes 0.8 for a
+    `BleachBypass` above 1 while edges are not smooth. The rim is then 113 to 171, and the still picture looks the same.
+  - **Not the cause:** the veils option, bloom, the frame rate (30 to 120), the way render targets are copied or stored.
+    Lowering the sharpening removes the white but also the dark middle, which is the look of the scene.
+- **Running stopped at once.** The touch stick sent a short press of the pad. The game starts a run only at walking speed,
+  and asks every frame whether the command (number 16) is still on. **Fix:** the movement update (`sub_82969A70`) is
+  replaced and sets the command for as long as the stick is pulled out. Checked on the phone: stamina drains until the
+  finger comes back.
+- **Faint voice in chapter 1.** Probable cause: the phone accepted six channels and mixed them itself, and voices are on the
+  center channel. **Fix:** `apu.force_stereo` on Android. The log now says 2 channels; the owner has to listen again.
+
+### Android: crash while the game files were copied (open)
+- **Symptom:** the app closed on the Galaxy A56 on 2026-12-28 at 10:46:47, while `adb` was still copying the files of the disc.
+- **Log:** a thread of the game wrote to memory that is not mapped, inside the program library.
+- **Cause:** not traced. Probably an incomplete file, since the app reads the folder as soon as `default.xex` is there.
+  The app for players is not exposed to that: the launcher gives the folder its name only when the copy is complete.
+- **Since then:** not seen again.
+
 ## Open issues
 
-None blocking.
+- The crash above. Nothing else is known to block; the tasks are in [roadmap.md](roadmap.md).
 
 ## Checked and closed
 

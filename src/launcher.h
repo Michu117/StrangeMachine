@@ -13,6 +13,7 @@
 #include <rex/ui/ui_system.h>
 
 #include "game_config.h"
+#include "screen_copies.h"
 #include "game_build.h"
 #include "game_install.h"
 #include "launcher_art.h"
@@ -31,8 +32,12 @@ class LauncherSettings : public rex::SettingOwner {
   REX_SETTING(std::string, graphics_card, "",
               "Name of the graphics card, empty for the dedicated one");
   REX_SETTING(i32, resolution, 1,
-              "Resolution: 1 is 1280x720, 2 is 2560x720, 3 is 2560x1440, 4 is 3840x2160",
-              rex::Range{1, 4});
+              "Resolution: 1 is 1280x720, 2 is 2560x720, 3 is 2560x1440, 4 is 3840x2160, "
+              "5 is 1024x576, 6 is 896x504",
+              rex::Range{1, 6});
+  REX_SETTING(bool, antialiasing, true, "Smooth the edges, as the game does");
+  REX_SETTING(bool, layered_effects, true,
+              "Veils of light and shadow bend the ones behind them, as the game does");
   REX_SETTING(i32, frame_rate, kOriginalFrameRate, "Frame rate limit of the game",
               rex::Range{30, 240});
   REX_SETTING(i32, field_of_view, kOriginalFieldOfView,
@@ -41,13 +46,23 @@ class LauncherSettings : public rex::SettingOwner {
               rex::Range{1, 3});
 };
 
-// How many times the driver draws the width and the height of 1280x720.
-struct ResolutionScale {
-  i32 x;
-  i32 y;
+// The size that the game draws, and how many times the driver draws its width and its height.
+struct Resolution {
+  i32 width;
+  i32 height;
+  i32 scale_x;
+  i32 scale_y;
 };
 // Doubling only the width removes most of the jagged edges for half the work of doubling both.
-inline constexpr std::array<ResolutionScale, 4> kResolutions = {{{1, 1}, {2, 1}, {2, 2}, {3, 3}}};
+inline constexpr std::array<Resolution, 6> kResolutions = {{{1280, 720, 1, 1},
+                                                            {1280, 720, 2, 1},
+                                                            {1280, 720, 2, 2},
+                                                            {1280, 720, 3, 3},
+                                                            {1024, 576, 1, 1},
+                                                            {896, 504, 1, 1}}};
+// The choices from the smallest to the largest. Their numbers are in the config files of players.
+// The two small ones are for tests: the menus and the borders of the picture still expect 1280x720.
+inline constexpr std::array<i32, 4> kResolutionOrder = {1, 2, 3, 4};
 
 class Launcher final : public rex::ui::DialogBase {
  public:
@@ -67,7 +82,7 @@ class Launcher final : public rex::ui::DialogBase {
   bool WantsExclusiveInput() const override { return false; }
 
  private:
-  enum class Page { kInstall, kMain, kGraphics, kSettings, kControls, kBuild };
+  enum class Page { kInstall, kMain, kGraphics, kSettings, kControls, kBuild, kTouch, kRestore };
 
   void DrawInstall(f32 width);
   void DrawBuild(f32 width);
@@ -83,6 +98,12 @@ class Launcher final : public rex::ui::DialogBase {
   void Help(Text text, f32 width);
   void EndRows(f32 width);
   void DrawControls(f32 width);
+  void DrawTouch(f32 width);
+  // Full screen, without the notice.
+  void DrawArrange(ImGuiIO& io, f32 scale);
+  void DrawRestore(f32 width);
+  void BackUp();
+  void ChooseBackup();
   void DrawKey(size_t action, f32 width);
   // Gives the pressed key to the action that waits for one.
   void TakeKey();
@@ -106,7 +127,7 @@ class Launcher final : public rex::ui::DialogBase {
   f32 scale_ = 1.0f;
   // Height of the words on each page, from the last frame, for a scale of 1. The first values are
   // close, so that a page does not jump when it opens.
-  std::array<f32, 6> height_{400.0f, 460.0f, 470.0f, 330.0f, 560.0f, 400.0f};
+  std::array<f32, 8> height_{400.0f, 460.0f, 470.0f, 430.0f, 560.0f, 400.0f, 400.0f, 330.0f};
   ImVec2 light_{0, 0};
   f32 age_ = 0;                  // Seconds since the window opened.
   f32 selected_y_ = 0;           // Middle of the item that has the keyboard.
@@ -116,6 +137,8 @@ class Launcher final : public rex::ui::DialogBase {
   // A list was open or a slider held in the last frame: Escape and B leave that, not the page.
   bool was_busy_ = false;
   bool choosing_ = false;
+  bool arranging_ = false;       // The player moves the touch buttons.
+  std::filesystem::path backup_;  // Waits for the answer to the question.
   bool finished_ = false;
   f32 key_offset_ = 0;           // Left of the column of keys being drawn.
   i32 waiting_action_ = -1;      // The action that gets the next key.

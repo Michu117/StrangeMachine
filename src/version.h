@@ -4,6 +4,6 @@
 
 namespace condemned {
 
-inline constexpr const char* kVersion = "0.5.0";
+inline constexpr const char* kVersion = "1.0.0";
 
 }  // namespace condemned

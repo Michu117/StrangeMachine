@@ -27,8 +27,10 @@
 #include "generated/default/condemned_funcs.h"
 #include "key_bindings.h"
 #include "menu_input.h"
+#include "away.h"
 #include "menu_overlay.h"
 #include "mouse_look.h"
+#include "touch_controls.h"
 #include "xui.h"
 
 namespace condemned {
@@ -57,6 +59,7 @@ bool g_escape_is_back = false;  // Chosen when Escape goes down, kept until the 
 bool g_back_held = false;       // The menu saw B go down for Escape and waits for it to go up.
 std::array<bool, 2> g_buttons{};
 std::vector<KeyAction> g_mouse_actions;  // Pressed by a mouse button.
+bool g_finger_click = false;     // A finger came up and its item gets the click.
 bool g_click_from_menu = false;  // A mouse button went down outside play and is still down.
 
 // The pointer, on the canvas of the menus. It shows after the mouse moves in a menu
@@ -113,6 +116,42 @@ bool MovePointer(rex::hid::IInputSystem& input) {
   return true;
 }
 
+// A list is moved with presses, one round at a time: the next look waits until the game has used them
+// and shows the new place. Requires g_mutex.
+constexpr auto kListSettles = std::chrono::milliseconds(90);
+std::chrono::steady_clock::time_point g_list_moved;
+bool g_list_wanted = false;  // The list is not yet where the pointer is.
+bool g_list_click = false;   // Accept the entry once it is.
+
+void UpdateList(xui::Menu& menu) {
+  const auto now = std::chrono::steady_clock::now();
+  if (!g_strokes.empty()) {
+    g_list_moved = now;
+    return;
+  }
+  if (!g_list_wanted || now - g_list_moved < kListSettles) {
+    return;
+  }
+  const xui::Item item = menu.GetItemAt(g_pointer_x, g_pointer_y);
+  for (int i = 0; item.in_list && i < std::min(std::abs(item.steps), 12); ++i) {
+    Press(item.steps > 0 ? VirtualKey::kXInputPadDPadDown : VirtualKey::kXInputPadDPadUp);
+  }
+  if (item.steps == 0) {
+    g_list_wanted = false;
+    if (std::exchange(g_list_click, false) && item.in_list) {
+      Press(VirtualKey::kXInputPadA);
+    }
+  }
+}
+
+void Select(xui::Menu& menu, const xui::Item& item) {
+  g_list_wanted = item.in_list;
+  if (!item.in_list) {
+    g_list_click = false;
+    menu.Select(item);
+  }
+}
+
 // Requires g_mutex.
 void Click(u8* memory) {
   xui::Menu menu(memory);
@@ -127,9 +166,16 @@ void Click(u8* memory) {
   }
   const xui::Item item = menu.GetItemAt(g_pointer_x, g_pointer_y);
   if (!item.handle) {
+    if (menu.HasOneItem()) {
+      Press(VirtualKey::kXInputPadA);
+    }
     return;
   }
-  menu.Select(item);
+  Select(menu, item);
+  if (item.in_list) {
+    g_list_click = true;
+    return;
+  }
   if (item.kind == xui::ItemKind::kSlider) {
     if (menu.IsOnSliderLine(item.handle, g_pointer_x, g_pointer_y)) {
       g_dragged_slider = item.handle;
@@ -146,11 +192,12 @@ void Click(u8* memory) {
 void UpdateMouse(rex::hid::IInputSystem& input, u8* memory) {
   const bool left = input.IsButtonDown(MouseButton::kLeft);
   const bool right = input.IsButtonDown(MouseButton::kRight);
-  const bool left_pressed = left && !std::exchange(g_buttons[0], left);
+  bool left_pressed = left && !std::exchange(g_buttons[0], left);
+  const touch::MenuFinger finger = touch::TakeMenuFinger();
   const bool right_pressed = right && !std::exchange(g_buttons[1], right);
   g_buttons = {left, right};
 
-  if (!left) {
+  if (!left && !finger.down && !finger.released) {
     g_dragged_slider = 0;
   }
 
@@ -170,7 +217,31 @@ void UpdateMouse(rex::hid::IInputSystem& input, u8* memory) {
     input.TakeWheel();
     return;
   }
-  const bool moved = MovePointer(input);
+  if (touch::IsActive()) {
+    if (xui::Menu(memory).HasItems()) {
+      for (const VirtualKey key : touch::UpdateMenu()) {
+        Press(key);
+      }
+    }
+    if (touch::HoldsButton()) {
+      input.TakeMotion();
+      return;
+    }
+  }
+  bool moved = MovePointer(input);
+  // The motion of a finger is not a way from the last place: it points at where it is.
+  if (auto* overlay = g_overlay.load(std::memory_order_acquire);
+      overlay && touch::IsActive() && xui::Menu(memory).HasItems()) {
+    // A list needs a moment to select what the finger is on, so the click comes when it goes up. A
+    // slider is taken at once.
+    left_pressed = std::exchange(g_finger_click, finger.released && !g_dragged_slider);
+    moved = finger.moved;
+    if (moved) {
+      g_pointer_x = std::clamp(overlay->ToCanvasX(finger.x), 0.0f, kCanvasWidth - 1);
+      g_pointer_y = std::clamp(overlay->ToCanvasY(finger.y), 0.0f, kCanvasHeight - 1);
+      g_pointer_active = true;
+    }
+  }
   if (g_dragged_slider) {
     // Leave time for the thumb to get to its new place.
     const auto now = std::chrono::steady_clock::now();
@@ -183,13 +254,24 @@ void UpdateMouse(rex::hid::IInputSystem& input, u8* memory) {
     }
   } else if (moved) {
     xui::Menu menu(memory);
-    menu.Select(menu.GetItemAt(g_pointer_x, g_pointer_y));
+    Select(menu, menu.GetItemAt(g_pointer_x, g_pointer_y));
   }
   if (left_pressed) {
     Click(memory);
+  } else if (finger.pressed && touch::IsActive()) {
+    xui::Menu menu(memory);
+    const xui::Item item = menu.HasItems() ? menu.GetItemAt(g_pointer_x, g_pointer_y) : xui::Item{};
+    if (item.handle && item.kind == xui::ItemKind::kSlider &&
+        menu.IsOnSliderLine(item.handle, g_pointer_x, g_pointer_y)) {
+      g_dragged_slider = item.handle;
+    }
   }
   if (right_pressed) {
     Press(VirtualKey::kXInputPadB);
+  }
+  if (g_list_wanted) {
+    xui::Menu menu(memory);
+    UpdateList(menu);
   }
   const i32 wheel = input.TakeWheel();
   const VirtualKey key = wheel > 0 ? VirtualKey::kXInputPadDPadUp : VirtualKey::kXInputPadDPadDown;
@@ -220,6 +302,23 @@ bool IsMousePadPress(const rex::hid::IInputSystem& input, VirtualKey key) {
          std::ranges::find(g_mouse_actions, key, &KeyAction::pad) != g_mouse_actions.end();
 }
 
+// Requires g_mutex. Leaves out the buttons that the mouse presses.
+void DropMouseButtons(rex::xam::X_INPUT_GAMEPAD& pad) {
+  for (const KeyAction& action : g_mouse_actions) {
+    pad.buttons = static_cast<u16>(pad.buttons & ~action.button);
+    if (action.pad == VirtualKey::kXInputPadLTrigger) {
+      pad.left_trigger = 0;
+    } else if (action.pad == VirtualKey::kXInputPadRTrigger) {
+      pad.right_trigger = 0;
+    }
+  }
+}
+
+bool IsUsed(const rex::xam::X_INPUT_GAMEPAD& pad) {
+  return pad.buttons || pad.left_trigger || pad.right_trigger || pad.thumb_lx || pad.thumb_ly ||
+         pad.thumb_rx || pad.thumb_ry;
+}
+
 }  // namespace
 
 void AttachMenuInput(rex::ui::IUISystem* ui, MenuOverlay* overlay) {
@@ -246,6 +345,7 @@ void AttachMenuInput(rex::ui::IUISystem* ui, MenuOverlay* overlay) {
 
 // XInputGetState
 REX_DETOUR(sub_826BB5E0, u32, (u32 user, rex::memory::MappedPtr<rex::xam::X_INPUT_STATE> state)) {
+  condemned::away::WaitUntilBack();
   const u32 result = original(user, state);
   auto* input = condemned::AttachedInput();
   if (input && result == condemned::kSuccess && state) {
@@ -269,13 +369,19 @@ REX_DETOUR(sub_826BB5E0, u32, (u32 user, rex::memory::MappedPtr<rex::xam::X_INPU
     } else if (!condemned::IsPlaying()) {
       condemned::g_click_from_menu = true;
     } else if (condemned::g_click_from_menu) {
-      for (const condemned::KeyAction& action : condemned::g_mouse_actions) {
-        state->gamepad.buttons = static_cast<u16>(state->gamepad.buttons & ~action.button);
-        if (action.pad == rex::VirtualKey::kXInputPadLTrigger) {
-          state->gamepad.left_trigger = 0;
-        } else if (action.pad == rex::VirtualKey::kXInputPadRTrigger) {
-          state->gamepad.right_trigger = 0;
+      condemned::DropMouseButtons(state->gamepad);
+    }
+    if (condemned::touch::IsActive()) {
+      if (condemned::touch::HasPlayButtons()) {
+        // The first finger is a mouse too.
+        condemned::DropMouseButtons(state->gamepad);
+        if (condemned::IsUsed(state->gamepad) && !condemned::touch::HasFinger()) {
+          condemned::touch::Deactivate();
         }
+      }
+      condemned::touch::AddTo(state->gamepad);
+      if (condemned::touch::TakePause()) {
+        condemned::Press(rex::VirtualKey::kXInputPadStart);
       }
     }
   }
