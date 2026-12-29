@@ -9,7 +9,7 @@ State of the branch `port/android` on 2026-12-28:
 
 | Function | Linux | Windows | Android |
 |---|---|---|---|
-| Copy the disc from an ISO | yes | yes | built |
+| Copy the disc from an ISO | yes | yes | lab, without the file picker |
 | Make the game on the player's device | yes | yes | yes |
 | Launcher in five languages, player name | yes | yes | yes, name not tried |
 | Resolution, frame rate, field of view, screen shape | yes | lab, not all | built, frame rate lab |
@@ -28,6 +28,7 @@ State of the branch `port/android` on 2026-12-28:
 ## Allowed differences
 - **Android only:** touch buttons and their page (size, opacity, camera speed, places), buttons in menus, larger rows in the
   launcher, the note that the game is faster without the two light options, our own stereo mix, and waiting for the screen.
+- **Android only, too:** the game and its sound stop while the app is not on the screen (`src/away.cpp`).
 - **Windows only:** Direct3D 12 besides Vulkan, and the offer to get the Visual C++ libraries.
 - **NVIDIA only:** exact depth and texture reads, see [progress.md](progress.md#crashes).
 - **Defaults** are the same everywhere, and are those of the original game.

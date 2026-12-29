@@ -77,6 +77,14 @@ the one in the list of the game):
 | Speed of the last fight | 42.4 FPS, the same as the test app (42.5) |
 | Installing a newer app | kept the game, nothing was made again |
 
+Leaving the app (measured on 2026-12-28):
+
+- **While it makes the game** the work goes on, but Android gives it little power: in 45 seconds away the seven compilers finished
+  no file, and on the screen they finish about 24 per minute. The text of the launcher asks to keep the app open.
+- **While playing**, the game first went on in the background with full load, so enemies attacked and the phone stayed warm. Now `src/away.cpp`
+  holds the main thread of the game and the sound until the return: 50 clock ticks in 4 seconds, not 534. The level goes on where it was.
+- **Copying the disc** takes about 15 seconds from the storage of the app. All 27 files were the same as our own extraction.
+
 `tools/android/watch-making.sh` prints these numbers while the phone works. The first try failed at once with status 127: our code asked to reset
 every signal for the new process, and `SIGKILL` and `SIGSTOP` cannot be changed. A phone with less memory runs fewer compilers and takes longer.
 
@@ -102,7 +110,7 @@ in the SDK or Android. It took 41 minutes of processor time in a power saving mo
 
 Open questions, in the order to answer them:
 
-1. Does it go on when the player leaves the app, or turns the screen off?
+1. Does the file picker give the disc image as well as a path does? The copy itself is tried, see below.
 2. How long do slower phones take?
 3. A key to sign releases. Android updates an app only with the same key, so losing it means that every player has to
    uninstall. The apps so far have the debug key of the development computer.
