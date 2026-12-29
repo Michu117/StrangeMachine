@@ -89,7 +89,8 @@ like the graphics card. `--gpu.resolution_scale_x` and `_y` on the command line 
 ## Smooth edges and layered light effects
 
 `launcher.antialiasing` is the antialiasing of the game, and `launcher.layered_effects` lets veils of
-light bend each other. Both cost much on slow cards. They are on, as in the original, except on Android.
+light bend each other. Both cost much on slow cards. They are on by default on every system, as in the original
+(decision of the owner), and the player can turn them off for speed. "(original)" stands beside each graphics choice that is as in the original.
 See [performance.md](performance.md#veils-of-light) and [android.md](android.md#slow-final-fight-2026-12-28).
 
 ## Frame rate

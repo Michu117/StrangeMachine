@@ -531,12 +531,20 @@ void Launcher::DrawGraphics(f32 width) {
     FollowItem();
   }
 
+  // Beside a box, while it is as in the game of the disc.
+  const auto mark_original = [](bool original) {
+    if (original) {
+      ImGui::SameLine();
+      ImGui::Text("(%s)", GetText(Text::kOriginal));
+    }
+  };
   bool smooth = settings_.antialiasing.Get();
   Label(Text::kAntialiasing, width);
   if (ImGui::Checkbox("##antialiasing", &smooth)) {
     Choose(settings_.antialiasing, smooth);
   }
   FollowItem();
+  mark_original(smooth);
 
   bool layered = settings_.layered_effects.Get();
   Label(Text::kLayeredEffects, width);
@@ -544,6 +552,7 @@ void Launcher::DrawGraphics(f32 width) {
     Choose(settings_.layered_effects, layered);
   }
   FollowItem();
+  mark_original(layered);
 
   const auto rate_name = [](i32 rate) {
     std::string name = std::to_string(rate) + " FPS";
@@ -608,6 +617,9 @@ void Launcher::DrawGraphics(f32 width) {
 
   if ((resolution > 1 && resolution < 5) || frame_rate > kOriginalFrameRate) {
     Help(Text::kStutterHelp, width);
+  }
+  if (REX_PLATFORM_ANDROID && (smooth || layered)) {
+    Help(Text::kEffectsHelp, width);
   }
   if (shape > 1) {
     Help(Text::kScreenShapeHelp, width);

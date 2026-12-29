@@ -152,8 +152,8 @@ The player saw the last fight run very slowly. Measured on the same saved game w
 | off | on | 21.3 | 58.0 million | 1235 MHz |
 | off | off | **42.8** | 30.4 million | 1300 MHz |
 
-The game limits itself to 45 FPS. Both options are off by default on Android and on, as in the original,
-on the computer. They are in the Graphics page on every platform.
+The game limits itself to 45 FPS. Both options are on by default, as in the original, and the Graphics page
+of the phone tells that the game is faster without them.
 - **Heat.** A hot phone lowers its clocks: at the player's report the skin was at 45 C and the GPU at
   450 MHz. Compare runs only at similar clocks, because the cycles per frame change with the clock too.
 - **Our own heat.** The interface thread used a whole core. SDL wakes the Android event loop each time

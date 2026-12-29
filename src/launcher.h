@@ -35,8 +35,8 @@ class LauncherSettings : public rex::SettingOwner {
               "Resolution: 1 is 1280x720, 2 is 2560x720, 3 is 2560x1440, 4 is 3840x2160, "
               "5 is 1024x576, 6 is 896x504",
               rex::Range{1, 6});
-  REX_SETTING(bool, antialiasing, kDefaultAntialiasing, "Smooth the edges, as the game does");
-  REX_SETTING(bool, layered_effects, kDefaultLayeredEffects,
+  REX_SETTING(bool, antialiasing, true, "Smooth the edges, as the game does");
+  REX_SETTING(bool, layered_effects, true,
               "Veils of light and shadow bend the ones behind them, as the game does");
   REX_SETTING(i32, frame_rate, kOriginalFrameRate, "Frame rate limit of the game",
               rex::Range{30, 240});

@@ -9,16 +9,7 @@
 
 #pragma once
 
-#include <rex/platform.h>
-#include <rex/types.h>
-
 namespace condemned {
-
-#if REX_PLATFORM_ANDROID
-constexpr bool kDefaultLayeredEffects = false;
-#else
-constexpr bool kDefaultLayeredEffects = true;
-#endif
 
 // On, as in the original: every veil bends the ones behind it.
 void SetLayeredEffects(bool on);

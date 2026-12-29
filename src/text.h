@@ -33,6 +33,7 @@ enum class Text {
   kOriginal,
   kFrameRate,
   kStutterHelp,
+  kEffectsHelp,
   kGraphics,
   kFieldOfView,
   kScreenShape,
