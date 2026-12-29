@@ -94,7 +94,7 @@ See [performance.md](performance.md#veils-of-light) and [android.md](android.md#
 
 ## Frame rate
 
-The disc limits the game to 45 FPS with `MaxFPS` in `autoexec.cfg`. The choices are 45, 60, 90 and
+The disc limits the game to 45 FPS with `MaxFPS` in `autoexec.cfg`. The choices are 30, 45, 60, 90 and
 120 (`launcher.frame_rate`), and the default is the original.
 
 - For another choice, `src/game_config.cpp` writes a copy of the file with the new limit to

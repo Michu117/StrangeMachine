@@ -97,10 +97,11 @@ Test app, with the game inside, for our own phone only:
 
 Controls and progress:
 - [x] Touch controls named after the actions of the game, with our own icons, also in menus and the pause
-- [ ] Every action tried by touch, see the [list](android.md#touch-controls): use, weapon swap, ammunition, forensic
-  tools, a finishing move and the final choice are left
+- [x] Every action tried by the owner: use, weapon swap, ammunition, forensic tools, finishing moves, the final choice
+- [x] Running lasts as long as the stick is pulled out
+- [x] In a scene with a fixed camera, a touch brings the buttons for three seconds
 - [ ] Size, opacity, camera speed and places of the buttons: written, not all tried on the phone
-- [ ] Gamepad on the phone: the owner tries an Xbox Series pad over Bluetooth
+- [x] Gamepad on the phone: an Xbox Series pad over Bluetooth, tried by the owner
 - [ ] Back up and restore the progress: tested on the computer without the window, the file pickers are not
 
 App for players, without game code:
@@ -114,6 +115,8 @@ App for players, without game code:
 
 Quality:
 - [ ] Pause and resume when switching apps, with sound
+- [x] No white rim in the last fight without smooth edges
+- [ ] Voices in chapter 1 with our own stereo mix: the owner listens again
 - [ ] Half an hour of play: heat and frame rate; the other levels
 - [ ] Smaller pictures for slower phones: they leave bars and misplaced menus, hidden until solved
 - [ ] The look of normal levels without smooth edges

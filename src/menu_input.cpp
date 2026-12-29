@@ -370,7 +370,7 @@ REX_DETOUR(sub_826BB5E0, u32, (u32 user, rex::memory::MappedPtr<rex::xam::X_INPU
       condemned::DropMouseButtons(state->gamepad);
     }
     if (condemned::touch::IsActive()) {
-      if (condemned::IsPlaying()) {
+      if (condemned::touch::HasPlayButtons()) {
         // The first finger is a mouse too.
         condemned::DropMouseButtons(state->gamepad);
         if (condemned::IsUsed(state->gamepad) && !condemned::touch::HasFinger()) {

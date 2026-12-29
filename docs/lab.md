@@ -57,5 +57,8 @@ menus while it records. Both explain themselves at the top of the file.
 
 ## Cost of a frame
 
+`tools/lab/fight-turn.sh NAME` turns the camera in the last fight and takes pictures, and `tools/lab/rim.py` prints how bright
+the rim of each one is. They measured the [white rim](progress.md#crashes).
+
 `tools/lab/framecost/run.sh` puts a small Vulkan layer under the game that times every step of the graphics card, and
 `tools/lab/framecost/report.py` sums it up. It found the cost of the [veils of light](performance.md#veils-of-light).

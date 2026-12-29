@@ -44,7 +44,8 @@ versions 14 to 16 need testers. An ARM64 emulator image does not run usefully on
 | The launcher | full screen in 2340x1080; Vulkan and sound (AAudio) start |
 | Menus, levels, saves | work; the owner plays on it |
 | The last fight, the heaviest scene known | [43 FPS](#slow-final-fight-2026-12-28), with two effects off |
-| Every other level, long sessions, a gamepad, switching apps | not tested |
+| Actions, saves, an Xbox pad over Bluetooth, 50 minutes in one session | played by the owner, no crash |
+| Every other level, switching apps | not tested |
 
 ## Saved games for tests
 
@@ -167,6 +168,19 @@ on the computer. They are in the Graphics page on every platform.
 
 `tools/android/fight.sh` starts the last fight on a test profile, without sound, and measures it. `play_fps.py` reads the
 frames per second and GPU cycles per frame of a log, and `turn.sh` turns the camera and takes pictures.
+
+## Heat and the frame rate
+
+The phone gets warm in long sessions, as the owner reported. The launcher now offers 30 FPS on all systems. In the last fight,
+without smooth edges and layered light:
+
+| Limit | Frame rate | GPU cycles per second | Processor time in 5 s |
+|---|---|---|---|
+| 45 | 42.5 FPS | 1.30 billion | 8.9 s |
+| 30 | 30.1 FPS | 0.93 billion | 6.3 s |
+
+So 30 FPS costs about 30 % less work. The temperature of a long session was not measured yet. 120 FPS
+heats the phone for nothing in scenes that do not reach it.
 
 ## Test profile
 `tools/android/profile.sh [copy]` starts the app on a copy of the saves of the computer, never on the

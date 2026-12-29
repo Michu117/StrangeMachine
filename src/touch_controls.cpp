@@ -98,10 +98,13 @@ struct Finger {
 
 std::atomic<bool> g_active{REX_PLATFORM_ANDROID != 0};
 std::atomic<Clock::rep> g_last_menu{0};
+std::atomic<Clock::rep> g_last_touch{0};
 
 // Holding a direction in a menu repeats it.
 constexpr auto kFirstRepeat = std::chrono::milliseconds(450);
 constexpr auto kNextRepeat = std::chrono::milliseconds(110);
+// How long the buttons stay after a touch in a scene.
+constexpr auto kSceneTime = std::chrono::seconds(3);
 
 std::mutex g_mutex;  // Guards everything below.
 std::vector<Finger> g_fingers;
@@ -113,13 +116,8 @@ u64 g_menu_finger_id = 0;
 Clock::time_point g_repeat_at{};
 bool g_pause = false;
 
-// The press to run is a switch in the game: it runs on until the player stands still. So running
-// starts with a short press and ends with a short stop.
-constexpr auto kStop = std::chrono::milliseconds(120);
-bool g_running = false;
-bool g_pulled = false;  // The stick is in its outer zone.
-Clock::time_point g_run_press_until{};
-Clock::time_point g_stop_until{};
+bool g_running = false;  // The player wants to run. The game decides whether it is possible.
+bool g_pulled = false;   // The stick is in its outer zone.
 
 f32 g_yaw = 0;
 f32 g_pitch = 0;
@@ -142,9 +140,15 @@ Mode GetMode() {
   if (IsPlaying()) {
     return Mode::kPlay;
   }
-  const Clock::duration menu{g_last_menu.load(std::memory_order_relaxed)};
-  return Clock::now().time_since_epoch() - menu < std::chrono::milliseconds(300) ? Mode::kMenu
-                                                                                 : Mode::kNone;
+  const Clock::duration now = Clock::now().time_since_epoch();
+  if (now - Clock::duration{g_last_menu.load(std::memory_order_relaxed)} <
+      std::chrono::milliseconds(300)) {
+    return Mode::kMenu;
+  }
+  // A film, or a scene with a fixed camera where the player can act. The first touch brings the buttons.
+  return now - Clock::duration{g_last_touch.load(std::memory_order_relaxed)} < kSceneTime
+             ? Mode::kPlay
+             : Mode::kNone;
 }
 
 bool IsShown(const Button& button, Mode mode, Clock::time_point now) {
@@ -196,13 +200,6 @@ Stick ReadStick(const Finger& finger) {
   return {x * scale, y * scale, length > (g_pulled ? kWalkShare : kRunShare)};
 }
 
-void SetRunning(bool run, Clock::time_point now) {
-  if (run != g_running) {
-    g_running = run;
-    (run ? g_run_press_until : g_stop_until) = now + (run ? kShortestPress : kStop);
-  }
-}
-
 void Down(u64 id, ImVec2 at, Mode mode) {
   const auto now = Clock::now();
   Finger finger{id, at, at};
@@ -215,7 +212,7 @@ void Down(u64 id, ImVec2 at, Mode mode) {
       g_repeat_at = now + kFirstRepeat;
     }
     if (button.icon == Icon::kRun && FindStick()) {
-      SetRunning(!g_running, now);
+      g_running = !g_running;
     }
     g_pause |= button.icon == Icon::kPause;
     if (button.icon == Icon::kFinish) {
@@ -310,13 +307,17 @@ void OnFinger(u64 id, Phase phase, f32 x, f32 y) {
   std::lock_guard lock(g_mutex);
   const ImVec2 at{x * g_width, y * kUnits};
   const auto found = std::ranges::find(g_fingers, id, &Finger::id);
+  const Mode mode = GetMode();
+  if (mode != Mode::kMenu) {
+    g_last_touch.store(Clock::now().time_since_epoch().count(), std::memory_order_relaxed);
+  }
   if (phase == Phase::kDown) {
     g_active = true;
     if (found != g_fingers.end()) {
       g_fingers.erase(found);
     }
     // A finger that went down in a menu holds nothing when the menu closes.
-    if (const Mode mode = GetMode(); mode != Mode::kNone) {
+    if (mode != Mode::kNone) {
       Down(id, at, mode);
     }
     return;
@@ -379,7 +380,7 @@ bool HasFinger() {
 
 void AddTo(rex::xam::X_INPUT_GAMEPAD& pad) {
   std::lock_guard lock(g_mutex);
-  if (!IsPlaying()) {
+  if (GetMode() != Mode::kPlay) {
     // A menu or a scene came: the fingers let go.
     std::erase_if(g_fingers, [](const Finger& finger) {
       return finger.button < 0 || kButtons[static_cast<size_t>(finger.button)].group != Group::kMenu;
@@ -403,20 +404,21 @@ void AddTo(rex::xam::X_INPUT_GAMEPAD& pad) {
   if (const Finger* finger = FindStick()) {
     const Stick stick = ReadStick(*finger);
     if (stick.run != g_pulled) {
-      g_pulled = stick.run;
-      SetRunning(stick.run, now);
+      g_pulled = g_running = stick.run;
     }
-    if (now >= g_stop_until) {
-      pad.thumb_lx = static_cast<i16>(stick.x * 32767);
-      pad.thumb_ly = static_cast<i16>(stick.y * 32767);
-    }
-    if (now < g_run_press_until) {
-      buttons = static_cast<u16>(buttons | rex::hid::kPadLeftThumb);
-    }
+    pad.thumb_lx = static_cast<i16>(stick.x * 32767);
+    pad.thumb_ly = static_cast<i16>(stick.y * 32767);
   } else {
     g_running = g_pulled = false;
   }
   pad.buttons = buttons;
+}
+
+bool HasPlayButtons() { return GetMode() == Mode::kPlay; }
+
+bool WantsRun() {
+  std::lock_guard lock(g_mutex);
+  return g_running && FindStick();
 }
 
 bool TakePause() {

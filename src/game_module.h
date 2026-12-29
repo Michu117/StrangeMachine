@@ -31,7 +31,9 @@
   X(sub_828F8DE0) \
   X(sub_8292D758) \
   X(sub_8295A730) \
+  X(sub_82969A70) \
   X(sub_829789E8) \
+  X(sub_822747F8) \
   X(sub_82997E30) \
   X(sub_8299FA20) \
   X(sub_82B5A670) \

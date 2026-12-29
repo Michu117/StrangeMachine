@@ -30,6 +30,7 @@
 #include "package.h"
 #include "player_name.h"
 #include "render_size.h"
+#include "screen_effect.h"
 #include "system_name.h"
 #include "touch_controls.h"
 #include "version.h"
@@ -119,6 +120,9 @@ class CondemnedApp : public rex::app::TitleApp {
                                "gpu.vulkan.allow_present_mode_fifo_relaxed"}) {
         static_cast<void>(settings.SetText(rex::SettingLayer::kTitle, mode, "false"));
       }
+      // A phone accepts six channels and mixes them down itself, and there voices, which are on the
+      // center channel, can get lost. Our own mix keeps them.
+      static_cast<void>(settings.SetText(rex::SettingLayer::kTitle, "apu.force_stereo", "true"));
     }
     if (auto result = settings.SetText(rex::SettingLayer::kTitle, "kernel.headless", "true");
         !result) {
@@ -246,6 +250,7 @@ class CondemnedApp : public rex::app::TitleApp {
     const condemned::Resolution size =
         condemned::kResolutions[static_cast<size_t>(launcher_settings_.resolution.Get() - 1)];
     condemned::SetRenderSize(size.width, size.height);
+    condemned::SetSmoothEdges(launcher_settings_.antialiasing.Get());
     condemned::SetLayeredEffects(launcher_settings_.layered_effects.Get());
     std::vector<rex::filesystem::MountSource> overlays;
     if (config != condemned::GameConfig{}) {

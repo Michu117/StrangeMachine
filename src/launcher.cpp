@@ -552,7 +552,7 @@ void Launcher::DrawGraphics(f32 width) {
   const i32 frame_rate = settings_.frame_rate.Get();
   Label(Text::kFrameRate, width);
   if (ImGui::BeginCombo("##rate", rate_name(frame_rate).c_str())) {
-    for (const i32 rate : {kOriginalFrameRate, 60, 90, 120}) {
+    for (const i32 rate : {30, kOriginalFrameRate, 60, 90, 120}) {
       if (ImGui::Selectable(rate_name(rate).c_str(), rate == frame_rate)) {
         Choose(settings_.frame_rate, rate);
       }

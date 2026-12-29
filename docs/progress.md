@@ -337,6 +337,26 @@ last days, which would have broken the next packages for Windows and Linux. `src
 - **Limit:** AMD and the Xclipse
   GPU of the Android test device were not checked.
 
+### Faults reported from the phone, 2026-12-28 (fixed)
+
+These did not close the game. The owner played the first chapters and the last fight on the Galaxy A56.
+
+- **White rim in the last fight.** When the camera turns, the rim of the picture went white. The flash is the game's own: it
+  shows with the original settings too, in grey. The fight sets the screen effect to `DarkEffect_Sharpen` 5000 and
+  `BleachBypass` 3. Its shader takes the brightest pixel around each one, multiplies and squares. Without "Smooth edges"
+  there are more lone bright pixels, so the rim saturates. Mean brightness of the rim in the lab at its strongest: about 230
+  without smooth edges, 120 to 165 with them.
+  - **Fix:** `src/screen_effect.cpp` replaces the setter of material numbers (`sub_822747F8`) and passes 0.8 for a
+    `BleachBypass` above 1 while edges are not smooth. The rim is then 113 to 171, and the still picture looks the same.
+  - **Not the cause:** the veils option, bloom, the frame rate (30 to 120), the way render targets are copied or stored.
+    Lowering the sharpening removes the white but also the dark middle, which is the look of the scene.
+- **Running stopped at once.** The touch stick sent a short press of the pad. The game starts a run only at walking speed,
+  and asks every frame whether the command (number 16) is still on. **Fix:** the movement update (`sub_82969A70`) is
+  replaced and sets the command for as long as the stick is pulled out. Checked on the phone: stamina drains until the
+  finger comes back.
+- **Faint voice in chapter 1.** Probable cause: the phone accepted six channels and mixed them itself, and voices are on the
+  center channel. **Fix:** `apu.force_stereo` on Android. The log now says 2 channels; the owner has to listen again.
+
 ### Android: crash while the game files were copied (open)
 - **Symptom:** the app closed on the Galaxy A56 on 2026-12-28 at 10:46:47, while `adb` was still copying the files of the disc.
 - **Log:** a thread of the game wrote to memory that is not mapped, inside the program library.

@@ -39,6 +39,12 @@ bool HasFinger();
 // Adds what the fingers hold to the state that the game reads.
 void AddTo(rex::xam::X_INPUT_GAMEPAD& pad);
 
+// True while the buttons of the game are on the screen, in a scene too.
+bool HasPlayButtons();
+
+// True while the player holds the stick in a way that means running.
+bool WantsRun();
+
 // True once for each touch of the pause button. The game opens its menu for a keystroke only.
 bool TakePause();
 
