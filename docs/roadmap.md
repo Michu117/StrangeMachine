@@ -129,6 +129,7 @@ Quality:
 - [x] Shared changes since v0.5.0 compile for Linux, Windows and Android
 - [ ] New AppImage and `.exe` with them, tested again: list selection, backup, the two light options
 - [ ] The final APK
+- [ ] Same functions on the three, tried with the packages themselves: every row of [platforms.md](platforms.md) says yes or lab
 - [ ] Release with the three packages together
 
 Until the AppImage, the exe and the final APK are all ready, every version is a pre-release. The first
