@@ -21,7 +21,7 @@ endif ()
 rexglue_project(condemned OUTPUT_DIR generated/default)
 
 # Host sources. src/main.cpp stays on the executable.
-set(CONDEMNED_HOST_SOURCES src/condemned_hooks.cpp src/frame_log.cpp src/game_build.cpp src/game_install.cpp src/graphics_card.cpp src/game_config.cpp src/wide_screen.cpp src/key_bindings.cpp src/launcher.cpp src/launcher_art.cpp src/menu_input.cpp src/menu_overlay.cpp src/mouse_look.cpp src/pad_navigation.cpp src/player_name.cpp src/progress_backup.cpp src/render_size.cpp src/save_fix.cpp src/screen_copies.cpp src/screen_effect.cpp src/system_name.cpp src/text.cpp src/touch_controls.cpp src/touch_icons.cpp src/xui.cpp)
+set(CONDEMNED_HOST_SOURCES src/condemned_hooks.cpp src/frame_log.cpp src/game_build.cpp src/game_install.cpp src/graphics_card.cpp src/game_config.cpp src/wide_screen.cpp src/key_bindings.cpp src/launcher.cpp src/launcher_art.cpp src/menu_input.cpp src/menu_overlay.cpp src/mouse_look.cpp src/pad_navigation.cpp src/player_name.cpp src/progress_backup.cpp src/render_size.cpp src/save_fix.cpp src/screen_copies.cpp src/screen_effect.cpp src/system_name.cpp src/text.cpp src/away.cpp src/touch_controls.cpp src/touch_icons.cpp src/xui.cpp)
 
 if (WIN32)
   list(APPEND CONDEMNED_HOST_SOURCES src/game_build_windows.cpp src/package_windows.cpp src/windows_process.cpp)

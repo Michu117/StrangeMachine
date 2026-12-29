@@ -27,6 +27,7 @@
 #include "generated/default/condemned_funcs.h"
 #include "key_bindings.h"
 #include "menu_input.h"
+#include "away.h"
 #include "menu_overlay.h"
 #include "mouse_look.h"
 #include "touch_controls.h"
@@ -344,6 +345,7 @@ void AttachMenuInput(rex::ui::IUISystem* ui, MenuOverlay* overlay) {
 
 // XInputGetState
 REX_DETOUR(sub_826BB5E0, u32, (u32 user, rex::memory::MappedPtr<rex::xam::X_INPUT_STATE> state)) {
+  condemned::away::WaitUntilBack();
   const u32 result = original(user, state);
   auto* input = condemned::AttachedInput();
   if (input && result == condemned::kSuccess && state) {

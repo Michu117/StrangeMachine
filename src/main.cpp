@@ -17,6 +17,7 @@
 #include <rex/settings_registry.h>
 #include <rex/string/text.h>
 
+#include "away.h"
 #include "generated/default/condemned_init.h"
 #include "frame_log.h"
 #include "game_build.h"
@@ -289,6 +290,7 @@ class CondemnedApp : public rex::app::TitleApp {
 
   void DetachControls() {
     condemned::AttachMenuInput(nullptr, nullptr);
+    away_guard_ = {};
     touch_guard_ = {};
     overlay_guard_ = {};
     overlay_.Reset();
@@ -307,6 +309,9 @@ class CondemnedApp : public rex::app::TitleApp {
       overlay_guard_ = GetUI().AddDialog(overlay_);
       condemned::touch::SetLayout(controls_.touch_layout.Get());
       touch_guard_ = condemned::touch::Listen();
+      away_guard_ = condemned::away::Listen([this](bool paused) {
+        GetTitleRuntime().SetAudioPaused(paused);
+      });
       condemned::AttachMenuInput(&GetUI(), &overlay_);
     }
   }
@@ -316,6 +321,7 @@ class CondemnedApp : public rex::app::TitleApp {
   condemned::StatsSettings stats_;
   rex::ScopeGuard card_guard_;
   rex::ScopeGuard resolution_guard_;
+  rex::ScopeGuard away_guard_;
   bool presents_wide_ = false;
   i32 resolution_ = 1;  // The one the driver started with.
   condemned::art::Fonts fonts_;
