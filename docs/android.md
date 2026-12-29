@@ -83,6 +83,8 @@ Leaving the app (measured on 2026-12-28):
   no file, and on the screen they finish about 24 per minute. The text of the launcher asks to keep the app open.
 - **While playing**, the game first went on in the background with full load, so enemies attacked and the phone stayed warm. Now `src/away.cpp`
   holds the main thread of the game and the sound until the return: 50 clock ticks in 4 seconds, not 534. The level goes on where it was.
+- **From the disc image to play:** the whole first installation ran on the A56, from copying to loading a saved game. The second making took
+  about 11 minutes, with the app away for two of them, and reached 37.7 C.
 - **Copying the disc** takes about 15 seconds from the storage of the app. All 27 files were the same as our own extraction.
 
 `tools/android/watch-making.sh` prints these numbers while the phone works. The first try failed at once with status 127: our code asked to reset

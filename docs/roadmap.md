@@ -109,7 +109,9 @@ App for players, without game code:
 - [x] Package with icon and version, checked on the computer
 - [x] The phone makes the game: 10 minutes on the A56, at most 36 C, and it plays as fast as the test app
 - [x] An update of the app keeps the game
-- [ ] Copy the disc from the image that the player picks
+- [x] The whole first installation on the phone: copy the disc image, make the game, load a saved game
+- [x] The game stops while the app is not on the screen
+- [ ] Pick the disc image with the file picker of Android (by the owner: it shows personal files)
 - [ ] What happens when the player leaves the app while the game is made
 - [x] Licence texts inside the app, as in the other packages
 - [ ] A key to sign releases, kept by the owner
