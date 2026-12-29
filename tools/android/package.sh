@@ -25,6 +25,13 @@ cp "$(find "$out/build" -path '*Release*' -name libstrange-machine.so | head -1)
 cp refs/rexglue-sdk/out/android-arm64/Release/rexglue "$libs/librexglue.so"; cp "$out/compiler/llvm" "$libs/libllvm.so"
 "$strip" --strip-unneeded "$libs"/*.so
 cp "$out/libkit.so" "$libs/"; cp "$out/build/rexglue_android/java/classes.dex" "$app/stage/"
+# Licence texts, in the folder assets/licenses of the package.
+licenses=$app/stage/assets/licenses; mkdir -p "$licenses/compiler"
+cp LICENSE CREDITS.md "$licenses/"; cp src/fonts/OFL.txt "$licenses/Barlow-OFL.txt"
+cp -r "$out/sdk/licenses" "$licenses/rexglue-sdk"; cp refs/rexglue-sdk/out/install/linux-amd64/bin/rexglue-*.txt "$licenses/"
+cp "$out/compiler/LLVM-LICENSE.txt" "$licenses/compiler/llvm-clang-lld.txt"
+cp "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/sysroot/NOTICE" "$licenses/compiler/ndk-sysroot.txt"
+cp "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/NOTICE" "$licenses/compiler/ndk-toolchain.txt"
 # The picture: the logo of the other packages on a dark ground, which each phone cuts to its own shape.
 rsvg-convert -w 192 -h 192 tools/package/condemned.svg -o "$app/res/mipmap-xxxhdpi/icon.png"
 rsvg-convert -w 250 -h 250 tools/package/condemned.svg | magick - -background none -gravity center -extent 432x432 "$app/res/drawable/front.png"
@@ -38,7 +45,7 @@ version=$(sed -n 's/.*kVersion = "\(.*\)".*/\1/p' src/version.h); IFS=. read -r 
 if grep -rlaE '__imp__sub_82170010|condemned_recomp\.' "$app/stage" | grep -v '/librexglue.so$'; then
   echo "package.sh: the files above contain code of the game" >&2; exit 1
 fi
-(cd "$app/stage" && zip -q -r ../unaligned.apk classes.dex lib)
+(cd "$app/stage" && zip -q -r ../unaligned.apk classes.dex lib assets)
 "$tools/zipalign" -f -p 4 "$app/unaligned.apk" "$app/aligned.apk"
 if [ -n "${KEYSTORE:-}" ]; then key=(--ks "$KEYSTORE" --ks-pass "file:$KEYSTORE_PASSWORD")
 else key=(--ks "$HOME/.android/debug.keystore" --ks-pass pass:android --ks-key-alias androiddebugkey); fi

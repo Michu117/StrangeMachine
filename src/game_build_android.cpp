@@ -121,6 +121,9 @@ pid_t Run(const Words& command, const fs::path& folder, const fs::path& librarie
   sigemptyset(&none);
   sigset_t all;
   sigfillset(&all);
+  // Nobody can change these two, and trying ends the new process with status 127.
+  sigdelset(&all, SIGKILL);
+  sigdelset(&all, SIGSTOP);
   posix_spawnattr_setsigmask(&attributes, &none);
   posix_spawnattr_setsigdefault(&attributes, &all);
   posix_spawnattr_setflags(&attributes, POSIX_SPAWN_SETSIGMASK | POSIX_SPAWN_SETSIGDEF);
