@@ -5,7 +5,7 @@ touch screen or to one system may differ. All of them are built from the same so
 
 Fill in this table again with the packages of each release, not with development builds. **yes** means tried in the way a player
 does it, **lab** means tried by our tools, **built** means that it is in the program and nobody tried it there.
-State of the branch `port/android` on 2026-12-28:
+State of v1.0.0, 2026-12-28. Windows means Proton with an RTX 3050 here, not yet a real Windows computer with its own card:
 
 | Function | Linux | Windows | Android |
 |---|---|---|---|
@@ -14,10 +14,10 @@ State of the branch `port/android` on 2026-12-28:
 | Launcher in five languages, player name | yes | yes | yes, name not tried |
 | Resolution, frame rate, field of view, screen shape | yes | lab, not all | built, frame rate lab |
 | 30 FPS choice | built | built | lab |
-| Smooth edges, layered light effects, marked "(original)" | lab | built | lab |
+| Smooth edges, layered light effects, marked "(original)" | lab | shown, not compared | lab |
 | Last fight without a white rim | lab | built | lab |
 | Choice of the graphics card | yes | yes | built, a phone has one |
-| Saves, and the right one from the list | lab | built | yes |
+| Saves, and the right one from the list | lab | lab | yes |
 | Export and import the progress | lab, without the window | built | built |
 | Gamepad | yes | built | yes |
 | Keyboard and mouse, keys of the player's choice | yes | yes | built |

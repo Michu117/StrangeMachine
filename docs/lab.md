@@ -62,3 +62,8 @@ the rim of each one is. They measured the [white rim](progress.md#crashes).
 
 `tools/lab/framecost/run.sh` puts a small Vulkan layer under the game that times every step of the graphics card, and
 `tools/lab/framecost/report.py` sums it up. It found the cost of the [veils of light](performance.md#veils-of-light).
+
+## Clicks in tests
+
+`xdotool click 1` presses and releases at once, and the menus can miss it. Write `42 mousedown 1` and `42.1 mouseup 1`. In the game the
+pointer moves with `mousemove_relative`, and with Proton only after a first click, because the lab has no window manager.

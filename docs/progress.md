@@ -269,6 +269,15 @@ the phone connected and charging. The player also has a list of touch actions to
 not our sources: with them it writes the same functions. The list of hooks in `src/game_module.h` had missed those of the
 last days, which would have broken the next packages for Windows and Linux. `src/setup_stub.cpp` now uses that list too.
 
+### v1.0.0, the first official release (2026-12-28)
+- Three packages from the same sources: AppImage, `.exe` and APK. `release.sh` compares a hash of the sources of each.
+- **Linux:** installed from the disc image in clean Debian 13, Fedora 42 and Ubuntu 24.04, up to the title screen. The four installations
+  ran at the same time on a laptop in power saving mode, so they took 17 to 19 minutes.
+- **Windows:** the `.exe` with Proton: unpacked, copied the disc, made the game in 9 minutes, new game with sound, and loaded a save.
+- **Android:** see [android.md](android.md). The package with the final key cannot replace the test app on the owner's phone without
+  uninstalling it, so the same contents were tried with the test key.
+- **Open:** a real Windows computer with its own graphics card, AMD cards, other phones, the file picker on Android, and the voices of chapter 1.
+
 ## Crashes
 
 ### 1. Null read at `0x1A4` during boot (fixed)

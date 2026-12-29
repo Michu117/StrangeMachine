@@ -130,10 +130,10 @@ Quality:
 
 ## First official release (after phases 5 and 6)
 - [x] Shared changes since v0.5.0 compile for Linux, Windows and Android
-- [ ] New AppImage and `.exe` with them, tested again: list selection, backup, the two light options
-- [ ] The final APK
+- [x] New AppImage and `.exe` with them. Each made the game from the disc image and loaded the second save of the list with one click
+- [x] The final APK, with our own key. Its contents were tried on the A56 with the test key
 - [ ] Same functions on the three, tried with the packages themselves: every row of [platforms.md](platforms.md) says yes or lab
-- [ ] Release with the three packages together
+- [x] Release with the three packages together: v1.0.0, published by decision of the owner with the row above still open
 
 Until the AppImage, the exe and the final APK are all ready, every version is a pre-release. The first
 official release has the three of them.
