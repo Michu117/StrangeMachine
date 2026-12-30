@@ -81,7 +81,7 @@ pass the program in `GAME_BIN` and the commands in `CONDEMNED_COMMANDS`.
 ### Scenes of the last level
 
 These commands start the scenes of M08P01 from a saved game of that level, with the lab build. The seconds in
-`CONDEMNED_COMMANDS` count from the first camera frame, about 2 seconds before `record.sh` shows the level.
+`CONDEMNED_COMMANDS` count from the first camera frame. In our runs that was near second 29 of `record.sh`.
 
 | Command | Scene |
 | --- | --- |
