@@ -74,6 +74,11 @@ is only good for looking: in the first fight recorded this way 35 % of the pictu
 at every step. For a video, turn the steps into one list with `tools/lab/realtime.py` and record it again without stops: 1 %.
 `tools/lab/smooth.py` measures it.
 
+## Disc images
+
+`tools/lab/trim_image.py IMAGE OUTPUT` writes a trimmed copy of a disc image. With `--other-version` it changes one byte of
+`default.xex`, to see how the launcher refuses another version. The copies are game data: keep them in `out/`.
+
 ## Clicks in tests
 
 `xdotool click 1` presses and releases at once, and the menus can miss it. Write `42 mousedown 1` and `42.1 mouseup 1`. In the game the

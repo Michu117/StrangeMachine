@@ -389,6 +389,10 @@ These did not close the game. The owner played the first chapters and the last f
 - **`D:\Save` fails with `0xC0000022`:** expected. `D:` stands for the disc, which
   is read-only on the console too. Strings and imports show that the game saves
   through the content API (`save:\`). Confirmed: a checkpoint was written and loaded.
+- **Trimmed disc image (2026-12-30):** works. An image with only the game partition, up to its last file (5,758,017,536 bytes
+  in place of 7,834,892,288), was installed with the AppImage of v1.0.0: the copied files are identical to those of the full image,
+  the game was made and its launcher opened. The same image with one byte of `default.xex` changed was refused as another
+  version, and a `.zip` as not a disc image. A real disc of another version was never tried.
 - **Missed key presses:** only instant synthetic presses were lost. Presses of
   60, 100 and 150 ms all registered.
 
