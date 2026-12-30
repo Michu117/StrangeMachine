@@ -78,6 +78,21 @@ at every step. For a video, turn the steps into one list with `tools/lab/realtim
 A scene that is far from every saved game is reached with a [lab build and level commands](reverse-engineering.md#reaching-an-event-of-a-level):
 pass the program in `GAME_BIN` and the commands in `CONDEMNED_COMMANDS`.
 
+### Scenes of the last level
+
+These commands start the scenes of M08P01 from a saved game of that level, with the lab build. The seconds in
+`CONDEMNED_COMMANDS` count from the first camera frame. In our runs that was near second 29 of `record.sh`.
+
+| Command | Scene |
+| --- | --- |
+| `msg M08_CarRideKillSKX.CO on` | The car, the trunk and the final choice, about 145 seconds |
+| `msg MCS_BarScene.CO on` | The bar and the mirror, about 200 seconds of program from the start to the end |
+| `msg M08_final_death_CO on` | The defeat of the last enemy; needs a save inside the last fight |
+| `msg player (candamage 0)` | Ethan loses no health, to record a fight |
+
+The `damage` message to `<CAI>AI_Dark_02` has no visible effect. No scripted fight reached the moment
+in which Ethan pulls the metal out of the enemy.
+
 ## Disc images
 
 `tools/lab/trim_image.py IMAGE OUTPUT` writes a trimmed copy of a disc image. With `--other-version` it changes one byte of
