@@ -80,8 +80,7 @@ An image (`.iso`) of your own Xbox 360 disc. The files of the PC version do not 
 | SHA-256 of `default.xex` | `9d2dbd7a709b68f587e59564819315f3955585b91a533ddae241cc832da59fcf` |
 
 - **What is checked:** only `default.xex`, the program on the disc. An image without the empty parts of the
-  disc has another size and hash, and should work if it is still a disc image, but only the full image was
-  tested.
+  disc (trimmed) has another size and hash, and works too: both kinds were tested.
 - **Other versions**, such as a Japanese disc, a demo or a modified `default.xex`, are refused: the port
   is made for the exact addresses of this one.
 - **Not accepted:** `.7z`, `.rar` or `.zip` files (extract the `.iso` first), and GOD or XEX folders.
