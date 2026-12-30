@@ -28,6 +28,7 @@ callers may be called through a table.
 | Tool | Use |
 | --- | --- |
 | `tools/re/archive.py ARCHIVE PATTERN [FOLDER]` | List or extract files of an `.Arch00`, PC or Xbox 360 |
+| `tools/re/objects.py FILE [PATTERN]` | List the objects of a level with their position and angle |
 | `tools/re/database.py FILE [CATEGORY]` | Print a `.Gamdb00p`, such as the weapons and keys |
 | `tools/check_save.py FILE...` | Check a `checkpoint.sav`, only reads |
 
@@ -41,7 +42,30 @@ CONDEMNED_COMMANDS='6|cmd msg M08_SKX_SKXSuicide_SPWN Spawn
 8|cmd msg M08_CarRideKillSKX_CleanUp.CO on' tools/lab/level.sh choice M08P01 26 9,17,20
 ```
 
-The names of the objects are in the saves of the level. The option is off by default and must stay
+To keep the normal build, configure a second one, `out/build-lab`, with that option, and pass its program to the lab in `GAME_BIN`.
+
+| Command | What it does |
+| --- | --- |
+| `cmd msg OBJECT MESSAGE` | Sends a message to an object, such as `on`, `spawn` or `(hidden 0)` |
+| `cmd msg player (teleport POINT)` | Brings the player to a teleport point of the level, by name |
+| `cmd msg player (streamingregion REGION)` | Loads the region of the level that is around that point |
+| `cmd msg player resetinventory` | Empties the hands of the player |
+| `move X Y Z TO_X TO_Y TO_Z` | Ours, not of the game: moves what stands exactly at a position |
+
+A teleport takes a name only. The game ignored coordinates, both in the message and in the function behind its own command
+(`sub_828DCC00`). To stand anywhere, `move` a teleport point first and use it afterwards. These lines, with a save of
+chapter 2, bring the player to the hall where the birds hit the window, and start it:
+
+```
+0.5|cmd msg player resetinventory
+1|move 610 -507 4528 640 -1200 8533
+3|cmd msg player (streamingregion SR01)
+6|cmd msg player (teleport M02_Plyr_SecretRoomTP)
+10|cmd msg M02_Lobby_CO00 on
+```
+
+Names and positions come from the level: extract its `.WorldServer00p` with `archive.py` and list it with
+`tools/re/objects.py FILE [PATTERN]`. The saves of the level hold the names too. The option is off by default and must stay
 off in anything given to players.
 
 ## Comparing the speed of two runs
