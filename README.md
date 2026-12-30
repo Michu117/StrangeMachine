@@ -20,7 +20,7 @@ The releases have neither: they generate the game from your disc on your compute
 ## Playing on Linux
 
 1. Download `StrangeMachine-x86_64.AppImage` from the
-   [releases](https://github.com/Michu117/StrangeMachine/releases).
+   [releases](https://github.com/Michu117/StrangeMachine-Condemned-Criminal-Origins-Recomp/releases).
 2. Allow it to run (file properties, or `chmod +x`) and double click it.
 3. Choose your disc image once. The game is then made from it on your computer, which takes 3 to 20 minutes.
    Graphics, controls and language are in the launcher.
@@ -37,7 +37,7 @@ From a build of your own: `tools/setup.sh`, then `tools/play.sh`.
 ## Playing on Windows
 
 1. Download `StrangeMachine-windows-x64.exe` from the
-   [releases](https://github.com/Michu117/StrangeMachine/releases). It is one file, without installer.
+   [releases](https://github.com/Michu117/StrangeMachine-Condemned-Criminal-Origins-Recomp/releases). It is one file, without installer.
 2. Open it. If Microsoft's Visual C++ libraries are missing, it offers their download.
    Windows may warn that the program is unknown, because it is not signed.
 3. Choose your disc image once, as on Linux.
@@ -49,7 +49,7 @@ It needs 64-bit Windows 10 or 11 and a graphics card with Direct3D 12. Everythin
 
 1. Copy your disc image to the phone, for example to Downloads.
 2. Download `StrangeMachine-android-arm64.apk` from the
-   [releases](https://github.com/Michu117/StrangeMachine/releases) and open it. Android asks you to allow the installation.
+   [releases](https://github.com/Michu117/StrangeMachine-Condemned-Criminal-Origins-Recomp/releases) and open it. Android asks you to allow the installation.
 3. Choose your disc image once. Connect the charger and keep the app open: a Galaxy A56 makes the game in 10 minutes.
    Then you can delete the disc image from the phone.
 
