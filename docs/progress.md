@@ -393,6 +393,9 @@ These did not close the game. The owner played the first chapters and the last f
   in place of 7,834,892,288), was installed with the AppImage of v1.0.0: the copied files are identical to those of the full image,
   the game was made and its launcher opened. The same image with one byte of `default.xex` changed was refused as another
   version, and a `.zip` as not a disc image. A real disc of another version was never tried.
+- **Any scene of a level can be reached (2026-12-30):** a lab build starts events by name and brings the player to any position, see
+  [reverse-engineering.md](reverse-engineering.md#reaching-an-event-of-a-level). Used to record the birds, the hideout and the
+  fall from the window without playing up to them. Players' builds are not affected.
 - **Missed key presses:** only instant synthetic presses were lost. Presses of
   60, 100 and 150 ms all registered.
 

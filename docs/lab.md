@@ -69,10 +69,14 @@ the rim of each one is. They measured the [white rim](progress.md#crashes).
 or from `new` for New Game. The recordings show the game: they stay in `out/` and are never committed.
 
 To find the way through a scene, play it step by step: start the recording with `LAB_LIVE=SECOND`, which stops the game at that second,
-and send every step with `tools/lab/live.sh`, which prints a picture after it. `tools/lab/thaw.py` cuts the stops out, but the result
+and send every step with `tools/lab/live.sh`, which prints a picture after it. `tools/lab/steps.sh NAME SECONDS STEP ...` sends
+several, keeps them in `steps.txt` and joins the pictures. `tools/lab/thaw.py` cuts the stops out, but the result
 is only good for looking: in the first fight recorded this way 35 % of the pictures at 30 FPS were repeated, and the sound was broken
 at every step. For a video, turn the steps into one list with `tools/lab/realtime.py` and record it again without stops: 1 %.
 `tools/lab/smooth.py` measures it.
+
+A scene that is far from every saved game is reached with a [lab build and level commands](reverse-engineering.md#reaching-an-event-of-a-level):
+pass the program in `GAME_BIN` and the commands in `CONDEMNED_COMMANDS`.
 
 ## Disc images
 

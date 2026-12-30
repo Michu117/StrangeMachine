@@ -4,7 +4,7 @@
 #   tools/lab/record.sh NAME SAVE START LENGTH [ACTIONS_FILE] [-- GAME OPTIONS...]
 #
 # SAVE is a folder name in user/user/.../00000001, or "new" for New Game. It works on copies.
-# START counts from the start of the program: a save is on screen after about 36 seconds.
+# START counts from the start of the program: a save is on screen after about 26 seconds.
 # ACTIONS_FILE has lines like those of lab.sh, also counted from the start.
 # GAME_BIN uses another build. Writes out/lab/record/NAME/video.mkv and sheet.png. The recordings show the game: never commit them.
 set -euo pipefail
