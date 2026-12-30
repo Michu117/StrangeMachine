@@ -5,20 +5,21 @@ pins an older SDK (manifest says 0.10.0; this project uses 0.16.0).
 
 No guest address carries over: the executables are different builds. "Present"
 below only means the name exists as a string in our decrypted `default.xex`.
-The matching functions have not been located yet.
 
-| Condemned 2 feature | Evidence in Condemned 1 | Plan |
+This is the first comparison, of 2026-12-25, with what became of each point (checked 2026-12-29).
+
+| Condemned 2 feature | Evidence in Condemned 1 | Result |
 | --- | --- | --- |
-| Frame limiter off (`MaxFPS`) | Present; disc `autoexec.cfg` sets 45 | Test through config first |
-| V-sync off (`VSyncOnFlip`) | Present; disc `autoexec.cfg` sets 1 | Test through config first |
-| Snow toggle (`SnowEnable`) | Present | Optional, later |
+| Frame limiter off (`MaxFPS`) | Present; disc `autoexec.cfg` sets 45 | Done: 30 to 120 FPS in the launcher, through `autoexec.cfg` |
+| V-sync off (`VSyncOnFlip`) | Present; disc `autoexec.cfg` sets 1 | Left as it is. Above 60 FPS the program raises the vertical blank rate instead |
+| Snow toggle (`SnowEnable`) | Present | Not done |
 | Screen effects (`EnableScreenEffects`) | Not in XEX (it is in the PC client) | Does not apply as is |
-| FOV scale | `CameraFOV`, `CameraFovX`, `CameraFovY` present | Locate and hook, later |
-| Shadow LOD | `ShadowLOD`, `LightShadowLOD` present | Locate and hook, later |
-| Native mouse look | `MouseSensitivity` present | Investigate after the menu works |
-| Resolution mid-asm hooks | Not checked | Investigate after the menu works |
+| FOV scale | `CameraFOV`, `CameraFovX`, `CameraFovY` present | Done with `FovY` in `autoexec.cfg`, and a hook for wide screens |
+| Shadow LOD | `ShadowLOD`, `LightShadowLOD` present | Nothing to add: the game has no lower setting |
+| Native mouse look | `MouseSensitivity` present | Done, see [controls.md](controls.md#how-mouse-look-works) |
+| Resolution mid-asm hooks | Not needed | The driver draws at multiples of the original size |
 | `_stricmp` replacement | Not checked | Only if the same bug appears |
-| Extra function starts, switch table | Codegen validates without any | Not needed so far |
+| Extra function starts, switch table | Codegen validates without any | Only the addresses of `setjmp` and `longjmp` were added |
 | Bundles / SWF hooks | Different assets here (`.Arch00`) | Not expected to apply |
 
 Its hook code calls Windows APIs (`VirtualAlloc`, `sscanf_s`) and its README marks

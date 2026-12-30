@@ -1,9 +1,11 @@
 # Performance
 
-**State: measured on 2026-12-26**, on mains power, with the screenshots of every run
+**The tables by level were measured on 2026-12-26**, on Linux and mains power, with the screenshots of every run
 checked. Earlier figures were withdrawn: they had measured a storage warning, not the
 levels, because a new, empty `LAB_PROFILE` skips the setup done by the main menu. A second
 batch was thrown away because another game was running at the same time.
+
+Later sections give their own conditions. The phone is in [android.md](android.md#results-on-the-galaxy-a56).
 
 Machine: Intel Iris Xe and NVIDIA RTX 3050 (laptop), 1280x720, balanced power profile.
 
@@ -26,7 +28,7 @@ Average and slowest 1% over 18 seconds of each level, with filled shader caches.
 
 With the original limit of 45 fps, both cards averaged between 43.5 and 44.0 in every level.
 
-Not covered: combat, crowded scenes, later parts of a level, other resolutions. M02P01,
+Not covered: combat, crowded scenes, later parts of a level. Other resolutions are [below](#higher-resolutions). M02P01,
 M045 and M07P01 open with a scene that cannot be skipped, so the scene was measured. A
 browser and the file indexer used some processor time in a few runs (M06P01 Intel and
 M08P01 NVIDIA the most), so those two may be a little low.

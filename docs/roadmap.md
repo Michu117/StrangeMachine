@@ -7,7 +7,7 @@ Goal: an open, native port of Condemned: Criminal Origins (Xbox 360). Each user 
 This file tracks the state of every task. The log is in [progress.md](progress.md).
 
 ## Phase 0. Foundation (done)
-- [x] Private repo, BSD-3 license, `.gitignore` that excludes game data and generated code
+- [x] Repo (private until 2026-12-27), BSD-3 license, `.gitignore` that excludes game data and generated code
 - [x] References cloned and ISO extracted
 - [x] C++ generated from `default.xex` with no analysis errors
 - [x] First comparison with Condemned 2 Recomp
@@ -77,8 +77,8 @@ This file tracks the state of every task. The log is in [progress.md](progress.m
 - [x] Test on a real Windows in a VM, without a graphics card
 - [x] Quick test of the `.exe` on Linux with Proton, inside the lab: Direct3D 12 and Vulkan reach a level
 - [ ] Graphics: a plain VM has no real GPU; look into passing through the RTX 3050
-- [ ] Test Direct3D 12 and Vulkan
-- [ ] Check paths, saves and gamepads
+- [ ] Test Direct3D 12 and Vulkan on a real Windows with its own card (both work with Proton)
+- [ ] Check gamepads. Paths and saves work with Proton
 - [x] Package without game code and without files of Microsoft, one `.exe`, see [windows.md](windows.md)
 - [x] Release for Windows and Linux together, v0.5.0
 - [ ] Automated GitHub builds of our own code only, without game data
@@ -135,8 +135,7 @@ Quality:
 - [ ] Same functions on the three, tried with the packages themselves: every row of [platforms.md](platforms.md) says yes or lab
 - [x] Release with the three packages together: v1.0.0, published by decision of the owner with the row above still open
 
-Until the AppImage, the exe and the final APK are all ready, every version is a pre-release. The first
-official release has the three of them.
+The versions before it, without the three packages, are pre-releases.
 
 ## Phase 7. Original code (gradual, from phase 3)
 - [ ] Function map: names found through strings and comparison with the PC version
@@ -148,8 +147,9 @@ official release has the three of them.
 
 ## Going public (after phase 1, or when the owner decides)
 - [x] Review the whole history: no game data, keys or local paths (2026-12-27, before the repo became public)
-- [ ] README with screenshots, requirements, real status and build guide
-- [ ] Third-party notices: SDK, FFmpeg and libmspack (LGPL)
+- [x] README with requirements, real status and build guide
+- [ ] Pictures for the README: the repository takes no pictures of the game, so the owner has to decide
+- [x] Third-party notices: [CREDITS.md](../CREDITS.md), and the licence texts inside each package
 - [x] Executables are published without game code: the game is generated on the computer of the player
 - [x] Contribution guide
 - [ ] Issue templates
@@ -175,7 +175,7 @@ official release has the three of them.
 ## Decided
 - PC improvements (phase 4) come before Windows (phase 5).
 - Android is tested on a Samsung Galaxy A56.
-- Windows is tested in a VM, since only Linux is available.
+- Windows is tested in a VM and with Proton, since only Linux is available.
 - The project is public since 2026-12-27.
 - Every new function and fix goes to the three platforms.
 
