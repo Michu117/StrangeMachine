@@ -10,5 +10,5 @@ Visual C++ libraries (the program tells you when they are missing).
 Your saves, settings and logs are in %LOCALAPPDATA%\strange-machine.
 To remove everything, delete that folder and the program.
 
-Help and source code: https://github.com/Michu117/StrangeMachine
+Help and source code: https://github.com/Michu117/StrangeMachine-Condemned-Criminal-Origins-Recomp
 This package has no files and no code of the game. Not affiliated with SEGA, Monolith or Warner Bros.
