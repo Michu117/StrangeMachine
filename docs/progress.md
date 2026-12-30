@@ -19,8 +19,9 @@ Plan and phases: [roadmap.md](roadmap.md).
 | Package for Linux | Done, see [packaging.md](packaging.md) |
 | Package for Windows | Done, see [windows.md](windows.md). Not tried on a real graphics card under Windows |
 | Test app for Android | Playable on the Galaxy A56, see [android.md](android.md) |
-| Touch controls | Done; some actions are not tried yet |
-| Package for Android | Built, not run on a phone yet |
+| Touch controls | Done, every action tried by the owner; the page with their size and places is not all tried |
+| Package for Android | Done: the Galaxy A56 makes the game and plays it. Other phones are not tried |
+| First official release | Done: v1.0.0, for the three systems |
 
 ## Target executable
 
@@ -248,21 +249,23 @@ AppImage, then more than 45 FPS and field of view.
   and the user had the same name, and Windows took one for the other. `vm.py save` now keeps the
   installed state, so that no test needs another installation.
 
-## Menus with lists (2026-12-28)
+### Menus with lists (2026-12-28)
 Clicking a saved game always loaded the first one of the list, on every platform: the list keeps its
 own place, which setting the focus does not change, so two entries looked selected. The pointer now
 moves the list with presses of up and down. Checked in the lab with the mouse on a copy of the saves.
 
-## The last fight on the phone (2026-12-28)
+### The last fight on the phone (2026-12-28)
 From 11 to 43 FPS on the Galaxy A56: antialiasing became an option, the veils of light no longer copy the
 screen each time, and the interface thread sleeps. Details in [android.md](android.md).
 
-## Backup of the progress (2026-12-28)
+### Backup of the progress (2026-12-28)
 `tools/lab/backup-test.sh` tests it on a copy of real saves: write, read, restore on a new and on a used
 device, and refuse truncated, changed and hostile files. All pass. Fixed on the way: a restore that was
 cut short lost the progress at the next attempt. The file pickers of the launcher are not tested yet.
 
-## Making the game on the phone (2026-12-28)
+### Making the game on the phone (2026-12-28)
+Written before the first run; the phone made the game later the same day, see [android.md](android.md#the-app-for-players).
+
 The app without game code, the generation on the phone and its package are written, see
 [android.md](android.md#the-app-for-players). The package is built and not run on a phone yet: that is the next step, with
 the phone connected and charging. The player also has a list of touch actions to try, with a saved game for each. The recompiler needs only the names of our hooks,
@@ -277,6 +280,10 @@ last days, which would have broken the next packages for Windows and Linux. `src
 - **Android:** see [android.md](android.md). The package with the final key cannot replace the test app on the owner's phone without
   uninstalling it, so the same contents were tried with the test key.
 - **Open:** a real Windows computer with its own graphics card, AMD cards, other phones, the file picker on Android, and the voices of chapter 1.
+
+### After v1.0.0 (2026-12-29)
+- **Video in the lab:** tools to record a scene and to play it step by step, see [lab.md](lab.md#recording-video).
+- **Documentation:** every page was compared with the code, the tools and the releases, and outdated statements were corrected.
 
 ## Crashes
 

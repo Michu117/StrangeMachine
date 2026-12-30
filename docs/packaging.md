@@ -41,7 +41,7 @@ image once in the launcher.
 
 ## Where it keeps things
 
-The SDK recognises an AppImage and uses `~/.config/strange-machine` (`$XDG_CONFIG_HOME`): `game/` (3.4 GB from
+`AppRun` passes `~/.config/strange-machine` (or `$XDG_CONFIG_HOME/strange-machine`) as `app.root`: `game/` (3.4 GB from
 the disc), `program/` (the made game), `user/` (saves), `logs/` (see [Logs](#logs)) and `condemned.toml`. A new AppImage finds them again.
 
 ## Needs
@@ -51,6 +51,9 @@ the disc), `program/` (the made game), `user/` (saves), `logs/` (see [Logs](#log
 - FUSE for the double click. Without it: `./StrangeMachine-x86_64.AppImage --appimage-extract-and-run`.
 
 ## Tested
+
+2026-12-28, v1.0.0 (93 MB): the same three systems, up to the title screen. Everything ran at the same time on a laptop in
+power saving mode, so it took 17 to 19 minutes.
 
 2026-12-27, v0.5.0 (89 MB), the same installation, one system after the other with all 20 threads (a Windows
 installation ran beside them):

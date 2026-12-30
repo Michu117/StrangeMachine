@@ -59,7 +59,7 @@ deletes everything, also the saves**: use "Back up progress" in Settings first. 
 
 ## If something goes wrong
 
-Open an issue and attach `latest.log` from the folder `logs`, which is in `~/.config/strange-machine` on Linux
+Open an issue and attach `latest.log` from the folder `logs`, which is in `~/.config/strange-machine` on Linux,
 in `%LOCALAPPDATA%\strange-machine` on Windows, and in `Android/data/io.github.michu117.strangemachine/files/condemned` on Android (read it from a computer), or `previous.log` if you have started the game again since. They are short: version, system, graphics card, warnings, errors and crashes.
 They can contain the names of your folders. When the installation fails, attach `install.log` and
 `build.log` instead. Start with `--log.level=info` for a full log.
@@ -91,6 +91,8 @@ To compare yours: `sha1sum your-image.iso`.
 ## Documentation
 
 - [Roadmap](docs/roadmap.md): phases and tasks
+- [Platforms](docs/platforms.md): what works and what was tried on each system
+- [Compatibility](docs/compatibility.md): state of every level
 - [Performance](docs/performance.md): frame rates and how to measure them
 - [Progress](docs/progress.md): current state, log and crashes
 - [Building](docs/building.md)
@@ -116,3 +118,5 @@ Productions and SEGA. Everyone else is in [CREDITS.md](CREDITS.md).
 
 Original code in this repository is BSD-3-Clause, see [LICENSE](LICENSE).
 The project was called CondemnedRecomp until December 2026. It is not affiliated with the game's developers or publishers.
+
+<sub>[linktr.ee/Michu117](https://linktr.ee/Michu117)</sub>

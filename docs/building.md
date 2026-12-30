@@ -1,5 +1,8 @@
 # Building on Linux
 
+For the other systems, also built on Linux: [Windows](windows.md#build-on-linux) and [Android](android.md#tools). The packages for
+players are in [packaging.md](packaging.md).
+
 Install the packages below, then run:
 
 ```

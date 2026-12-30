@@ -145,8 +145,8 @@ way out. While the pad answers, its buttons are hidden from the game until they 
 A value on the command line wins over the saved file, and a choice made in the launcher wins over
 both until the program ends.
 
-`{app.root}` is the folder of the program, or `~/.config/condemned` when the program is an AppImage
-or cannot write to its own folder. `tools/play.sh` uses `user/` and the developer's `game/`.
+In a package, `{app.root}` is the folder of the player, see [files.md](files.md). In a build of your own it is the folder of the
+program, or `~/.config/condemned` when the program cannot write there. `tools/play.sh` uses `user/` and the developer's `game/`.
 
 ## Notes
 

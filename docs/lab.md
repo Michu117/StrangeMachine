@@ -22,7 +22,7 @@ the second at which to send it and then `xdotool` arguments: `12 key Return`.
 The extra action
 `press BUTTON SECONDS` holds a mouse button and
 `hold KEY SECONDS` presses a key for that long, which the game needs: it can miss
-instant presses.
+instant presses. `turn DX DY SECONDS` moves the mouse evenly.
 `pad BUTTON SECONDS` presses a button of a simulated Xbox Series pad (`tools/lab/pad.py`, needs
 python-evdev and access to `/dev/uinput`). The pad belongs to the whole computer and not only to the
 lab: run one such test at a time, and none while playing.

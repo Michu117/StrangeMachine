@@ -5,7 +5,7 @@ Test device: Samsung Galaxy A56, the daily phone of the owner.
 **State, 2026-12-28:**
 
 - **Test app**, with the game inside: playable, with touch controls. Only for our phone.
-- **App for players**, which makes the game on the phone: built, [not run on a phone yet](#the-app-for-players).
+- **App for players**, which makes the game on the phone: [works on the Galaxy A56](#the-app-for-players), released in v1.0.0.
 - What is left is in [roadmap.md](roadmap.md).
 
 ## Rules for the phone
@@ -45,7 +45,7 @@ versions 14 to 16 need testers. An ARM64 emulator image does not run usefully on
 | Menus, levels, saves | work; the owner plays on it |
 | The last fight, the heaviest scene known | [43 FPS](#slow-final-fight-2026-12-28), with two effects off |
 | Actions, saves, an Xbox pad over Bluetooth, 50 minutes in one session | played by the owner, no crash |
-| Every other level, switching apps | not tested |
+| Every other level | not tested |
 
 ## Saved games for tests
 
@@ -110,9 +110,9 @@ How it is put together:
 `tools/android/kit-test.sh all` made the whole library on the computer on 2026-12-28: 47 MB, every function it needs is
 in the SDK or Android. It took 41 minutes of processor time in a power saving mode of the laptop, so it says little about the time on a phone.
 
-Open questions, in the order to answer them:
+Open questions:
 
-1. Does the file picker give the disc image as well as a path does? The copy itself is tried, see below.
+1. Does the file picker give the disc image as well as a path does? The copy itself is tried, see above.
 2. How long do slower phones take?
 
 **The key.** Releases are signed with a key that only the owner has, outside this repository. Android updates an app only with the
@@ -124,7 +124,7 @@ The compiler took about 25 minutes to build, part of it in a power saving mode. 
 runs on the computer, crashed once with `free(): invalid pointer`. The cause is unknown; running the script again went on from
 there and finished.
 
-To continue: `tools/android/build-compiler.sh` (once), `tools/android/kit-test.sh all` (makes the library on the
+To build and install a test package: `tools/android/build-compiler.sh` (once), `tools/android/kit-test.sh all` (makes the library on the
 computer with the files and options of the phone), `DEBUG=1 tools/android/package.sh`, and
 `tools/android/phone.sh install out/android/StrangeMachine-android-arm64.apk`. This replaces the test app and keeps its
 data. The first time, the game cannot be played until the phone has made it.
@@ -146,6 +146,7 @@ The SDK needs an NDK with Clang 20 or newer (NDK 29), the platform `android-34`,
 | `tools/android/kit.sh` | collects the headers and options that make the game on the phone |
 | `tools/android/kit-test.sh` | makes the game library on the computer as the phone does |
 | `tools/android/package.sh` | builds the app for players |
+| `tools/android/watch-making.sh` | follows the phone while it makes the game |
 | `tools/android/actions.sh` | presses touch buttons in a running level and takes pictures |
 | `tools/android/add-saves.sh`, `profile.sh` | saved games for tests, see above and below |
 | `tools/android/fight.sh`, `play_fps.py`, `turn.sh` | measure the [last fight](#slow-final-fight-2026-12-28) |
@@ -162,9 +163,11 @@ has the table of buttons; the launcher has a page to change their size, opacity,
 
 Checked by touch on the phone with `tools/android/actions.sh` (a picture during each press):
 
-| Works | Not seen yet |
+| Works | Not seen by the script |
 | --- | --- |
 | walk, run, block, attack, kick, taser, flashlight, the directions of the finishing moves, pause | use, weapon swap, ammunition and forensic tools: they need an object, a firearm or evidence in front; a real finishing move; the final choice |
+
+The owner has tried every action by hand since then. Size, opacity, camera speed and places are not all tried.
 
 ## Slow final fight (2026-12-28)
 The player saw the last fight run very slowly. Measured on the same saved game with `fight.sh`:
