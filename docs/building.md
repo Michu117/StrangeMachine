@@ -69,3 +69,28 @@ Pass them as `--name=value`.
 | `gpu.vulkan.device` | Physical GPU index. The default is the dedicated card, see [launcher.md](launcher.md) |
 
 For test runs, use the [lab](lab.md).
+
+## Disk space
+
+Git holds about 1.5 MB. Everything large is ignored by it, and almost all of it is in `out/`, which grew to 129 GB before the
+cleaning of 2026-12-31. See what takes the space with `du -xh --max-depth=2 out | sort -rh | head -30`.
+
+These can be deleted when no test uses them:
+
+| Folder | What it is | How to get it again |
+| --- | --- | --- |
+| `out/lab/appimage` | Test installations in three clean systems, 10 GB | `tools/package/test.sh out/lab/appimage DISC.iso` |
+| `out/lab/disc` | Trimmed disc images, 5 GB each | `tools/lab/trim_image.py IMAGE OUTPUT`, see [lab.md](lab.md#disc-images) |
+| `out/lab/*/home`, `out/lab/record/*/config` | Copies of the installed game or of the image, made by tests of the launcher | install again from the image |
+| `out/vm` | The Windows test machine, 30 GB | `tools/windows/vm/vm.py create`, see [windows.md](windows.md#test-machine) |
+| `out/android/llvm/build` | Intermediate files of the compiler for the phone, 7.5 GB | `tools/android/build-compiler.sh`; only needed to change the compiler |
+
+Keep these:
+
+- `game/` and `user/`: the game data and the saved games.
+- `out/lab/record/*/video.mkv`: recordings. They can't be repeated exactly, and videos may link to them.
+- `out/android/compiler` and `out/android/llvm/llvm-project-*.src`: the finished compiler and the headers that `kit.sh` takes.
+- `refs/`, `sdk/`, `generated/` and the rest of `out/android` and `out/win`: the builds need them.
+
+A test that installs the game leaves 3.5 GB or more: delete that copy when the test is over. On btrfs, copies can share their blocks, so
+deleting frees less than `du` says; `btrfs filesystem du -s FOLDER` shows the real size under "Exclusive".
