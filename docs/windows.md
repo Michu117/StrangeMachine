@@ -81,7 +81,7 @@ never activated. `autounattend.xml` is for the Spanish image: another language n
 as the system during the installation, and makes the user `lab` an administrator.
 
 After the installation, `vm.py save installed` with the machine stopped, and `vm.py restore installed` before a test:
-no test needs another installation. `tools/windows/vm/test.sh` installs and starts the game there.
+no test needs another installation. The machine was deleted on 2026-12-31 to free 30 GB: create it again before the next test. `tools/windows/vm/test.sh` installs and starts the game there.
 
 It has no graphics card. Without one the program uses WARP, the software renderer of Direct3D 12, at about one
 picture per second.

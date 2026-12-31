@@ -142,7 +142,7 @@ The SDK needs an NDK with Clang 20 or newer (NDK 29), the platform `android-34`,
 | `tools/android/phone.sh` | installs, starts and removes the test app, copies the files of the disc, takes pictures and logs |
 | `tools/android/register_table.py` | rewrites one generated file that Clang for ARM64 compiles in many minutes; the build runs it |
 | `tools/android/vulkan.py` | compares the graphics driver of a phone with the needs of the SDK |
-| `tools/android/build-compiler.sh` | builds Clang and LLD for the phone, once. Leaves 9.5 GB in `out/android/llvm` |
+| `tools/android/build-compiler.sh` | builds Clang and LLD for the phone, once. Leaves 9.5 GB in `out/android/llvm`; its `build` folder [can be deleted](building.md#disk-space) |
 | `tools/android/kit.sh` | collects the headers and options that make the game on the phone |
 | `tools/android/kit-test.sh` | makes the game library on the computer as the phone does |
 | `tools/android/package.sh` | builds the app for players |
