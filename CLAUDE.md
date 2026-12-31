@@ -12,7 +12,7 @@ This page holds the rules and says where to look. Read the page of your subject 
 - **Nothing of the game leaves this computer:** no game files, generated C++, shaders, or pictures and recordings of the game in commits,
   issues or releases. They belong in `game/`, `generated/`, `user/` and `out/`, which git ignores. The Android *test* app contains the
   game and is never published.
-- **Branches:** never commit to `main`. One subject per branch, a pull request, a merge commit, then delete the branch. See
+- **Branches:** never commit to `main`. One subject per branch, a pull request, a merge commit. Keep the branch after the merge, never delete it. See
   [CONTRIBUTING.md](CONTRIBUTING.md).
 - **All three platforms:** a new function or fix goes to Linux, Windows and Android. Only touch controls and what belongs to one system
   may differ, and that needs a line in [docs/platforms.md](docs/platforms.md).

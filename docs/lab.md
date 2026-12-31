@@ -88,6 +88,8 @@ These commands start the scenes of M08P01 from a saved game of that level, with 
 | `msg M08_CarRideKillSKX.CO on` | The car, the trunk and the final choice, about 145 seconds |
 | `msg MCS_BarScene.CO on` | The bar and the mirror, about 200 seconds of program from the start to the end |
 | `msg M08_final_death_CO on` | The defeat of the last enemy; needs a save inside the last fight |
+| `msg M08_BurningBarn.CO on` | The burning barn, in black and white, about 35 seconds |
+| `msg M08_SKXSuicide.CO on` | A pistol in the hand and a fade to black; then the bar scene starts |
 | `msg player (candamage 0)` | Ethan loses no health, to record a fight |
 
 The `damage` message to `<CAI>AI_Dark_02` has no visible effect. No scripted fight reached the moment
