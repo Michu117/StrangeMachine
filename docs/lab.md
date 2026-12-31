@@ -78,6 +78,21 @@ at every step. For a video, turn the steps into one list with `tools/lab/realtim
 A scene that is far from every saved game is reached with a [lab build and level commands](reverse-engineering.md#reaching-an-event-of-a-level):
 pass the program in `GAME_BIN` and the commands in `CONDEMNED_COMMANDS`.
 
+### Desktop programs and a clean home
+
+`tools/lab/clean-home.sh HOME_FOLDER CMD` runs a program as if in the home folder of somebody called "jugador", in Spanish and dark:
+our name, paths and files are not on the screen. It goes after the `--` of `lab.sh`. This recorded the installation of the published
+AppImage, with the file manager and the disc picker:
+
+    tools/lab/lab.sh -r 1620x1800 -t 300 -s 9,15 -k ACTIONS -o out/lab/install -- \
+      tools/lab/clean-home.sh out/lab/home bash -c 'cp Descargas/*.AppImage /tmp/a; chmod +x /tmp/a; exec /tmp/a --kernel.user_language=5'
+
+- A tall `-r` gives a picture that fits a vertical video.
+- Click with `press 1 0.15`. A plain `click 1` is too short for the launcher.
+- Dialogs are windows of their own: `search --onlyvisible --name TITLE mousemove --window %1 X Y` counts from their corner.
+- When the time runs out the lab closes the screen first, and the program then writes a crash report in the gamescope layer. It is not
+  a fault of the program.
+
 ### Scenes of the last level
 
 These commands start the scenes of M08P01 from a saved game of that level, with the lab build. The seconds in
